@@ -818,8 +818,16 @@
 
         <!-- 3. MODO VÍDEO-AULA INCORPORADA (COM LINK DIRETO DE BACKUP) -->
         <div id="modalModeVideo" class="space-y-4 hidden">
-          <div class="rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700 shadow-md aspect-video bg-black flex items-center justify-center">
+          <div id="youtubePlayerWrap" class="rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700 shadow-md aspect-video bg-black flex items-center justify-center">
             <iframe id="youtubePlayer" class="w-full h-full" src="" title="Videoaula" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div id="youtubeSearchFallback" class="hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 text-center space-y-3">
+            <div class="text-4xl">🎬</div>
+            <h4 id="youtubeFallbackTitle" class="text-lg font-extrabold">Vídeo-Aula da Matéria</h4>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">Clique abaixo para abrir as melhores vídeo-aulas deste capítulo direto no YouTube, filtradas para a sua série.</p>
+            <a id="youtubeFallbackBtn" href="#" target="_blank" class="inline-block px-5 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-sm shadow-lg transition">
+              ▶ Buscar Vídeo-Aula no YouTube
+            </a>
           </div>
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-100 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
             <div id="modalVideoTitle" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium"></div>
@@ -1432,7 +1440,7 @@
             <p><strong>1. Mitocôndria:</strong> É a "usina de energia" da célula — faz a respiração celular e produz <strong>ATP</strong>.</p>
             <p><strong>2. Ribossomos:</strong> Fazem a síntese de <strong>proteínas</strong>.</p>
             <p><strong>3. Lisossomos:</strong> Fazem a digestão celular (limpeza da célula).</p>`,
-        videoId: '9PH2whlpg4o',
+        videoId: null,
         videoTitle: '🎥 Aula de Apoio: <strong>Biologia Celular</strong>',
         stations: {
           2: {
@@ -1466,7 +1474,7 @@
         profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Verb Tenses (SAS 1ª Série)</h4>
             <p><strong>1. Simple Past:</strong> Ações concluídas no passado. Verbos regulares ganham <strong>-ed</strong> (ex: <em>worked</em>). Verbos irregulares mudam a forma (ex: <em>go &rarr; went</em>).</p>
             <p><strong>2. Verbo Auxiliar de Pergunta no Passado:</strong> Usamos <strong>DID</strong>!</p>`,
-        videoId: '1laJ-1D372Y',
+        videoId: null,
         videoTitle: '🎥 Aula de Apoio: <strong>Verb Tenses & Reading Skills</strong>',
         stations: {
           2: {
@@ -1500,7 +1508,7 @@
         profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Figuras de Linguagem</h4>
             <p><strong>1. Metáfora:</strong> Comparação implícita sem usar a palavra "como" (ex: <em>"Você é um sol na minha vida"</em>).</p>
             <p><strong>2. Hipérbole:</strong> Exagero intencional (ex: <em>"Chorei rios de lágrimas"</em>).</p>`,
-        videoId: '1laJ-1D372Y',
+        videoId: null,
         videoTitle: '🎥 Aula de Apoio: <strong>Figuras de Linguagem</strong>',
         stations: {
           2: {
@@ -1523,7 +1531,7 @@
         nodes: ['Cap. 1 - Paleolítico e Antiguidade', 'Cap. 2 - Feudalismo', 'Cap. 3 - Suserania e Vassalagem', 'Cap. 4 - América Pré-Colombiana', 'Simulado História SAS'],
         profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Sociedade Feudal (SAS 1ª Série)</h4>
             <p>A sociedade medieval era dividida em três ordens estáticas: <strong>Clero</strong> (os que rezavam), <strong>Nobreza</strong> (os que guerreavam) e <strong>Servos</strong> (os que trabalhavam na terra).</p>`,
-        videoId: '9PH2whlpg4o',
+        videoId: null,
         videoTitle: '🎥 Aula de Apoio: <strong>Feudalismo</strong>',
         stations: {
           2: {
@@ -1546,7 +1554,7 @@
         nodes: ['Cap. 1 - Cartografia e Escalas', 'Cap. 2 - Coordenadas (Clique aqui!)', 'Cap. 3 - Atmosfera e Clima', 'Cap. 4 - Relevo Costeiro', 'Simulado Geografia SAS'],
         profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Coordenadas Geográficas</h4>
             <p><strong>Latitude:</strong> Distância em graus em relação à <strong>Linha do Equador</strong> (Norte ou Sul).<br><strong>Longitude:</strong> Distância em relação ao <strong>Meridiano de Greenwich</strong> (Leste ou Oeste).</p>`,
-        videoId: '1laJ-1D372Y',
+        videoId: null,
         videoTitle: '🎥 Aula de Apoio: <strong>Coordenadas e Clima</strong>',
         stations: {
           2: {
@@ -1569,7 +1577,7 @@
         nodes: ['Cap. 1 - As 5 Competências', 'Cap. 2 - Tese na Introdução', 'Cap. 3 - Repertório', 'Cap. 4 - Proposta de Intervenção', 'Simulado Redação SAS'],
         profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Estrutura da Redação</h4>
             <p>A redação padrão ENEM/SAS precisa de 4 parágrafos: <strong>1. Introdução (com Tese)</strong>, <strong>2. Desenvolvimento 1</strong>, <strong>3. Desenvolvimento 2</strong> e <strong>4. Conclusão (com Proposta de Intervenção completa)</strong>.</p>`,
-        videoId: '1laJ-1D372Y',
+        videoId: null,
         videoTitle: '🎥 Aula de Apoio: <strong>Redação Nota 1000</strong>',
         stations: {
           2: {
@@ -1592,7 +1600,7 @@
         nodes: ['Cap. 1 - Estados da Água', 'Cap. 2 - Misturas (Clique aqui!)', 'Cap. 3 - Solo e Camadas', 'Cap. 4 - Sistema Solar', 'Simulado de Ciências'],
         profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Mudanças de Estado Físico</h4>
             <p><strong>Fusão:</strong> Sólido &rarr; Líquido (ex: gelo derretendo).<br><strong>Vaporização:</strong> Líquido &rarr; Gasoso (ex: água fervendo).<br><strong>Condensação:</strong> Gasoso &rarr; Líquido (ex: gotinhas no espelho do banheiro).</p>`,
-        videoId: '9PH2whlpg4o',
+        videoId: null,
         videoTitle: '🎥 Aula de Apoio: <strong>Ciências Fundamental II</strong>',
         stations: {
           2: {
@@ -1615,7 +1623,7 @@
         nodes: ['Cap. 1 - Ponto e Linha', 'Cap. 2 - Cores Primárias (Clique aqui!)', 'Cap. 3 - Arte Rupestre', 'Cap. 4 - Semana de 22', 'Simulado de Artes'],
         profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Teoria das Cores</h4>
             <p><strong>Cores Primárias (Puras):</strong> São o <strong>Azul</strong>, o <strong>Vermelho</strong> e o <strong>Amarelo</strong>. Misturando elas, formamos as cores secundárias (Verde, Laranja e Roxo)!</p>`,
-        videoId: '1laJ-1D372Y',
+        videoId: null,
         videoTitle: '🎥 Aula de Apoio: <strong>Teoria das Cores e Artes</strong>',
         stations: {
           2: {
@@ -1638,7 +1646,7 @@
         nodes: ['Cap. 1 - Corpo e Saúde', 'Cap. 2 - Esportes Coletivos (Clique aqui!)', 'Cap. 3 - Alongamento', 'Cap. 4 - Olimpíadas', 'Simulado Ed. Física'],
         profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Esportes e Saúde</h4>
             <p>A prática regular de exercícios melhora o coração, fortalece os ossos e ajuda até na concentração nos estudos!</p>`,
-        videoId: '1laJ-1D372Y',
+        videoId: null,
         videoTitle: '🎥 Aula de Apoio: <strong>Educação Física Escolar</strong>',
         stations: {
           2: {
@@ -1661,7 +1669,7 @@
         nodes: ['Cap. 1 - Surgimento da Sociologia', 'Cap. 2 - Durkheim (Clique aqui!)', 'Cap. 3 - Weber e Marx', 'Cap. 4 - Trabalho e Sociedade', 'Simulado Sociologia SAS'],
         profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Os 3 Clássicos (SAS 1ª Série)</h4>
             <p><strong>Émile Durkheim:</strong> Focou no <strong>Fato Social</strong> (regras coletivas externas ao indivíduo).<br><strong>Max Weber:</strong> Focou na <strong>Ação Social</strong> (o sentido das ações individuais).<br><strong>Karl Marx:</strong> Focou na luta de classes e nos meios de produção.</p>`,
-        videoId: '1laJ-1D372Y',
+        videoId: null,
         videoTitle: '🎥 Aula de Apoio: <strong>Clássicos da Sociologia</strong>',
         stations: {
           2: {
@@ -1775,7 +1783,7 @@
         nodes: ['Cap. 1 - Estados Físicos', 'Cap. 2 - Misturas (Clique aqui!)', 'Cap. 3 - Separação de Misturas', 'Cap. 4 - Transformações', `Simulado Química ${gradeLbl}`],
         profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Misturas (${gradeLbl})</h4>
             <p><strong>Mistura Homogênea:</strong> tem apenas 1 fase visual (ex.: água + sal dissolvido).<br><strong>Mistura Heterogênea:</strong> mostra 2 ou mais fases diferentes (ex.: água + óleo).</p>`,
-        videoId: '1laJ-1D372Y',
+        videoId: '03GlscxiTA4',
         videoTitle: `🎥 Aula: <strong>Misturas Homogêneas e Heterogêneas (${gradeLbl})</strong>`
       };
       STATION_QUESTIONS.qui = {
@@ -1799,7 +1807,7 @@
         nodes: ['Cap. 1 - O que é Movimento', 'Cap. 2 - Velocidade Média (Clique aqui!)', 'Cap. 3 - Força e Gravidade', 'Cap. 4 - Tipos de Energia', `Simulado Física ${gradeLbl}`],
         profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Velocidade Média (${gradeLbl})</h4>
             <p>Para descobrir a velocidade média, dividimos a <strong>distância percorrida</strong> pelo <strong>tempo gasto</strong>.<br>Exemplo: 10 km em 2 horas = 10 ÷ 2 = <strong>5 km/h</strong>!</p>`,
-        videoId: '1laJ-1D372Y',
+        videoId: null,
         videoTitle: `🎥 Aula: <strong>Movimento e Velocidade (${gradeLbl})</strong>`
       };
       STATION_QUESTIONS.fis = {
@@ -1823,8 +1831,8 @@
         nodes: ['Cap. 1 - Operações Básicas', 'Cap. 2 - Frações (Clique aqui!)', 'Cap. 3 - Decimais', 'Cap. 4 - Geometria Plana', `Simulado Matemática ${gradeLbl}`],
         profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Frações (${gradeLbl})</h4>
             <p>Uma fração mostra quantas partes pegamos de um todo dividido em partes iguais.<br>Se uma pizza tem <strong>8 fatias</strong> e você comeu <strong>2</strong>, você comeu <strong>2/8</strong> (dois oitavos)!</p>`,
-        videoId: '1laJ-1D372Y',
-        videoTitle: '🎥 Aula: <strong>Frações Passo a Passo</strong>'
+        videoId: 'vKmjr1boI1o',
+        videoTitle: '🎥 Aula: <strong>Frações Passo a Passo (Gis com Giz)</strong>'
       };
       STATION_QUESTIONS.mat = {
         2: {
@@ -1897,7 +1905,7 @@
           trilhaHeader: `Módulo 1: Fundamentos de ${cleanName}`,
           nodes: ['Cap. 1 - Conceitos Iniciais', 'Cap. 2 - Prática Guiada', 'Cap. 3 - Exercícios', 'Cap. 4 - Revisão', `Simulado de ${cleanName}`],
           profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: ${cleanName}</h4><p>Envie fotos da apostila ou faça perguntas para a IA guiar seus estudos de ${cleanName} passo a passo!</p>`,
-          videoId: '1laJ-1D372Y',
+          videoId: null,
           videoTitle: `🎥 Aula de Apoio: <strong>${cleanName}</strong>`
         };
         STATION_QUESTIONS[c.id] = {
@@ -2017,11 +2025,30 @@
     }
 
     function startVideo() {
-      const data = SUBJECT_DATA[currentSubject];
+      const data = SUBJECT_DATA[currentSubject] || {};
+      const stData = (STATION_QUESTIONS[currentSubject] && (STATION_QUESTIONS[currentSubject][activeModalStep] || STATION_QUESTIONS[currentSubject][2])) || {};
+      const playerWrap = document.getElementById('youtubePlayerWrap');
       const player = document.getElementById('youtubePlayer');
-      const targetUrl = `https://www.youtube.com/embed/${data.videoId}`;
-      if (player && player.src !== targetUrl) {
-        player.src = targetUrl;
+      const fallback = document.getElementById('youtubeSearchFallback');
+      const subjectLabel = ALL_SUBJECTS_CATALOG.find(c => c.id === currentSubject)?.label.replace(/^[^\wÀ-ÿ]+\s*/, '') || currentSubject;
+      const searchQ = `${stData.title || data.bannerTitle || subjectLabel} ${subjectLabel} ${familyConfig.childGrade || ''} aula`;
+      const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(searchQ)}`;
+
+      if (data.videoId) {
+        playerWrap?.classList.remove('hidden');
+        fallback?.classList.add('hidden');
+        const targetUrl = `https://www.youtube.com/embed/${data.videoId}`;
+        if (player && player.src !== targetUrl) {
+          player.src = targetUrl;
+        }
+      } else {
+        stopVideo();
+        playerWrap?.classList.add('hidden');
+        fallback?.classList.remove('hidden');
+        const fbTitle = document.getElementById('youtubeFallbackTitle');
+        const fbBtn = document.getElementById('youtubeFallbackBtn');
+        if (fbTitle) fbTitle.innerText = `${subjectLabel}: ${stData.title || data.bannerTitle || 'Vídeo-Aula'}`;
+        if (fbBtn) fbBtn.href = ytSearchUrl;
       }
     }
 
@@ -2101,7 +2128,9 @@
       document.getElementById('modalQuestion').innerText = stData.q;
       document.getElementById('modalProfContent').innerHTML = data.profHtml;
       document.getElementById('modalVideoTitle').innerHTML = data.videoTitle;
-      document.getElementById('modalVideoLink').href = `https://www.youtube.com/watch?v=${data.videoId}`;
+      const subjectLabel = ALL_SUBJECTS_CATALOG.find(c => c.id === currentSubject)?.label.replace(/^[^\wÀ-ÿ]+\s*/, '') || currentSubject;
+      const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent((stData.title || data.bannerTitle || subjectLabel) + ' ' + subjectLabel + ' ' + (familyConfig.childGrade || '') + ' aula')}`;
+      document.getElementById('modalVideoLink').href = data.videoId ? `https://www.youtube.com/watch?v=${data.videoId}` : ytSearchUrl;
 
       const chat = document.getElementById('modalChat');
       chat.innerHTML = `
