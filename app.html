@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AprendeJunto - Protótipo Interativo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .card-border {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(17, 24, 39, 0.75);
+      backdrop-filter: blur(12px);
+    }
+    .active-tab {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-blue-600 selection:text-white">
+
+  <!-- Top Bar -->
+  <header class="border-b border-slate-800 bg-slate-900/90 sticky top-0 z-50 px-4 sm:px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-bold text-white shadow-md shadow-blue-500/20">
+        AJ
+      </div>
+      <div>
+        <span class="font-extrabold text-base tracking-tight text-white">Aprende<span class="text-blue-400">Junto</span></span>
+        <span class="hidden sm:inline-block ml-2 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-300">MODO INTERATIVO</span>
+      </div>
+    </div>
+
+    <!-- Seletor de Visão (Aluno vs Pais) -->
+    <div class="flex items-center p-1 rounded-xl bg-slate-800/80 border border-slate-700/60 text-xs font-semibold">
+      <button id="btnAluno" onclick="switchView('aluno')" class="px-3.5 py-1.5 rounded-lg active-tab transition">
+        🎒 Visão do Aluno
+      </button>
+      <button id="btnPai" onclick="switchView('pai')" class="px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition">
+        👨‍👧 Painel dos Pais
+      </button>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-4xl mx-auto w-full px-4 sm:px-6 py-6 flex-grow">
+
+    <!-- ==================== VISÃO DO ALUNO ==================== -->
+    <div id="viewAluno" class="space-y-6">
+      
+      <!-- Card do Cronograma Ativo (Baseado na folha real da UD do Colégio Militar) -->
+      <div class="card-border rounded-2xl p-5 border-blue-500/40 bg-gradient-to-r from-blue-950/40 via-slate-900 to-slate-900">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+          <div class="flex items-center space-x-2">
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-600 text-white uppercase tracking-wider">
+              Colégio Militar Tiradentes
+            </span>
+            <span class="text-xs text-slate-400">Matemática 1 • Prof. Matheus</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-400 animate-pulse"></span>
+            <span class="text-xs font-bold text-red-300">PROVA PR2S: 03/12 (Em 4 dias)</span>
+          </div>
+        </div>
+        <h2 class="text-lg font-bold text-white mb-1">Missão de Hoje: Função Afim e Coeficientes (Capítulo 9)</h2>
+        <p class="text-xs text-slate-400">Exercícios propostos da apostila do SAS (págs. 158 a 161) + Lista de Revisão em PDF.</p>
+        
+        <!-- Barra de Progresso da Sessão -->
+        <div class="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
+          <div class="flex items-center space-x-4">
+            <span id="stepIndicator1" class="font-bold text-blue-400">1. Aquecimento</span>
+            <span class="text-slate-600">&rarr;</span>
+            <span id="stepIndicator2" class="font-semibold text-slate-400">2. Mão na Massa</span>
+            <span class="text-slate-600">&rarr;</span>
+            <span id="stepIndicator3" class="font-semibold text-slate-400">3. Chefe Final</span>
+          </div>
+          <div class="text-emerald-400 font-bold flex items-center gap-1">
+            <span>🪙 +100 XP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ETAPA 1: AQUECIMENTO CONCEITUAL -->
+      <div id="step1Box" class="card-border rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase text-blue-400 tracking-wider">Etapa 1 de 3 • Aquecimento Rápido</span>
+          <span class="text-xs text-slate-400">⏱️ Tempo estimado: 3 min</span>
+        </div>
+        <h3 class="text-xl font-extrabold text-white mb-3">O que você precisa saber sobre Função Afim: \( f(x) = ax + b \)</h3>
+        
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-sm leading-relaxed text-slate-300 mb-6 space-y-2">
+          <p>
+            🚗 <strong>A analogia do Uber:</strong> Quando você entra no carro, tem o valor inicial da bandeirada que você paga mesmo sem andar nada. Esse é o <strong>coeficiente linear (b)</strong>.
+          </p>
+          <p>
+            📈 A cada quilômetro que o carro roda, o valor sobe numa taxa constante. Essa inclinação é o <strong>coeficiente angular (a)</strong>.
+          </p>
+          <p class="text-blue-300 font-medium pt-1">
+            Se \( a > 0 \), a reta sobe (função crescente). Se \( a < 0 \), a reta desce (função decrescente).
+          </p>
+        </div>
+
+        <button onclick="goToStep(2)" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold text-sm text-white transition shadow-lg shadow-blue-600/30">
+          Entendi o conceito! Ir para os exercícios da apostila &rarr;
+        </button>
+      </div>
+
+      <!-- ETAPA 2: MÃO NA MASSA (TUTOR SOCRÁTICO) -->
+      <div id="step2Box" class="card-border rounded-2xl p-6 hidden">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase text-indigo-400 tracking-wider">Etapa 2 de 3 • Mão na Massa (Apostila SAS pág. 158)</span>
+          <span class="text-xs text-slate-400">📖 Exercício 4</span>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 mb-5">
+          <div class="text-xs font-bold text-slate-400 uppercase mb-1">Enunciado da Questão do SAS:</div>
+          <p class="text-sm text-white italic">
+            "Uma empresa de internet cobra uma taxa fixa de R$ 40,00 por mês mais R$ 2,50 por giga de dados consumido. Escreva a lei da função que representa o valor final da conta e determine o valor para 20 gigas."
+          </p>
+        </div>
+
+        <!-- Chat com a IA Socrática -->
+        <div id="chatBox" class="space-y-3 mb-5 max-h-72 overflow-y-auto p-3 rounded-xl bg-slate-950 border border-slate-800/80 text-xs">
+          <div class="flex items-start space-x-2.5">
+            <div class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-white text-[10px] flex-shrink-0">IA</div>
+            <div class="p-3 rounded-xl bg-slate-900 text-slate-200 leading-relaxed card-border max-w-lg">
+              E aí! Lembre-se da nossa analogia do Uber: quem é o valor fixo que a pessoa paga de qualquer jeito e quem varia conforme os gigas consumidos?
+            </div>
+          </div>
+        </div>
+
+        <!-- Input de resposta do aluno -->
+        <div class="flex gap-2">
+          <input id="studentInput" type="text" placeholder="Digite sua resposta ou dúvida (ex: o 40 é o b e o 2,5 é o a)..." class="flex-grow px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500">
+          <button onclick="sendStudentAnswer()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold text-xs text-white transition">
+            Enviar
+          </button>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-800 flex justify-between items-center">
+          <span class="text-xs text-slate-400">Terminou os exercícios da apostila?</span>
+          <button onclick="goToStep(3)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition shadow-md shadow-emerald-600/20">
+            Ir para o Chefe Final (Quiz) &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- ETAPA 3: CHEFE FINAL (QUIZ) -->
+      <div id="step3Box" class="card-border rounded-2xl p-6 hidden">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase text-emerald-400 tracking-wider">Etapa 3 de 3 • Chefe Final do Capítulo 9</span>
+          <span class="text-xs text-slate-400">Valendo 100 XP para o Pacto</span>
+        </div>
+
+        <h3 class="text-lg font-bold text-white mb-2">Pergunta de Prova do SAS:</h3>
+        <p class="text-sm text-slate-300 mb-6">
+          Dada a função \( f(x) = -3x + 12 \), o que podemos afirmar sobre o gráfico dela?
+        </p>
+
+        <div class="space-y-3 mb-6">
+          <button onclick="checkQuiz(false, this)" class="w-full text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition">
+            A) A reta é crescente e corta o eixo Y no ponto (0, -3).
+          </button>
+          <button onclick="checkQuiz(true, this)" class="w-full text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition">
+            B) A reta é decrescente e corta o eixo Y no ponto (0, 12).
+          </button>
+          <button onclick="checkQuiz(false, this)" class="w-full text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition">
+            C) A reta é paralela ao eixo X e passa no ponto (12, 0).
+          </button>
+        </div>
+
+        <div id="quizResult" class="hidden p-4 rounded-xl mb-4 text-xs font-semibold"></div>
+
+        <button id="btnConcluirMissao" onclick="finishMission()" class="hidden w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 font-bold text-sm text-white shadow-xl shadow-emerald-600/30">
+          🎉 Bater Meta de Hoje e Notificar o Pai no WhatsApp!
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ==================== PAINEL DOS PAIS ==================== -->
+    <div id="viewPai" class="space-y-6 hidden">
+      
+      <!-- Card de Resumo do Pacto Familiar -->
+      <div class="card-border rounded-2xl p-6 border-emerald-500/40 bg-gradient-to-br from-emerald-950/30 to-slate-900">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-xs uppercase font-bold text-emerald-400 tracking-wider">Pacto Familiar Ativo</span>
+            <h2 class="text-xl font-extrabold text-white mt-1">Recompensa: Rodízio de Pizza no Sábado 🍕</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            4 de 5 Missões Concluídas
+          </span>
+        </div>
+
+        <!-- Barra de Progresso -->
+        <div class="w-full bg-slate-800 rounded-full h-3 mb-2 overflow-hidden">
+          <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-3 rounded-full" style="width: 80%"></div>
+        </div>
+        <p class="text-xs text-slate-400">
+          Falta apenas 1 sessão de estudos para a IA homologar a liberação da pizza e das 2 horas de videogame!
+        </p>
+      </div>
+
+      <!-- Notificação do WhatsApp Simulada -->
+      <div class="card-border rounded-2xl p-6">
+        <div class="flex items-center space-x-2.5 mb-4">
+          <div class="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center text-white text-xs font-bold">
+            ✓
+          </div>
+          <h3 class="text-base font-bold text-white">Última Notificação enviada para o seu WhatsApp</h3>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#0b241c] border border-emerald-800/40 text-emerald-100 text-xs sm:text-sm leading-relaxed space-y-3 font-sans shadow-lg">
+          <p>
+            📲 <strong>Relatório AprendeJunto • Colégio Militar Tiradentes</strong>
+          </p>
+          <p>
+            Olá, Thiago! Seu filho(a) acabou de concluir a missão do <strong>Capítulo 9 de Matemática (Função Afim e Gráficos da UD)</strong>.
+          </p>
+          <p>
+            ⏱️ <strong>Tempo de Foco:</strong> 32 minutos.<br>
+            🎯 <strong>Chefe Final (Quiz):</strong> 100% de acerto (3/3 questões).<br>
+            📅 <strong>Atenção:</strong> A prova oficial PR2S é na próxima quarta-feira (03/12).
+          </p>
+          <div class="p-3 rounded-xl bg-[#061812] border border-emerald-700/30 text-emerald-300 text-xs">
+            💡 <strong>Dica para o Papo de Jantar hoje:</strong><br>
+            Pergunte a ele(a): <em>"Filho, se um Uber cobrar uma taxa fixa de R$ 10 mais R$ 2 por km, qual é o valor de 'a' e 'b' nessa função?"</em>. Ele(a) acabou de aprender isso e vai adorar te explicar!
+          </div>
+        </div>
+      </div>
+
+      <!-- Grade de Alunos Cadastrados -->
+      <div class="card-border rounded-2xl p-6">
+        <h3 class="text-base font-bold text-white mb-4">Filhos Conectados no Plano Família Pro</h3>
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-white">
+              G
+            </div>
+            <div>
+              <div class="text-sm font-bold text-white">Giulia Gomes</div>
+              <div class="text-xs text-slate-400">1ª Série do Ensino Médio • Colégio Militar Tiradentes</div>
+            </div>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded bg-slate-800 text-emerald-400 font-semibold border border-slate-700">
+            Celular Pareado via QR Code
+          </span>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    function switchView(view) {
+      const viewAluno = document.getElementById('viewAluno');
+      const viewPai = document.getElementById('viewPai');
+      const btnAluno = document.getElementById('btnAluno');
+      const btnPai = document.getElementById('btnPai');
+
+      if (view === 'aluno') {
+        viewAluno.classList.remove('hidden');
+        viewPai.classList.add('hidden');
+        btnAluno.classList.add('active-tab');
+        btnAluno.classList.remove('text-slate-400');
+        btnPai.classList.remove('active-tab');
+        btnPai.classList.add('text-slate-400');
+      } else {
+        viewAluno.classList.add('hidden');
+        viewPai.classList.remove('hidden');
+        btnPai.classList.add('active-tab');
+        btnPai.classList.remove('text-slate-400');
+        btnAluno.classList.remove('active-tab');
+        btnAluno.classList.add('text-slate-400');
+      }
+    }
+
+    function goToStep(stepNumber) {
+      document.getElementById('step1Box').classList.add('hidden');
+      document.getElementById('step2Box').classList.add('hidden');
+      document.getElementById('step3Box').classList.add('hidden');
+
+      const ind1 = document.getElementById('stepIndicator1');
+      const ind2 = document.getElementById('stepIndicator2');
+      const ind3 = document.getElementById('stepIndicator3');
+
+      ind1.className = 'font-semibold text-slate-400';
+      ind2.className = 'font-semibold text-slate-400';
+      ind3.className = 'font-semibold text-slate-400';
+
+      if (stepNumber === 1) {
+        document.getElementById('step1Box').classList.remove('hidden');
+        ind1.className = 'font-bold text-blue-400';
+      } else if (stepNumber === 2) {
+        document.getElementById('step2Box').classList.remove('hidden');
+        ind2.className = 'font-bold text-indigo-400';
+      } else if (stepNumber === 3) {
+        document.getElementById('step3Box').classList.remove('hidden');
+        ind3.className = 'font-bold text-emerald-400';
+      }
+    }
+
+    function sendStudentAnswer() {
+      const input = document.getElementById('studentInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const chat = document.getElementById('chatBox');
+
+      // Balão do aluno
+      chat.innerHTML += `
+        <div class="flex items-start justify-end space-x-2.5">
+          <div class="p-3 rounded-xl bg-blue-600/30 border border-blue-500/30 text-white max-w-lg">
+            ${text}
+          </div>
+        </div>
+      `;
+
+      input.value = '';
+
+      // Resposta socrática da IA
+      setTimeout(() => {
+        chat.innerHTML += `
+          <div class="flex items-start space-x-2.5">
+            <div class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-white text-[10px] flex-shrink-0">IA</div>
+            <div class="p-3 rounded-xl bg-slate-900 text-slate-200 leading-relaxed card-border max-w-lg">
+              Perfeito! Você acertou na mosca: o R$ 40,00 é o valor fixo (b) e o R$ 2,50 varia por giga (a). Logo a lei fica: <strong>f(x) = 2,50x + 40</strong>. E agora para 20 gigas, basta trocar o x por 20: 2,50 * 20 = 50 + 40 = R$ 90,00! Excelente raciocínio!
+            </div>
+          </div>
+        `;
+        chat.scrollTop = chat.scrollHeight;
+      }, 600);
+    }
+
+    function checkQuiz(isCorrect, btn) {
+      const res = document.getElementById('quizResult');
+      res.classList.remove('hidden');
+      const btnConcluir = document.getElementById('btnConcluirMissao');
+
+      if (isCorrect) {
+        res.className = 'p-4 rounded-xl mb-4 text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        res.innerHTML = '🎉 Resposta Exata! Como o coeficiente "a" é -3 (negativo), a reta é decrescente. E o termo independente "b" é 12, então ela corta o eixo Y exatamente no ponto (0, 12). Você destruiu no quiz!';
+        btnConcluir.classList.remove('hidden');
+      } else {
+        res.className = 'p-4 rounded-xl mb-4 text-xs font-semibold bg-red-500/20 text-red-300 border border-red-500/40';
+        res.innerHTML = 'Quase lá! Dica: olhe o sinal do número que multiplica o x (ele é negativo, então a função desce) e olhe o número isolado para achar o ponto onde corta o Y. Tente novamente!';
+      }
+    }
+
+    function finishMission() {
+      alert("🎉 Missão Concluída com Sucesso! 100 XP somados ao seu perfil e o relatório com o 'Papo de Jantar' foi disparado para o WhatsApp do seu pai!");
+      switchView('pai');
+    }
+  </script>
+
+</body>
+</html>
