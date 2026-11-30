@@ -54,6 +54,20 @@
   <!-- Main Wizard Container -->
   <main class="max-w-3xl mx-auto w-full px-4 sm:px-6 py-8 flex-grow">
 
+    <!-- Caixa Rápida: Conectar Celular com Código de Pareamento -->
+    <div class="mb-6 p-4 sm:p-5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="text-xs font-black uppercase text-indigo-600 dark:text-indigo-400">📱 Já tem código da família?</div>
+        <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium">Digite o código de 6 dígitos gerado pelo responsável para sincronizar este aparelho:</div>
+      </div>
+      <div class="flex gap-2">
+        <input id="quickPairCodeInput" type="text" placeholder="Ex: 842-915" class="w-32 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-700 text-sm font-bold text-center text-slate-900 dark:text-white focus:outline-none">
+        <button type="button" onclick="pairWithCode()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow transition whitespace-nowrap">
+          Conectar
+        </button>
+      </div>
+    </div>
+
     <!-- Barra de Progresso do Cadastro -->
     <div class="mb-8">
       <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-500 dark:text-slate-400 mb-2">
@@ -626,8 +640,67 @@
       }
     });
 
-    // Finaliza Onboarding, salva no navegador e gera código de 6 dígitos
-    function finishOnboarding() {
+    const SUPABASE_URL = 'https://ojsgieozqwtsaygwmndr.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qc2dpZW96cXd0c2F5Z3dtbmRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDkxMTYsImV4cCI6MjExMTU4NTExNn0.fE0UEXSRiDRGA5OcyGNL8J9M8qV6cU0nbK7OM3h7b04';
+
+    async function pairWithCode() {
+      const code = document.getElementById('quickPairCodeInput').value.trim();
+      if (!code) {
+        alert('Digite o código de pareamento!');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/alunos?codigo_pareamento=eq.${encodeURIComponent(code)}&select=*,familias(*)`, {
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          }
+        });
+        const rows = await res.json();
+        if (!rows || rows.length === 0) {
+          alert('Código não encontrado na nuvem! Verifique os números e tente novamente.');
+          return;
+        }
+
+        const aluno = rows[0];
+        const fam = aluno.familias || {};
+
+        const syncedConfig = {
+          studentId: aluno.id,
+          familyId: aluno.familia_id,
+          parentName: fam.nome_responsavel || 'Responsável',
+          parentWhatsapp: fam.whatsapp_responsavel || '',
+          pactGoal: aluno.meta_pacto || 5,
+          pactReward: aluno.premio_pacto || 'Rodízio de Pizza',
+          childName: aluno.nome,
+          childAge: aluno.idade,
+          gradeCode: aluno.serie_codigo,
+          childGrade: aluno.serie_nome,
+          childSchool: aluno.escola,
+          childMaterial: aluno.material_didatico,
+          studyTime: aluno.horario_estudo,
+          selectedSubjects: aluno.materias_ativas || [],
+          customSubjects: aluno.materias_personalizadas || [],
+          pairingCode: aluno.codigo_pareamento
+        };
+
+        localStorage.setItem('aj_family_config', JSON.stringify(syncedConfig));
+        localStorage.setItem('aj_progress', JSON.stringify(aluno.progresso_trilha || {}));
+        localStorage.setItem('aj_missions_done', String(aluno.missoes_concluidas || 0));
+        localStorage.setItem('aj_plan', fam.status_assinatura || 'FREE');
+        if (aluno.ultimo_alerta_pai) localStorage.setItem('aj_parent_alert', aluno.ultimo_alerta_pai);
+        if (aluno.ultimo_relatorio) localStorage.setItem('aj_last_report', JSON.stringify(aluno.ultimo_relatorio));
+
+        alert(`🎉 Celular conectado ao perfil de ${aluno.nome} com sucesso!`);
+        window.location.href = 'app.html';
+      } catch (err) {
+        alert('Erro ao buscar código na nuvem: ' + err.message);
+      }
+    }
+
+    // Finaliza Onboarding, salva no Supabase e gera código de 6 dígitos
+    async function finishOnboarding() {
       const selectedSubjects = Array.from(document.querySelectorAll('#subjectCheckboxes input[type="checkbox"]:checked'))
         .map(el => el.value);
 
@@ -639,7 +712,6 @@
       const schoolName = document.getElementById('childSchool').value.trim();
       const materialName = document.getElementById('childMaterial').value;
 
-      // Salva nova escola no diretório colaborativo caso não exista ainda
       if (schoolName && !getAllSchools().some(s => s.name.toLowerCase() === schoolName.toLowerCase())) {
         const custom = JSON.parse(localStorage.getItem('aj_custom_schools') || '[]');
         custom.push({ name: schoolName, material: materialName });
@@ -669,7 +741,63 @@
         pairingCode: fullCode
       };
 
+      // Salva na nuvem (Supabase) em tempo real!
+      try {
+        const famRes = await fetch(`${SUPABASE_URL}/rest/v1/familias`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          },
+          body: JSON.stringify({
+            nome_responsavel: familyData.parentName,
+            whatsapp_responsavel: familyData.parentWhatsapp,
+            status_assinatura: 'FREE'
+          })
+        });
+        const famRows = await famRes.json();
+        if (famRows && famRows[0]?.id) {
+          familyData.familyId = famRows[0].id;
+
+          const alunoRes = await fetch(`${SUPABASE_URL}/rest/v1/alunos`, {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=representation'
+            },
+            body: JSON.stringify({
+              familia_id: familyData.familyId,
+              nome: familyData.childName,
+              idade: parseInt(familyData.childAge || '12', 10),
+              serie_codigo: familyData.gradeCode,
+              serie_nome: familyData.childGrade,
+              escola: schoolName,
+              material_didatico: materialName,
+              horario_estudo: familyData.studyTime,
+              materias_ativas: selectedSubjects,
+              materias_personalizadas: customSubjectsAdded,
+              progresso_trilha: {},
+              codigo_pareamento: fullCode,
+              meta_pacto: parseInt(familyData.pactGoal || '5', 10),
+              premio_pacto: familyData.pactReward
+            })
+          });
+          const alunoRows = await alunoRes.json();
+          if (alunoRows && alunoRows[0]?.id) {
+            familyData.studentId = alunoRows[0].id;
+          }
+        }
+      } catch (e) {
+        console.warn('Falha na nuvem, salvo localmente:', e);
+      }
+
       localStorage.setItem('aj_family_config', JSON.stringify(familyData));
+      localStorage.setItem('aj_progress', JSON.stringify({}));
+      localStorage.setItem('aj_missions_done', '0');
 
       document.getElementById('pairingCodeDisplay').innerText = fullCode;
       document.getElementById('summaryChildName').innerText = familyData.childName;

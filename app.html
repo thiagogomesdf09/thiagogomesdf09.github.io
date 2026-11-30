@@ -571,10 +571,106 @@
   </div>
 
   <script>
+    const SUPABASE_URL = 'https://ojsgieozqwtsaygwmndr.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qc2dpZW96cXd0c2F5Z3dtbmRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDkxMTYsImV4cCI6MjExMTU4NTExNn0.fE0UEXSRiDRGA5OcyGNL8J9M8qV6cU0nbK7OM3h7b04';
+    const EDGE_GEMINI_URL = `${SUPABASE_URL}/functions/v1/gemini-tutor`;
+
     // Verifica se o Raio-X já foi feito; se não, redireciona automaticamente para onboarding.html
     const savedFamilyRaw = localStorage.getItem('aj_family_config');
     if (!savedFamilyRaw) {
       window.location.href = 'onboarding.html';
+    }
+
+    async function syncStudentToCloud(patchObj) {
+      try {
+        const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
+        if (!cfg.studentId) return;
+        await fetch(`${SUPABASE_URL}/rest/v1/alunos?id=eq.${encodeURIComponent(cfg.studentId)}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({ ...patchObj, atualizado_em: new Date().toISOString() })
+        });
+      } catch (e) {
+        console.warn('Sync aluno falhou (offline):', e);
+      }
+    }
+
+    async function syncFamilyPlanToCloud(plan) {
+      try {
+        const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
+        if (!cfg.familyId) return;
+        await fetch(`${SUPABASE_URL}/rest/v1/familias?id=eq.${encodeURIComponent(cfg.familyId)}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({ status_assinatura: plan })
+        });
+      } catch (e) {
+        console.warn('Sync plano falhou (offline):', e);
+      }
+    }
+
+    async function syncFromCloud() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
+        if (!cfg.studentId) return;
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/alunos?id=eq.${encodeURIComponent(cfg.studentId)}&select=*,familias(status_assinatura)`, {
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          }
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!rows || !rows.length) return;
+        const aluno = rows[0];
+
+        if (Array.isArray(aluno.materias_ativas) && aluno.materias_ativas.length) {
+          activeSubjects = aluno.materias_ativas;
+          cfg.selectedSubjects = aluno.materias_ativas;
+        }
+        if (aluno.progresso_trilha && typeof aluno.progresso_trilha === 'object') {
+          subjectProgress = aluno.progresso_trilha;
+          localStorage.setItem('aj_progress', JSON.stringify(subjectProgress));
+        }
+        if (typeof aluno.missoes_concluidas === 'number') {
+          localStorage.setItem('aj_missions_done', String(aluno.missoes_concluidas));
+        }
+        if (aluno.ultimo_alerta_pai) {
+          localStorage.setItem('aj_parent_alert', aluno.ultimo_alerta_pai);
+        } else {
+          localStorage.removeItem('aj_parent_alert');
+        }
+        if (aluno.ultimo_relatorio) {
+          localStorage.setItem('aj_last_report', JSON.stringify(aluno.ultimo_relatorio));
+        }
+        if (aluno.familias?.status_assinatura) {
+          localStorage.setItem('aj_plan', aluno.familias.status_assinatura);
+        }
+        if (aluno.codigo_pareamento) {
+          cfg.pairingCode = aluno.codigo_pareamento;
+        }
+        localStorage.setItem('aj_family_config', JSON.stringify(cfg));
+        familyConfig = cfg;
+
+        if (!activeSubjects.includes(currentSubject) && activeSubjects.length) {
+          currentSubject = activeSubjects[0];
+        }
+        selectSubject(currentSubject);
+        renderParentAlerts();
+        updatePlanAndQuotaUI();
+        updatePactUI();
+        updateWhatsappReportUI();
+      } catch (e) {
+        console.warn('Leitura da nuvem falhou (usando cache local):', e);
+      }
     }
 
     // DADOS COMPLETOS POR MATÉRIA (100% DINÂMICO)
@@ -1571,11 +1667,11 @@
       const btnClear = document.getElementById('btnClearGeminiKey');
       if (key) {
         badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300';
-        badge.innerText = '🟢 IA Real Conectada (Gemini)';
+        badge.innerText = '🟢 IA Real Conectada (Chave Própria)';
         if (btnClear) btnClear.classList.remove('hidden');
       } else {
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
-        badge.innerText = '⚪ Modo Demonstração';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300';
+        badge.innerText = '🟢 IA na Nuvem Conectada (AprendeJunto)';
         if (btnClear) btnClear.classList.add('hidden');
       }
     }
@@ -1618,6 +1714,44 @@ REGRAS OBRIGATÓRIAS:
 4. DESBLOQUEIO DE FASE: Se ela acertar a questão atual da estação, comece sua resposta exatamente com a tag [ACERTOU] seguida dos parabéns!
 5. Seja conciso (máximo 3 a 4 linhas) e use emojis amigáveis.`;
 
+      // 1. Tenta primeiro o servidor seguro da AprendeJunto (Edge Function no Supabase)
+      try {
+        const edgeController = new AbortController();
+        const edgeTimeout = setTimeout(() => edgeController.abort(), 9000);
+        const edgeRes = await fetch(EDGE_GEMINI_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          signal: edgeController.signal,
+          body: JSON.stringify({
+            systemPrompt: sysPrompt,
+            userText: userText || 'Analise esta foto da minha questão e me ajude a resolver passo a passo!',
+            photoBase64,
+            photoMime
+          })
+        });
+        clearTimeout(edgeTimeout);
+
+        if (edgeRes.ok) {
+          const edgeJson = await edgeRes.json();
+          if (edgeJson?.reply) return edgeJson.reply;
+        } else {
+          const edgeErr = await edgeRes.json().catch(() => ({}));
+          const errStr = edgeErr?.error || '';
+          if (!apiKey && (edgeRes.status === 500 || errStr.includes('GEMINI_API_KEY'))) {
+            throw new Error('NO_API_KEY_CONFIGURED');
+          }
+        }
+      } catch (edgeEx) {
+        if (edgeEx.message === 'NO_API_KEY_CONFIGURED') throw edgeEx;
+        if (!apiKey) throw new Error('NO_API_KEY_CONFIGURED');
+      }
+
+      if (!apiKey) throw new Error('NO_API_KEY_CONFIGURED');
+
       const parts = [{ text: sysPrompt + "\n\nMensagem do aluno: " + (userText || "Analise esta foto da minha questão e me ajude a resolver passo a passo!") }];
       if (photoBase64) {
         parts.push({
@@ -1628,7 +1762,7 @@ REGRAS OBRIGATÓRIAS:
         });
       }
 
-      // Prioriza velocidade máxima: flash-lite para chat rápido (~1s) e flash para leitura de fotos
+      // Fallback local: Prioriza velocidade máxima: flash-lite para chat rápido (~1s) e flash para leitura de fotos
       const models = photoBase64
         ? ['gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite']
         : ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash'];
@@ -1657,7 +1791,6 @@ REGRAS OBRIGATÓRIAS:
             const err = await res.json().catch(() => ({}));
             const msg = err?.error?.message || `Erro HTTP ${res.status}`;
             lastError = new Error(msg);
-            // Se for sobrecarga/demanda alta ou modelo indisponível, tenta o próximo modelo da lista!
             if (res.status === 503 || res.status === 429 || res.status === 404 || msg.toLowerCase().includes('demand')) {
               continue;
             }
@@ -1672,9 +1805,8 @@ REGRAS OBRIGATÓRIAS:
           clearTimeout(timeoutId);
           lastError = e;
           if (e.name === 'AbortError') {
-            continue; // Timeout -> tenta o próximo modelo mais leve
+            continue;
           }
-          // Se for erro de chave inválida (400/401/403), para imediatamente
           if (e.message && (e.message.includes('API key') || e.message.includes('401') || e.message.includes('403'))) {
             throw e;
           }
@@ -1720,67 +1852,70 @@ REGRAS OBRIGATÓRIAS:
       clearChatPhoto();
       chat.scrollTop = chat.scrollHeight;
 
-      const apiKey = localStorage.getItem('aj_gemini_api_key');
+      // MODO 1: IA REAL DO GOOGLE GEMINI CONECTADA (Edge Function na nuvem ou chave local)
+      const loadingId = 'loading_' + Date.now();
+      chat.innerHTML += `
+        <div id="${loadingId}" class="flex items-start space-x-3">
+          <div class="w-8 h-8 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0 shadow animate-pulse">IA</div>
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 text-sm italic">
+            Pensando...
+          </div>
+        </div>
+      `;
+      chat.scrollTop = chat.scrollHeight;
 
-      // MODO 1: IA REAL DO GOOGLE GEMINI CONECTADA!
-      if (apiKey) {
-        const loadingId = 'loading_' + Date.now();
+      try {
+        let aiReply = await callGeminiRealAPI(rawText, photoToSend, mimeToSend, stData);
+        const loadingEl = document.getElementById(loadingId);
+        if (loadingEl) loadingEl.remove();
+
+        const isOffTopic = aiReply.includes('[FORA_DO_FOCO]');
+        const isCorrect = !isOffTopic && (aiReply.includes('[ACERTOU]') || (!photoToSend && stData.regex.test(rawText.toLowerCase())));
+        aiReply = aiReply.replace('[FORA_DO_FOCO]', '').replace('[ACERTOU]', '').trim();
+
+        if (isOffTopic) {
+          distractionCount++;
+          if (distractionCount >= 2) {
+            const studentName = familyConfig.childName || 'Giulia';
+            const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            const alertMsg = `🎯 Alerta de Foco (${hora}): ${studentName} tentou desviar o assunto da aula de ${currentSubject} várias vezes.`;
+            localStorage.setItem('aj_parent_alert', alertMsg);
+            syncStudentToCloud({ ultimo_alerta_pai: alertMsg });
+            renderParentAlerts();
+          }
+        }
+
+        const avatarBg = isOffTopic ? 'bg-purple-600' : (isCorrect ? 'bg-emerald-600' : 'bg-blue-600');
+        const borderCls = isOffTopic ? 'border-purple-500/50 bg-purple-50/40 dark:bg-purple-950/20' : (isCorrect ? 'border-emerald-500/40' : 'border-slate-200 dark:border-slate-800');
+        const tagHeader = isOffTopic ? '<div class="text-[11px] font-black uppercase text-purple-600 dark:text-purple-400 mb-1">🎯 Modo Foco Ativo</div>' : '';
+
         chat.innerHTML += `
-          <div id="${loadingId}" class="flex items-start space-x-3">
-            <div class="w-8 h-8 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0 shadow animate-pulse">IA</div>
-            <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 text-sm italic">
-              Pensando...
+          <div class="flex items-start space-x-3">
+            <div class="w-8 h-8 rounded-xl ${avatarBg} text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0 shadow">${isOffTopic ? '🎯' : 'IA'}</div>
+            <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border ${borderCls} text-slate-800 dark:text-slate-100 shadow-sm leading-relaxed">
+              ${tagHeader}${aiReply.replace(/\n/g, '<br>')}
             </div>
           </div>
         `;
+
+        if (isCorrect) {
+          unlockNextStation(stData);
+        }
         chat.scrollTop = chat.scrollHeight;
+        return;
+      } catch (err) {
+        const loadingEl = document.getElementById(loadingId);
+        if (loadingEl) loadingEl.remove();
 
-        try {
-          let aiReply = await callGeminiRealAPI(rawText, photoToSend, mimeToSend, stData);
-          const loadingEl = document.getElementById(loadingId);
-          if (loadingEl) loadingEl.remove();
-
-          const isOffTopic = aiReply.includes('[FORA_DO_FOCO]');
-          const isCorrect = !isOffTopic && (aiReply.includes('[ACERTOU]') || (!photoToSend && stData.regex.test(rawText.toLowerCase())));
-          aiReply = aiReply.replace('[FORA_DO_FOCO]', '').replace('[ACERTOU]', '').trim();
-
-          if (isOffTopic) {
-            distractionCount++;
-            if (distractionCount >= 2) {
-              const studentName = familyConfig.childName || 'Giulia';
-              const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-              localStorage.setItem('aj_parent_alert', `🎯 Alerta de Foco (${hora}): ${studentName} tentou desviar o assunto da aula de ${currentSubject} várias vezes.`);
-              renderParentAlerts();
-            }
-          }
-
-          const avatarBg = isOffTopic ? 'bg-purple-600' : (isCorrect ? 'bg-emerald-600' : 'bg-blue-600');
-          const borderCls = isOffTopic ? 'border-purple-500/50 bg-purple-50/40 dark:bg-purple-950/20' : (isCorrect ? 'border-emerald-500/40' : 'border-slate-200 dark:border-slate-800');
-          const tagHeader = isOffTopic ? '<div class="text-[11px] font-black uppercase text-purple-600 dark:text-purple-400 mb-1">🎯 Modo Foco Ativo</div>' : '';
-
-          chat.innerHTML += `
-            <div class="flex items-start space-x-3">
-              <div class="w-8 h-8 rounded-xl ${avatarBg} text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0 shadow">${isOffTopic ? '🎯' : 'IA'}</div>
-              <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border ${borderCls} text-slate-800 dark:text-slate-100 shadow-sm leading-relaxed">
-                ${tagHeader}${aiReply.replace(/\n/g, '<br>')}
-              </div>
-            </div>
-          `;
-
-          if (isCorrect) {
-            unlockNextStation(stData);
-          }
-        } catch (err) {
-          const loadingEl = document.getElementById(loadingId);
-          if (loadingEl) loadingEl.remove();
+        if (err.message !== 'NO_API_KEY_CONFIGURED') {
           chat.innerHTML += `
             <div class="p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-300 text-red-700 dark:text-red-300 text-xs">
               ⚠️ Erro ao consultar o Google Gemini: ${err.message}. Confira sua chave no Painel dos Pais!
             </div>
           `;
+          chat.scrollTop = chat.scrollHeight;
+          return;
         }
-        chat.scrollTop = chat.scrollHeight;
-        return;
       }
 
       // MODO 2: MODO DEMONSTRAÇÃO (SEM CHAVE CONECTADA)
@@ -1834,12 +1969,19 @@ REGRAS OBRIGATÓRIAS:
         // Atualiza o último relatório real para o WhatsApp do Pai
         const subjItem = ALL_SUBJECTS_CATALOG.find(c => c.id === currentSubject);
         const mins = Math.max(1, Math.round(sessionSeconds / 60));
-        localStorage.setItem('aj_last_report', JSON.stringify({
+        const reportPayload = {
           subject: subjItem ? subjItem.label : currentSubject,
           stationTitle: stData.title,
           minutes: mins,
           date: new Date().toLocaleDateString('pt-BR')
-        }));
+        };
+        localStorage.setItem('aj_last_report', JSON.stringify(reportPayload));
+
+        syncStudentToCloud({
+          progresso_trilha: subjectProgress,
+          missoes_concluidas: missionsDone,
+          ultimo_relatorio: reportPayload
+        });
 
         updatePactUI();
         updateWhatsappReportUI();
@@ -1914,15 +2056,18 @@ REGRAS OBRIGATÓRIAS:
       }
 
       // Se quem editou foi o ALUNO, gera um aviso oficial para o PAI!
+      let alertMsg = null;
       if (editingRole === 'student') {
         const now = new Date();
         const hora = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
         const names = activeSubjects.map(id => ALL_SUBJECTS_CATALOG.find(c => c.id === id)?.label || id).join(', ');
-        const msg = `${familyConfig.childName || 'O aluno'} alterou a grade de matérias hoje às ${hora}. Matérias ativas agora: ${names}.`;
-        localStorage.setItem('aj_parent_alert', msg);
+        alertMsg = `${familyConfig.childName || 'O aluno'} alterou a grade de matérias hoje às ${hora}. Matérias ativas agora: ${names}.`;
+        localStorage.setItem('aj_parent_alert', alertMsg);
         renderParentAlerts();
         alert('Matérias atualizadas! Um aviso automático foi enviado para o painel e WhatsApp do seu responsável.');
       }
+
+      syncStudentToCloud(alertMsg ? { materias_ativas: activeSubjects, ultimo_alerta_pai: alertMsg } : { materias_ativas: activeSubjects });
 
       closeEditSubjects();
       selectSubject(currentSubject);
@@ -1942,6 +2087,7 @@ REGRAS OBRIGATÓRIAS:
 
     function clearParentAlert() {
       localStorage.removeItem('aj_parent_alert');
+      syncStudentToCloud({ ultimo_alerta_pai: null });
       renderParentAlerts();
     }
 
@@ -1977,6 +2123,7 @@ REGRAS OBRIGATÓRIAS:
       const current = getFamilyPlan();
       const next = current === 'FREE' ? 'PRO' : 'FREE';
       localStorage.setItem('aj_plan', next);
+      syncFamilyPlanToCloud(next);
       document.getElementById('paywallModalBox').classList.add('hidden');
       updatePlanAndQuotaUI();
       if (next === 'PRO') {
@@ -2074,6 +2221,8 @@ REGRAS OBRIGATÓRIAS:
     updatePlanAndQuotaUI();
     updatePactUI();
     updateWhatsappReportUI();
+    syncFromCloud();
+    setInterval(syncFromCloud, 15000);
   </script>
 
 </body>
