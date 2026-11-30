@@ -340,47 +340,58 @@
         </div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-emerald-200 dark:border-emerald-800/40 shadow-sm bg-gradient-to-br from-emerald-50/50 dark:from-emerald-950/30 to-white dark:to-slate-900">
+      <!-- Gerenciamento de Plano (Freemium vs Família Pro) -->
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-indigo-200 dark:border-indigo-800/40 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="font-extrabold text-slate-900 dark:text-white text-base">💎 Assinatura da Família</h3>
+            <span id="planStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              Plano Gratuito (3 ajudas/dia)
+            </span>
+          </div>
+          <p id="planQuotaDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Hoje foram usadas 0 de 3 ajudas gratuitas. Assine o Família Pro (R$ 29,90/mês) para liberar uso ilimitado!
+          </p>
+        </div>
+        <button id="btnTogglePlan" onclick="toggleFamilyPlan()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-extrabold text-xs sm:text-sm shadow transition whitespace-nowrap">
+          ⚡ Ativar Família Pro (Demo)
+        </button>
+      </div>
+
+      <!-- Card do Pacto Familiar Dinâmico -->
+      <div id="pactCardContainer" class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-emerald-200 dark:border-emerald-800/40 shadow-sm bg-gradient-to-br from-emerald-50/50 dark:from-emerald-950/30 to-white dark:to-slate-900">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <span class="text-xs uppercase font-extrabold text-emerald-600 dark:text-emerald-400 tracking-wider">Acordo Familiar em Andamento</span>
-            <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Prêmio: Rodízio de Pizza + 2h Videogame 🍕🎮</h3>
+            <h3 id="pactRewardDisplay" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Prêmio: Rodízio de Pizza + 2h Videogame 🍕🎮</h3>
           </div>
-          <span class="px-4 py-2 rounded-full text-sm font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/50 self-start">
-            4 de 5 Missões Feitas
+          <span id="pactBadgeDisplay" class="px-4 py-2 rounded-full text-sm font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/50 self-start">
+            0 de 5 Missões Feitas
           </span>
         </div>
 
         <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-4 mb-3 overflow-hidden">
-          <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-4 rounded-full" style="width: 80%"></div>
+          <div id="pactProgressBar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
         </div>
-        <p class="text-sm text-slate-600 dark:text-slate-400">
-          A Giulia precisa concluir apenas mais <strong>1 missão na trilha de Química ou Matemática</strong> para a IA homologar a pizza de sábado!
+        <p id="pactStatusDesc" class="text-sm text-slate-600 dark:text-slate-400">
+          Faltam <strong>5 missões</strong> na trilha para a IA homologar o prêmio da semana!
         </p>
       </div>
 
+      <!-- Card do Relatório WhatsApp Dinâmico -->
       <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center space-x-2.5 mb-5">
-          <span class="text-emerald-600 dark:text-emerald-500 text-2xl">📲</span>
-          <h3 class="font-extrabold text-slate-900 dark:text-white text-lg">Último Relatório enviado para o seu WhatsApp (Thiago)</h3>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div class="flex items-center space-x-2.5">
+            <span class="text-emerald-600 dark:text-emerald-500 text-2xl">📲</span>
+            <h3 class="font-extrabold text-slate-900 dark:text-white text-lg">Último Relatório para o seu WhatsApp</h3>
+          </div>
+          <a id="btnSendWhatsappNow" href="#" target="_blank" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow transition text-center">
+            📲 Enviar Este Relatório no Meu WhatsApp
+          </a>
         </div>
 
-        <div class="p-6 rounded-2xl bg-emerald-50 dark:bg-[#072419] border border-emerald-200 dark:border-emerald-800/50 text-slate-800 dark:text-emerald-100 text-sm sm:text-base leading-relaxed space-y-4 font-sans shadow-sm">
-          <p class="font-extrabold text-emerald-700 dark:text-emerald-300 text-base">
-            📊 Relatório AprendeJunto • Colégio Militar Tiradentes
-          </p>
-          <p>
-            Olá, Thiago! A Giulia acabou de concluir a <strong>Estação 2 da Trilha de Química (Fórmulas Químicas e Balanceamento)</strong> da Prova do dia 07/12.
-          </p>
-          <p>
-            ⏱️ <strong>Tempo de Foco:</strong> 28 minutos.<br>
-            🎯 <strong>Desempenho no Quiz:</strong> 3 de 3 acertos (100%).<br>
-            📅 <strong>Atenção ao Calendário:</strong> Prova de Matemática é dia 03/12 e Química é 07/12.
-          </p>
-          <div class="p-4 rounded-xl bg-emerald-100 dark:bg-[#04160f] border border-emerald-300 dark:border-emerald-700/40 text-emerald-950 dark:text-emerald-200 text-sm">
-            💡 <strong>Dica de Ouro para o Papo de Jantar hoje:</strong><br>
-            Pergunte para ela de brincadeira: <em>"Filha, como é que balanceia uma equação química sem quebrar as moléculas?"</em>. Ela acabou de aprender e vai se sentir o máximo te ensinando!
-          </div>
+        <div id="whatsappReportBox" class="p-6 rounded-2xl bg-emerald-50 dark:bg-[#072419] border border-emerald-200 dark:border-emerald-800/50 text-slate-800 dark:text-emerald-100 text-sm sm:text-base leading-relaxed space-y-4 font-sans shadow-sm">
+          <!-- Preenchido via JS -->
         </div>
       </div>
     </section>
@@ -434,7 +445,23 @@
 
         <!-- 1. MODO AJUDA DA IA (CHAT SOCRÁTICO REAL) -->
         <div id="modalModeIA" class="space-y-4">
+          <div class="flex items-center justify-between text-xs px-1">
+            <span id="quotaModalBanner" class="font-bold text-slate-500 dark:text-slate-400">🎁 Plano Gratuito: 3 de 3 ajudas hoje</span>
+          </div>
+
           <div id="modalChat" class="space-y-3.5 max-h-60 overflow-y-auto p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm sm:text-base"></div>
+
+          <!-- Paywall do Plano Gratuito -->
+          <div id="paywallModalBox" class="hidden p-5 rounded-2xl bg-gradient-to-r from-indigo-600/15 to-blue-600/15 border-2 border-indigo-500/50 text-center space-y-3">
+            <div class="text-2xl">🚀</div>
+            <h4 class="font-extrabold text-slate-900 dark:text-white text-base">Você atingiu o limite de 3 ajudas gratuitas de hoje!</h4>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              Peça ao seu responsável para ativar o <strong>Plano Família Pro (R$ 29,90/mês)</strong> no Painel dos Pais e liberar dúvidas ilimitadas 24h!
+            </p>
+            <button onclick="closeStudyModal(); switchMainTab('pai');" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm shadow transition">
+              Ir para o Painel dos Pais &rarr;
+            </button>
+          </div>
 
           <!-- Preview de Foto Anexada para a IA -->
           <div id="chatPhotoPreviewBox" class="hidden flex items-center justify-between p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 text-xs">
@@ -1469,12 +1496,17 @@ REGRAS OBRIGATÓRIAS:
       throw lastError || new Error('Os servidores de IA estão muito ocupados agora. Tente novamente em alguns segundos.');
     }
 
-    // Lógica Socrática + Guardrail de Foco + Monitor de Inatividade
+    // Lógica Socrática + Guardrail de Foco + Monitor de Inatividade + Trava Freemium
     async function sendModalAnswer() {
       resetInactivity();
       const input = document.getElementById('modalInput');
       const rawText = input.value.trim();
       if (!rawText && !pendingPhotoBase64) return;
+
+      if (!checkAndConsumeQuota()) {
+        document.getElementById('paywallModalBox').classList.remove('hidden');
+        return;
+      }
 
       const chat = document.getElementById('modalChat');
       const stData = STATION_QUESTIONS[currentSubject][activeModalStep] || STATION_QUESTIONS[currentSubject][2];
@@ -1606,6 +1638,23 @@ REGRAS OBRIGATÓRIAS:
         subjectProgress[currentSubject] = activeModalStep + 1;
         localStorage.setItem('aj_progress', JSON.stringify(subjectProgress));
         renderTrail();
+
+        // Incrementa contador de missões concluídas do Pacto Familiar!
+        let missionsDone = parseInt(localStorage.getItem('aj_missions_done') || '0', 10) + 1;
+        localStorage.setItem('aj_missions_done', String(missionsDone));
+
+        // Atualiza o último relatório real para o WhatsApp do Pai
+        const subjItem = ALL_SUBJECTS_CATALOG.find(c => c.id === currentSubject);
+        const mins = Math.max(1, Math.round(sessionSeconds / 60));
+        localStorage.setItem('aj_last_report', JSON.stringify({
+          subject: subjItem ? subjItem.label : currentSubject,
+          stationTitle: stData.title,
+          minutes: mins,
+          date: new Date().toLocaleDateString('pt-BR')
+        }));
+
+        updatePactUI();
+        updateWhatsappReportUI();
       }
 
       const nextBtnText = activeModalStep < 5
@@ -1708,10 +1757,135 @@ REGRAS OBRIGATÓRIAS:
       renderParentAlerts();
     }
 
-    // Inicializa a trilha, botões de matéria, alertas e status da IA Real ao carregar a página
+    // ==================== FREEMIUM, PACTO FAMILIAR E RELATÓRIO WHATSAPP ====================
+    const DAILY_FREE_LIMIT = 3;
+
+    function getQuotaState() {
+      const today = new Date().toISOString().slice(0, 10);
+      const saved = JSON.parse(localStorage.getItem('aj_daily_quota') || '{}');
+      if (saved.date !== today) {
+        return { date: today, used: 0 };
+      }
+      return saved;
+    }
+
+    function getFamilyPlan() {
+      return localStorage.getItem('aj_plan') || 'FREE';
+    }
+
+    function checkAndConsumeQuota() {
+      if (getFamilyPlan() === 'PRO') return true;
+      const quota = getQuotaState();
+      if (quota.used >= DAILY_FREE_LIMIT) {
+        return false;
+      }
+      quota.used += 1;
+      localStorage.setItem('aj_daily_quota', JSON.stringify(quota));
+      updatePlanAndQuotaUI();
+      return true;
+    }
+
+    function toggleFamilyPlan() {
+      const current = getFamilyPlan();
+      const next = current === 'FREE' ? 'PRO' : 'FREE';
+      localStorage.setItem('aj_plan', next);
+      document.getElementById('paywallModalBox').classList.add('hidden');
+      updatePlanAndQuotaUI();
+      if (next === 'PRO') {
+        alert('👑 Plano Família Pro ativado! Dúvidas e fotos agora são 100% ILIMITADAS!');
+      }
+    }
+
+    function updatePlanAndQuotaUI() {
+      const plan = getFamilyPlan();
+      const quota = getQuotaState();
+      const remaining = Math.max(0, DAILY_FREE_LIMIT - quota.used);
+
+      const badge = document.getElementById('planStatusBadge');
+      const desc = document.getElementById('planQuotaDesc');
+      const btn = document.getElementById('btnTogglePlan');
+      const modalBanner = document.getElementById('quotaModalBanner');
+
+      if (plan === 'PRO') {
+        if (badge) {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300';
+          badge.innerText = '👑 Plano Família Pro (Ilimitado)';
+        }
+        if (desc) desc.innerText = 'Acesso total liberado: dúvidas ilimitadas, simulados do SAS e relatórios no WhatsApp.';
+        if (btn) btn.innerText = 'Voltar para Plano Gratuito (Teste)';
+        if (modalBanner) modalBanner.innerText = '👑 Plano Família Pro: Ajudas Ilimitadas 24h';
+      } else {
+        if (badge) {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+          badge.innerText = 'Plano Gratuito (3 ajudas/dia)';
+        }
+        if (desc) desc.innerText = `Hoje foram usadas ${quota.used} de ${DAILY_FREE_LIMIT} ajudas gratuitas. Assine o Família Pro (R$ 29,90/mês) para liberar uso ilimitado!`;
+        if (btn) btn.innerText = '⚡ Ativar Família Pro (Demo)';
+        if (modalBanner) modalBanner.innerText = `🎁 Plano Gratuito: ${remaining} de ${DAILY_FREE_LIMIT} ajudas disponíveis hoje`;
+      }
+    }
+
+    function updatePactUI() {
+      const goal = parseInt(familyConfig.pactGoal || '5', 10);
+      const reward = familyConfig.pactReward || 'Rodízio de Pizza + 2h de Videogame 🍕🎮';
+      const done = parseInt(localStorage.getItem('aj_missions_done') || '0', 10);
+      const pct = Math.min(100, Math.round((done / goal) * 100));
+      const childName = familyConfig.childName || 'Giulia';
+
+      document.getElementById('pactRewardDisplay').innerText = `Prêmio: ${reward}`;
+      document.getElementById('pactBadgeDisplay').innerText = `${done} de ${goal} Missões Feitas`;
+      document.getElementById('pactProgressBar').style.width = `${pct}%`;
+
+      const statusDesc = document.getElementById('pactStatusDesc');
+      if (done >= goal) {
+        statusDesc.innerHTML = `🎉 <strong>META BATIDA!</strong> A IA homologou: o prêmio <strong>"${reward}"</strong> para ${childName} está oficialmente LIBERADO!`;
+      } else {
+        const left = goal - done;
+        statusDesc.innerHTML = `${childName} precisa concluir apenas mais <strong>${left} ${left === 1 ? 'missão' : 'missões'}</strong> na trilha para a IA homologar o prêmio!`;
+      }
+    }
+
+    function updateWhatsappReportUI() {
+      const parentName = familyConfig.parentName || 'Thiago';
+      const childName = familyConfig.childName || 'Giulia';
+      const rawPhone = (familyConfig.parentWhatsapp || '5561983497121').replace(/\D/g, '');
+      const phone = rawPhone.startsWith('55') ? rawPhone : '55' + rawPhone;
+
+      const lastReport = JSON.parse(localStorage.getItem('aj_last_report') || 'null');
+      const subjectText = lastReport ? lastReport.subject : '🧪 Química (07/12)';
+      const stationText = lastReport ? lastReport.stationTitle : 'Cap. 2 - Fórmulas Químicas e Estequiometria';
+      const minsText = lastReport ? lastReport.minutes : 28;
+
+      const reportBox = document.getElementById('whatsappReportBox');
+      reportBox.innerHTML = `
+        <p class="font-extrabold text-emerald-700 dark:text-emerald-300 text-base">
+          📊 Relatório AprendeJunto • ${familyConfig.childSchool || 'Colégio Militar Tiradentes'}
+        </p>
+        <p>
+          Olá, <strong>${parentName}</strong>! ${childName} acabou de concluir a missão: <strong>${stationText} (${subjectText})</strong>.
+        </p>
+        <p>
+          ⏱️ <strong>Tempo de Foco:</strong> ${minsText} minuto(s).<br>
+          🎯 <strong>Status:</strong> Estação Concluída com Sucesso!<br>
+          📅 <strong>Atenção ao Calendário:</strong> Provas chegando no SAS/UD.
+        </p>
+        <div class="p-4 rounded-xl bg-emerald-100 dark:bg-[#04160f] border border-emerald-300 dark:border-emerald-700/40 text-emerald-950 dark:text-emerald-200 text-sm">
+          💡 <strong>Dica de Ouro para o Papo de Jantar hoje:</strong><br>
+          Pergunte para ela de brincadeira: <em>"Filha, o que foi a coisa mais legal que você aprendeu hoje em ${subjectText}?"</em>. Isso reforça a memória e aproxima vocês!
+        </div>
+      `;
+
+      const waMsg = `📊 *Relatório AprendeJunto*\n\nOlá, ${parentName}! ${childName} acabou de concluir: *${stationText}* (${subjectText}).\n⏱️ Tempo de foco: ${minsText} min.\n\n💡 *Papo de Jantar:* Pergunte o que ela achou mais interessante nessa matéria hoje!`;
+      document.getElementById('btnSendWhatsappNow').href = `https://wa.me/${phone}?text=${encodeURIComponent(waMsg)}`;
+    }
+
+    // Inicializa tudo ao carregar a página
     selectSubject(currentSubject);
     renderParentAlerts();
     updateGeminiStatus();
+    updatePlanAndQuotaUI();
+    updatePactUI();
+    updateWhatsappReportUI();
   </script>
 
 </body>
