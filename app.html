@@ -729,7 +729,7 @@
         
         <!-- Enunciado da Questão do SAS (Dinâmico) -->
         <div class="p-5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-          <div class="text-xs font-extrabold text-blue-600 dark:text-blue-400 uppercase mb-1.5 tracking-wider">Questão da Prova / Lista de Revisão do SAS:</div>
+          <div class="text-xs font-extrabold text-blue-600 dark:text-blue-400 uppercase mb-1.5 tracking-wider">Questão da Trilha / Revisão da Matéria:</div>
           <p id="modalQuestion" class="font-bold text-slate-900 dark:text-white text-base sm:text-lg leading-relaxed"></p>
         </div>
 
@@ -842,7 +842,7 @@
       </div>
 
       <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-        Suba a foto da página da apostila do SAS, o PDF da lista de revisão ou a planilha (`.xlsx`) do professor para personalizar esta trilha:
+        Suba a foto da página do livro, apostila, PDF da lista de revisão ou planilha (`.xlsx`) do professor para personalizar esta trilha:
       </p>
 
       <label for="quickFileInput" class="border-2 border-dashed border-emerald-400 dark:border-emerald-500/50 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer bg-emerald-50/50 dark:bg-emerald-950/20 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition">
@@ -1648,6 +1648,29 @@
       if (parentStu) parentStu.innerText = `${name} • ${grade} • ${school}`;
       if (parentMat) parentMat.innerText = `Material: ${material} • Horário combinado: ${studyTime}`;
       if (codeEl) codeEl.innerText = familyConfig.pairingCode || 'LOCAL';
+
+      // Personaliza textos internos das trilhas/questões para o nome, escola e material do aluno
+      const firstName = name.split(' ')[0] || 'campeão(ã)';
+      const personalizeStr = (s) => typeof s === 'string'
+        ? s.replace(/\bGiulia\b/g, firstName)
+           .replace(/Colégio Militar Tiradentes|Colégio Militar/g, school)
+           .replace(/\bSAS Educação\b|\bSAS\b/g, material)
+        : s;
+      Object.values(SUBJECT_DATA).forEach(subj => {
+        ['badge', 'bannerDesc', 'initialIA', 'profHtml'].forEach(k => {
+          if (subj[k]) subj[k] = personalizeStr(subj[k]);
+        });
+        if (Array.isArray(subj.nodes)) {
+          subj.nodes = subj.nodes.map(n => personalizeStr(n));
+        }
+      });
+      Object.values(STATION_QUESTIONS).forEach(steps => {
+        Object.values(steps).forEach(st => {
+          ['q', 'ia', 'praise', 'msg'].forEach(k => {
+            if (st[k]) st[k] = personalizeStr(st[k]);
+          });
+        });
+      });
     }
 
     function copyPairingCode() {
@@ -1843,7 +1866,7 @@
       const files = store[currentSubject] || [];
       const container = document.getElementById('quickUploadedList');
       if (files.length === 0) {
-        container.innerHTML = '<div class="text-xs text-slate-400 text-center py-2">Nenhum arquivo extra anexado ainda para esta matéria (usando Grade SAS Pré-Programada).</div>';
+        container.innerHTML = '<div class="text-xs text-slate-400 text-center py-2">Nenhum arquivo extra anexado ainda para esta matéria (usando Grade Pré-Programada da Série).</div>';
         return;
       }
       container.innerHTML = files.map(f => `
@@ -2529,7 +2552,7 @@ REGRAS OBRIGATÓRIAS:
           badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300';
           badge.innerText = '👑 Plano Família Pro (Ilimitado)';
         }
-        if (desc) desc.innerText = 'Acesso total liberado: dúvidas ilimitadas, Agenda Inteligente, simulados do SAS e relatórios no WhatsApp.';
+        if (desc) desc.innerText = 'Acesso total liberado: IA 24h com foto, Agenda Inteligente, Boletim Escolar e relatórios no WhatsApp.';
         if (btn) btn.innerText = 'Voltar para Plano Gratuito (Teste)';
         if (modalBanner) modalBanner.innerText = '👑 Plano Família Pro: Ajudas Ilimitadas 24h';
         document.getElementById('agendaTrilhaTeaser')?.classList.add('hidden');
@@ -2591,7 +2614,7 @@ REGRAS OBRIGATÓRIAS:
         <p>
           ⏱️ <strong>Tempo de Foco:</strong> ${minsText} minuto(s).<br>
           🎯 <strong>Status:</strong> Estação Concluída com Sucesso!<br>
-          📅 <strong>Atenção ao Calendário:</strong> Provas chegando no SAS/UD.
+          📅 <strong>Atenção ao Calendário:</strong> confira as próximas provas na Agenda Inteligente.
         </p>
         <div class="p-4 rounded-xl bg-emerald-100 dark:bg-[#04160f] border border-emerald-300 dark:border-emerald-700/40 text-emerald-950 dark:text-emerald-200 text-sm">
           💡 <strong>Dica de Ouro para o Papo de Jantar hoje:</strong><br>
