@@ -647,8 +647,8 @@
     let currentSubject = 'qui';
     let activeModalStep = 2;
 
-    // Progresso salvo por matéria (inicia na Estação 2, com a 1 já concluída)
-    let subjectProgress = JSON.parse(localStorage.getItem('aj_progress')) || { qui: 2, mat: 2, fis: 2 };
+    // Progresso salvo por matéria (inicia do zero na Estação 1!)
+    let subjectProgress = JSON.parse(localStorage.getItem('aj_progress')) || {};
 
     // Questões específicas para as Estações 2, 3, 4 e 5 de cada matéria
     const STATION_QUESTIONS = {
@@ -833,7 +833,7 @@
 
     // Desenha a Trilha Duolingo conforme o progresso atual
     function renderTrail() {
-      const level = subjectProgress[currentSubject];
+      const level = subjectProgress[currentSubject] || 1;
       const names = SUBJECT_DATA[currentSubject].nodes;
       const container = document.getElementById('duoPathContainer');
       const offsets = ['', 'ml-14', '-ml-14', 'ml-10', ''];
@@ -903,13 +903,13 @@
     }
 
     function openCurrentStation() {
-      const level = subjectProgress[currentSubject];
+      const level = subjectProgress[currentSubject] || 1;
       const stepToOpen = level > 5 ? 5 : level;
       openStudyModal(stepToOpen);
     }
 
     function resetProgress() {
-      subjectProgress = { qui: 2, mat: 2, fis: 2 };
+      subjectProgress = {};
       localStorage.setItem('aj_progress', JSON.stringify(subjectProgress));
       renderTrail();
     }
@@ -1264,7 +1264,7 @@
         const pre = PREBUILT_CURRICULUM[item.id];
         SUBJECT_DATA[item.id] = pre;
         STATION_QUESTIONS[item.id] = pre.stations;
-        if (!subjectProgress[item.id]) subjectProgress[item.id] = 2;
+        if (!subjectProgress[item.id]) subjectProgress[item.id] = 1;
       }
     });
 
@@ -1470,12 +1470,7 @@
     }
 
     function openNodeInfo(step) {
-      const title = SUBJECT_DATA[currentSubject].nodes[step - 1].replace(' (Clique aqui!)', '');
-      if (step === 1) {
-        alert(`✅ Estação 1 Concluída: ${title}\nDesempenho: 90% de acerto.`);
-      } else {
-        openStudyModal(step);
-      }
+      openStudyModal(step);
     }
 
     function openNodeLocked(step) {
@@ -1793,7 +1788,7 @@ REGRAS OBRIGATÓRIAS:
     }
 
     function unlockNextStation(stData) {
-      if (subjectProgress[currentSubject] === activeModalStep) {
+      if ((subjectProgress[currentSubject] || 1) === activeModalStep) {
         subjectProgress[currentSubject] = activeModalStep + 1;
         localStorage.setItem('aj_progress', JSON.stringify(subjectProgress));
         renderTrail();
