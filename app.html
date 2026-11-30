@@ -98,18 +98,18 @@
     </div>
 
     <!-- Controles Centrais: Aluno vs Pais -->
-    <div class="flex items-center space-x-2.5">
-      <div class="flex items-center p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-bold">
-        <button id="btnTrilha" onclick="switchMainTab('trilha')" class="px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow transition">
+    <div class="flex items-center space-x-2 max-w-full">
+      <div class="flex items-center p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-bold overflow-x-auto max-w-full">
+        <button id="btnTrilha" onclick="switchMainTab('trilha')" class="px-3 sm:px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow transition whitespace-nowrap">
           🗺️ Trilha
         </button>
-        <button id="btnAgenda" onclick="switchMainTab('agenda')" class="px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+        <button id="btnAgenda" onclick="switchMainTab('agenda')" class="px-3 sm:px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap">
           📅 Agenda<span id="agendaCrownBadge" class="ml-1 text-[11px]">👑</span>
         </button>
-        <button id="btnDiagnostico" onclick="switchMainTab('diagnostico')" class="px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+        <button id="btnDiagnostico" onclick="switchMainTab('diagnostico')" class="px-3 sm:px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap">
           📊 Raio-X
         </button>
-        <button id="btnPai" onclick="switchMainTab('pai')" class="px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+        <button id="btnPai" onclick="switchMainTab('pai')" class="px-3 sm:px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap">
           👨‍👧 Pais
         </button>
       </div>
@@ -506,6 +506,9 @@
             <span id="parentPairingCodeDisplay" class="font-mono font-black text-sm text-blue-600 dark:text-blue-400 tracking-widest">------</span>
             <button onclick="copyPairingCode()" class="px-2 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition">Copiar</button>
           </div>
+          <button id="btnParentPinConfig" onclick="openPinSetupModal()" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">
+            🔒 Definir PIN (4 dígitos)
+          </button>
           <button onclick="switchStudentProfile()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
             🔄 Trocar Aluno / Sair
           </button>
@@ -573,6 +576,38 @@
         <p id="pactStatusDesc" class="text-sm text-slate-600 dark:text-slate-400">
           Faltam <strong>5 missões</strong> na trilha para a IA homologar o prêmio da semana!
         </p>
+
+        <div class="mt-4 pt-4 border-t border-emerald-200/70 dark:border-emerald-800/40">
+          <button onclick="togglePactEditor()" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 hover:underline">
+            ✏️ Alterar Prêmio Combinado ou Meta da Semana
+          </button>
+          <div id="pactEditorBox" class="hidden mt-3 space-y-3">
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Prêmio Combinado (escreva livremente)</label>
+                <input id="editPactRewardInput" type="text" placeholder="Ex: Cinema com Pipoca ou 2h de Videogame" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Meta (Missões/Sem)</label>
+                <select id="editPactGoalInput" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white">
+                  <option value="3">3 missões</option>
+                  <option value="5">5 missões</option>
+                  <option value="7">7 missões</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="document.getElementById('editPactRewardInput').value='Rodízio de Pizza + 2h de Videogame'" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">🍕 Pizza + Videogame</button>
+              <button type="button" onclick="document.getElementById('editPactRewardInput').value='Cinema com Pipoca no Fim de Semana'" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">🎬 Cinema</button>
+              <button type="button" onclick="document.getElementById('editPactRewardInput').value='Sorvete / Açaí + Passeio no Parque'" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">🍦 Sorvete / Açaí</button>
+              <button type="button" onclick="document.getElementById('editPactRewardInput').value='2h Extras de Jogo / Celular no FDS'" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">🎮 2h Extras de Jogo</button>
+              <button type="button" onclick="document.getElementById('editPactRewardInput').value='Dormir 1h mais tarde no FDS'" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">🛌 Dormir mais tarde</button>
+            </div>
+            <div class="flex justify-end">
+              <button onclick="savePactEdit()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow transition">Salvar Novo Pacto</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Card do Boletim Escolar & Média de Aprovação -->
@@ -860,6 +895,23 @@
     </div>
   </div>
 
+  <!-- Modal de PIN dos Pais (4 dígitos) -->
+  <div id="parentPinModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 max-w-sm w-full rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="pinModalTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">🔒 Área Exclusiva dos Pais</h3>
+        <button onclick="closePinModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white font-bold">✕</button>
+      </div>
+      <p id="pinModalDesc" class="text-xs text-slate-600 dark:text-slate-400">Digite o PIN de 4 dígitos para acessar o Painel dos Pais.</p>
+      <input id="parentPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" onkeydown="if(event.key==='Enter') submitPinModal()" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-center text-2xl font-black tracking-[0.5em] text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+      <div id="pinModalError" class="hidden text-xs font-bold text-red-500 text-center"></div>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="btnRemovePin" onclick="removeParentPin()" class="hidden px-3 py-2.5 rounded-xl text-xs font-bold text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition">Remover PIN</button>
+        <button onclick="submitPinModal()" class="flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm shadow transition">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = 'https://ojsgieozqwtsaygwmndr.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qc2dpZW96cXd0c2F5Z3dtbmRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDkxMTYsImV4cCI6MjExMTU4NTExNn0.fE0UEXSRiDRGA5OcyGNL8J9M8qV6cU0nbK7OM3h7b04';
@@ -929,6 +981,8 @@
         if (aluno.escola) cfg.childSchool = aluno.escola;
         if (aluno.material_didatico) cfg.material = aluno.material_didatico;
         if (aluno.horario_estudo) cfg.studyTime = aluno.horario_estudo;
+        if (aluno.meta_pacto) cfg.pactGoal = aluno.meta_pacto;
+        if (aluno.premio_pacto) cfg.pactReward = aluno.premio_pacto;
         if (aluno.familias?.nome_responsavel) cfg.parentName = aluno.familias.nome_responsavel;
 
         if (Array.isArray(aluno.materias_ativas) && aluno.materias_ativas.length) {
@@ -1215,8 +1269,19 @@
       if (icon) icon.innerText = '🌙';
     }
 
+    let isParentUnlocked = false;
+    let pinModalMode = 'verify';
+
     // Navegação de Abas Principais
     function switchMainTab(tab) {
+      if (tab === 'pai') {
+        const savedPin = localStorage.getItem('aj_parent_pin');
+        if (savedPin && !isParentUnlocked) {
+          openPinVerifyModal();
+          return;
+        }
+      }
+
       const tabTrilha = document.getElementById('tabTrilha');
       const tabAgenda = document.getElementById('tabAgenda');
       const tabDiag = document.getElementById('tabDiagnostico');
@@ -1232,24 +1297,25 @@
       tabDiag.classList.add('hidden');
       tabPai.classList.add('hidden');
 
-      btnTrilha.className = 'px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
-      btnAgenda.className = 'px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
-      btnDiag.className = 'px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
-      btnPai.className = 'px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+      btnTrilha.className = 'px-3 sm:px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap';
+      btnAgenda.className = 'px-3 sm:px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap';
+      btnDiag.className = 'px-3 sm:px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap';
+      btnPai.className = 'px-3 sm:px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap';
 
       if (tab === 'trilha') {
         tabTrilha.classList.remove('hidden');
-        btnTrilha.className = 'px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition';
+        btnTrilha.className = 'px-3 sm:px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition whitespace-nowrap';
       } else if (tab === 'agenda') {
         tabAgenda.classList.remove('hidden');
-        btnAgenda.className = 'px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition';
+        btnAgenda.className = 'px-3 sm:px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition whitespace-nowrap';
         renderAgenda();
       } else if (tab === 'diagnostico') {
         tabDiag.classList.remove('hidden');
-        btnDiag.className = 'px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition';
+        btnDiag.className = 'px-3 sm:px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition whitespace-nowrap';
       } else if (tab === 'pai') {
         tabPai.classList.remove('hidden');
-        btnPai.className = 'px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition';
+        btnPai.className = 'px-3 sm:px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition whitespace-nowrap';
+        updatePinButtonUI();
       }
     }
 
@@ -3321,6 +3387,101 @@ Use null para etapas sem nota.`;
           </tr>
         `;
       }).join('');
+    }
+
+    function togglePactEditor() {
+      const box = document.getElementById('pactEditorBox');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('editPactRewardInput').value = familyConfig.pactReward || 'Rodízio de Pizza + 2h Videogame';
+        document.getElementById('editPactGoalInput').value = String(familyConfig.pactGoal || 5);
+      }
+    }
+
+    function savePactEdit() {
+      const newReward = document.getElementById('editPactRewardInput').value.trim();
+      const newGoal = parseInt(document.getElementById('editPactGoalInput').value, 10) || 5;
+      if (!newReward) {
+        alert('Escreva qual será o Prêmio Combinado!');
+        return;
+      }
+      familyConfig.pactReward = newReward;
+      familyConfig.pactGoal = newGoal;
+      localStorage.setItem('aj_family_config', JSON.stringify(familyConfig));
+      syncStudentToCloud({ premio_pacto: newReward, meta_pacto: newGoal });
+      updatePactUI();
+      document.getElementById('pactEditorBox').classList.add('hidden');
+    }
+
+    function updatePinButtonUI() {
+      const btn = document.getElementById('btnParentPinConfig');
+      if (!btn) return;
+      const hasPin = !!localStorage.getItem('aj_parent_pin');
+      btn.innerText = hasPin ? '🔓 Alterar / Remover PIN' : '🔒 Definir PIN (4 dígitos)';
+    }
+
+    function openPinVerifyModal() {
+      pinModalMode = 'verify';
+      document.getElementById('pinModalTitle').innerText = '🔒 Área Exclusiva dos Pais';
+      document.getElementById('pinModalDesc').innerText = 'Digite o PIN de 4 dígitos para acessar o Painel dos Pais.';
+      document.getElementById('btnRemovePin').classList.add('hidden');
+      document.getElementById('pinModalError').classList.add('hidden');
+      document.getElementById('parentPinInput').value = '';
+      document.getElementById('parentPinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('parentPinInput').focus(), 100);
+    }
+
+    function openPinSetupModal() {
+      pinModalMode = 'setup';
+      const hasPin = !!localStorage.getItem('aj_parent_pin');
+      document.getElementById('pinModalTitle').innerText = hasPin ? '🔑 Alterar PIN dos Pais' : '🔒 Criar PIN dos Pais';
+      document.getElementById('pinModalDesc').innerText = 'Escolha um PIN numérico de 4 dígitos para proteger o Painel dos Pais e o Boletim.';
+      document.getElementById('btnRemovePin').classList.toggle('hidden', !hasPin);
+      document.getElementById('pinModalError').classList.add('hidden');
+      document.getElementById('parentPinInput').value = '';
+      document.getElementById('parentPinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('parentPinInput').focus(), 100);
+    }
+
+    function closePinModal() {
+      document.getElementById('parentPinModal').classList.add('hidden');
+    }
+
+    function submitPinModal() {
+      const val = document.getElementById('parentPinInput').value.trim();
+      const errEl = document.getElementById('pinModalError');
+      if (!/^\d{4}$/.test(val)) {
+        errEl.innerText = 'Digite exatamente 4 números.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (pinModalMode === 'setup') {
+        localStorage.setItem('aj_parent_pin', val);
+        isParentUnlocked = true;
+        closePinModal();
+        updatePinButtonUI();
+        alert('🔒 PIN de 4 dígitos ativado com sucesso! Agora o Painel dos Pais está protegido.');
+      } else {
+        const saved = localStorage.getItem('aj_parent_pin');
+        if (val === saved) {
+          isParentUnlocked = true;
+          closePinModal();
+          switchMainTab('pai');
+        } else {
+          errEl.innerText = 'PIN incorreto. Tente novamente!';
+          errEl.classList.remove('hidden');
+          document.getElementById('parentPinInput').value = '';
+        }
+      }
+    }
+
+    function removeParentPin() {
+      localStorage.removeItem('aj_parent_pin');
+      isParentUnlocked = true;
+      closePinModal();
+      updatePinButtonUI();
+      alert('🔓 PIN removido! O Painel dos Pais voltou ao acesso livre.');
     }
 
     // Inicializa tudo ao carregar a página
