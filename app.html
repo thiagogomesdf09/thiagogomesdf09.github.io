@@ -398,9 +398,15 @@
             <span id="modalSubtitle" class="text-xs sm:text-sm uppercase font-extrabold text-blue-600 dark:text-blue-400">Trilha • Estação 2</span>
             <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white" id="modalSubjectTitle">Fórmulas Químicas e Estequiometria</h3>
           </div>
-          <button onclick="closeStudyModal()" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center font-extrabold text-lg">
-            ✕
-          </button>
+          <div class="flex items-center gap-3">
+            <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>🎯 Foco Ativo • <span id="sessionTimerDisplay">00:00</span></span>
+            </div>
+            <button onclick="closeStudyModal()" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center font-extrabold text-lg">
+              ✕
+            </button>
+          </div>
         </div>
 
         <!-- Seletor de Modo: IA vs Explicação do Professor vs Vídeo-Aula -->
@@ -1176,6 +1182,71 @@
       }
     }
 
+    let sessionInterval = null;
+    let sessionSeconds = 0;
+    let inactivitySeconds = 0;
+    let distractionCount = 0;
+    let inactivityWarned = false;
+
+    function startFocusMonitor() {
+      stopFocusMonitor();
+      sessionSeconds = 0;
+      inactivitySeconds = 0;
+      distractionCount = 0;
+      inactivityWarned = false;
+      updateTimerUI();
+
+      sessionInterval = setInterval(() => {
+        sessionSeconds++;
+        inactivitySeconds++;
+        updateTimerUI();
+
+        // Se ficar 60 segundos sem interagir no chat/vídeo/abinha, envia toque amigável
+        if (inactivitySeconds === 60 && !inactivityWarned) {
+          inactivityWarned = true;
+          const chat = document.getElementById('modalChat');
+          const studentName = familyConfig.childName || 'Giulia';
+          chat.innerHTML += `
+            <div class="flex items-start space-x-3">
+              <div class="w-8 h-8 rounded-xl bg-amber-500 text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0 shadow">⏰</div>
+              <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 shadow-sm leading-relaxed text-xs sm:text-sm font-semibold">
+                👀 Ei, ${studentName}! Ainda tá por aí? Faz 1 minutinho que não conversamos. Falta só mais um passinho para garantir o XP do seu Pacto hoje!
+              </div>
+            </div>
+          `;
+          chat.scrollTop = chat.scrollHeight;
+        }
+
+        // Se ficar 120 segundos (2 min na demo, 15 min em produção) totalmente ausente, avisa o Painel dos Pais
+        if (inactivitySeconds === 120) {
+          const studentName = familyConfig.childName || 'Giulia';
+          const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          localStorage.setItem('aj_parent_alert', `⚠️ Alerta de Foco (${hora}): ${studentName} iniciou a estação de estudos mas ficou ausente sem interagir.`);
+          renderParentAlerts();
+        }
+      }, 1000);
+    }
+
+    function stopFocusMonitor() {
+      if (sessionInterval) {
+        clearInterval(sessionInterval);
+        sessionInterval = null;
+      }
+    }
+
+    function resetInactivity() {
+      inactivitySeconds = 0;
+      inactivityWarned = false;
+    }
+
+    function updateTimerUI() {
+      const el = document.getElementById('sessionTimerDisplay');
+      if (!el) return;
+      const mins = String(Math.floor(sessionSeconds / 60)).padStart(2, '0');
+      const secs = String(sessionSeconds % 60).padStart(2, '0');
+      el.innerText = `${mins}:${secs}`;
+    }
+
     // Modal de Estudo (Carrega exatamente a matéria E a estação selecionada)
     function openStudyModal(step) {
       activeModalStep = step;
@@ -1203,10 +1274,12 @@
 
       switchModalMode('ia');
       document.getElementById('studyModal').classList.remove('hidden');
+      startFocusMonitor();
     }
 
     function closeStudyModal() {
       stopVideo();
+      stopFocusMonitor();
       document.getElementById('studyModal').classList.add('hidden');
     }
 
@@ -1320,15 +1393,17 @@
       const studentName = familyConfig.childName || 'Giulia';
       const grade = familyConfig.childGrade || '1ª Série';
 
+      const subjectLabel = ALL_SUBJECTS_CATALOG.find(c => c.id === currentSubject)?.label || currentSubject;
       const sysPrompt = `Você é o tutor inteligente, paciente e motivador do aplicativo AprendeJunto.
-Aluna: ${studentName} (${grade}). Matéria: ${currentSubject}.
+Aluna: ${studentName} (${grade}). Matéria ativa agora: ${subjectLabel}.
 Questão atual da estação: ${stData.q}
 
 REGRAS OBRIGATÓRIAS:
-1. MÉTODO SOCRÁTICO: Nunca dê a resposta final logo de cara. Se ela disser que não entendeu, dê uma analogia divertida e simples do dia a dia e faça uma pergunta guia.
-2. LEITOR DE FOTOS: Se ela enviou uma foto de uma questão do livro ou caderno, leia o enunciado da foto com atenção e ajude-a passo a passo.
-3. DESBLOQUEIO DE FASE: Se ela acertar a questão atual da estação, comece sua resposta exatamente com a tag [ACERTOU] seguida dos parabéns!
-4. Seja conciso (máximo 3 a 4 linhas) e use emojis amigáveis.`;
+1. GUARDRAIL DE FOCO ESTRITO: Você só pode responder sobre a matéria atual (${subjectLabel}) ou dúvidas legítimas dessa aula. Se o aluno mandar uma foto aleatória (ex: selfie, animal, jogo, meme) ou perguntar coisas fora da aula (futebol, fofoca, jogos, piadas, assuntos não escolares), NÃO responda sobre o assunto aleatório. Comece sua resposta exatamente com a tag [FORA_DO_FOCO] e diga com bom humor para voltarem o foco para a missão de ${subjectLabel}!
+2. MÉTODO SOCRÁTICO: Nunca dê a resposta final logo de cara. Se ela disser que não entendeu, dê uma analogia divertida e simples do dia a dia e faça uma pergunta guia.
+3. LEITOR DE FOTOS: Se ela enviou uma foto de um exercício válido da matéria, leia o enunciado com atenção e ajude-a passo a passo.
+4. DESBLOQUEIO DE FASE: Se ela acertar a questão atual da estação, comece sua resposta exatamente com a tag [ACERTOU] seguida dos parabéns!
+5. Seja conciso (máximo 3 a 4 linhas) e use emojis amigáveis.`;
 
       const parts = [{ text: sysPrompt + "\n\nMensagem do aluno: " + (userText || "Analise esta foto da minha questão e me ajude a resolver passo a passo!") }];
       if (photoBase64) {
@@ -1358,8 +1433,9 @@ REGRAS OBRIGATÓRIAS:
       return json?.candidates?.[0]?.content?.parts?.[0]?.text || 'Não consegui formular uma resposta agora. Tente novamente!';
     }
 
-    // Lógica Socrática (Usa IA Real do Google Gemini se conectada, ou Modo Demo)
+    // Lógica Socrática + Guardrail de Foco + Monitor de Inatividade
     async function sendModalAnswer() {
+      resetInactivity();
       const input = document.getElementById('modalInput');
       const rawText = input.value.trim();
       if (!rawText && !pendingPhotoBase64) return;
@@ -1408,14 +1484,29 @@ REGRAS OBRIGATÓRIAS:
           const loadingEl = document.getElementById(loadingId);
           if (loadingEl) loadingEl.remove();
 
-          const isCorrect = aiReply.includes('[ACERTOU]') || (!photoToSend && stData.regex.test(rawText.toLowerCase()));
-          aiReply = aiReply.replace('[ACERTOU]', '').trim();
+          const isOffTopic = aiReply.includes('[FORA_DO_FOCO]');
+          const isCorrect = !isOffTopic && (aiReply.includes('[ACERTOU]') || (!photoToSend && stData.regex.test(rawText.toLowerCase())));
+          aiReply = aiReply.replace('[FORA_DO_FOCO]', '').replace('[ACERTOU]', '').trim();
+
+          if (isOffTopic) {
+            distractionCount++;
+            if (distractionCount >= 2) {
+              const studentName = familyConfig.childName || 'Giulia';
+              const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+              localStorage.setItem('aj_parent_alert', `🎯 Alerta de Foco (${hora}): ${studentName} tentou desviar o assunto da aula de ${currentSubject} várias vezes.`);
+              renderParentAlerts();
+            }
+          }
+
+          const avatarBg = isOffTopic ? 'bg-purple-600' : (isCorrect ? 'bg-emerald-600' : 'bg-blue-600');
+          const borderCls = isOffTopic ? 'border-purple-500/50 bg-purple-50/40 dark:bg-purple-950/20' : (isCorrect ? 'border-emerald-500/40' : 'border-slate-200 dark:border-slate-800');
+          const tagHeader = isOffTopic ? '<div class="text-[11px] font-black uppercase text-purple-600 dark:text-purple-400 mb-1">🎯 Modo Foco Ativo</div>' : '';
 
           chat.innerHTML += `
             <div class="flex items-start space-x-3">
-              <div class="w-8 h-8 rounded-xl ${isCorrect ? 'bg-emerald-600' : 'bg-blue-600'} text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0 shadow">IA</div>
-              <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border ${isCorrect ? 'border-emerald-500/40' : 'border-slate-200 dark:border-slate-800'} text-slate-800 dark:text-slate-100 shadow-sm leading-relaxed">
-                ${aiReply.replace(/\n/g, '<br>')}
+              <div class="w-8 h-8 rounded-xl ${avatarBg} text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0 shadow">${isOffTopic ? '🎯' : 'IA'}</div>
+              <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border ${borderCls} text-slate-800 dark:text-slate-100 shadow-sm leading-relaxed">
+                ${tagHeader}${aiReply.replace(/\n/g, '<br>')}
               </div>
             </div>
           `;
