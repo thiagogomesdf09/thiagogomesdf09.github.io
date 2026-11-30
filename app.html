@@ -802,11 +802,47 @@
             <button onclick="clearChatPhoto()" class="text-red-500 font-bold px-2">✕</button>
           </div>
 
+          <!-- Lousa Digital para Rascunho e Cálculos -->
+          <div id="whiteboardPanel" class="hidden p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200 mr-1">✏️ Lousa:</span>
+                <button type="button" onclick="setWbTool('#0f172a', 3)" class="w-6 h-6 rounded-full bg-slate-900 border-2 border-white shadow" title="Caneta Preta"></button>
+                <button type="button" onclick="setWbTool('#2563eb', 3)" class="w-6 h-6 rounded-full bg-blue-600 border-2 border-white shadow" title="Caneta Azul"></button>
+                <button type="button" onclick="setWbTool('#dc2626', 3)" class="w-6 h-6 rounded-full bg-red-600 border-2 border-white shadow" title="Caneta Vermelha"></button>
+                <button type="button" onclick="setWbTool('#ffffff', 16)" class="px-2 py-1 rounded-lg bg-white text-slate-700 text-[11px] font-bold border border-slate-300" title="Borracha">🧼 Borracha</button>
+                <button type="button" onclick="toggleWbGrid()" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold border border-slate-300 dark:border-slate-600" title="Mostrar/ocultar grade quadriculada">#️⃣ Grade</button>
+                <button type="button" onclick="undoWhiteboard()" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold border border-slate-300 dark:border-slate-600">↩️ Desfazer</button>
+                <button type="button" onclick="clearWhiteboard()" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-700 text-red-600 dark:text-red-400 text-[11px] font-bold border border-slate-300 dark:border-slate-600">🗑️ Limpar</button>
+              </div>
+              <button type="button" onclick="toggleWhiteboard()" class="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white">Fechar ✕</button>
+            </div>
+
+            <div class="relative rounded-xl overflow-hidden border border-slate-300 dark:border-slate-600 bg-white">
+              <canvas id="whiteboardCanvas" class="w-full h-48 sm:h-56 block cursor-crosshair" style="touch-action: none;"></canvas>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="wbStatusText" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Escreva ou arme sua conta com o dedo/mouse.</span>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="transcribeWhiteboardWithAI()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow transition">
+                  ✨ Melhorar Escrita
+                </button>
+                <button type="button" onclick="sendWhiteboardToChat()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow transition">
+                  📤 Enviar Lousa p/ IA
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div class="flex gap-2">
             <label for="chatPhotoInput" class="px-3.5 py-3.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-base cursor-pointer transition flex items-center justify-center" title="Tirar foto ou anexar exercício">
               📸
               <input id="chatPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleChatPhoto(event)">
             </label>
+            <button type="button" onclick="toggleWhiteboard()" class="px-3.5 py-3.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-base transition flex items-center justify-center" title="Abrir Lousa para escrever ou fazer cálculos">
+              ✏️
+            </button>
             <input id="modalInput" onkeypress="if(event.key==='Enter') sendModalAnswer()" type="text" placeholder="Digite sua resposta, dúvida ou anexe uma foto..." class="flex-grow px-4 py-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm sm:text-base text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 font-medium">
             <button onclick="sendModalAnswer()" class="px-5 py-3.5 rounded-xl bg-blue-600 text-white font-extrabold text-sm sm:text-base hover:bg-blue-500 transition shadow-md">
               Enviar
@@ -3839,6 +3875,183 @@ Use null para etapas sem nota.`;
       closePinModal();
       updatePinButtonUI();
       alert('🔓 PIN removido! O Painel dos Pais voltou ao acesso livre.');
+    }
+
+    // ==================== LOUSA DIGITAL INTELIGENTE ====================
+    let wbInitialized = false;
+    let wbDrawing = false;
+    let wbColor = '#0f172a';
+    let wbSize = 3;
+    let wbShowGrid = true;
+    let wbHistory = [];
+
+    function initWhiteboard() {
+      const canvas = document.getElementById('whiteboardCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(180, Math.floor(rect.height));
+
+      if (!wbInitialized || canvas.width !== w * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        drawWbBackground();
+      }
+
+      if (wbInitialized) return;
+      wbInitialized = true;
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        wbDrawing = true;
+        canvas.setPointerCapture(e.pointerId);
+        const ctx = canvas.getContext('2d');
+        wbHistory.push(canvas.toDataURL());
+        if (wbHistory.length > 15) wbHistory.shift();
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!wbDrawing) return;
+        const ctx = canvas.getContext('2d');
+        const p = getPos(e);
+        ctx.strokeStyle = wbColor;
+        ctx.lineWidth = wbSize;
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      });
+
+      const stopDraw = () => { wbDrawing = false; };
+      canvas.addEventListener('pointerup', stopDraw);
+      canvas.addEventListener('pointercancel', stopDraw);
+    }
+
+    function drawWbBackground() {
+      const canvas = document.getElementById('whiteboardCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const r = canvas.getBoundingClientRect();
+      const w = r.width || 600;
+      const h = r.height || 220;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      if (wbShowGrid) {
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 0.8;
+        for (let x = 24; x < w; x += 24) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 24; y < h; y += 24) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+      }
+    }
+
+    function toggleWhiteboard() {
+      const panel = document.getElementById('whiteboardPanel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        setTimeout(initWhiteboard, 30);
+      }
+    }
+
+    function setWbTool(color, size) {
+      wbColor = color;
+      wbSize = size;
+    }
+
+    function toggleWbGrid() {
+      wbShowGrid = !wbShowGrid;
+      clearWhiteboard();
+    }
+
+    function undoWhiteboard() {
+      const canvas = document.getElementById('whiteboardCanvas');
+      if (!canvas || !wbHistory.length) return;
+      const prev = wbHistory.pop();
+      const img = new Image();
+      img.onload = () => {
+        const ctx = canvas.getContext('2d');
+        const r = canvas.getBoundingClientRect();
+        ctx.clearRect(0, 0, r.width, r.height);
+        ctx.drawImage(img, 0, 0, r.width, r.height);
+      };
+      img.src = prev;
+    }
+
+    function clearWhiteboard() {
+      wbHistory = [];
+      drawWbBackground();
+      const st = document.getElementById('wbStatusText');
+      if (st) st.innerText = 'Lousa limpa! Escreva ou arme sua conta.';
+    }
+
+    function exportWhiteboardBase64() {
+      const canvas = document.getElementById('whiteboardCanvas');
+      if (!canvas) return null;
+      return canvas.toDataURL('image/png').split(',')[1];
+    }
+
+    async function transcribeWhiteboardWithAI() {
+      if (!checkAndConsumeQuota()) {
+        document.getElementById('paywallModalBox').classList.remove('hidden');
+        return;
+      }
+      const b64 = exportWhiteboardBase64();
+      if (!b64) return;
+      const st = document.getElementById('wbStatusText');
+      if (st) st.innerText = '⏳ Lendo e melhorando sua escrita com IA...';
+
+      try {
+        const res = await fetch(EDGE_GEMINI_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            systemPrompt: 'Você é um leitor de escrita manuscrita e cálculos matemáticos escolares. Leia exatamente o que o aluno escreveu à mão nesta lousa, corrija apenas a legibilidade/formatação para texto limpo ou expressão matemática clara (ex: 2/8 + 3/8 = 5/8), e responda APENAS com o texto/fórmula limpo, sem comentários extras.',
+            userText: 'Transcreva e melhore a escrita desta lousa para texto limpo.',
+            photoBase64: b64,
+            photoMime: 'image/png'
+          })
+        });
+        const json = await res.json();
+        if (json?.reply) {
+          document.getElementById('modalInput').value = json.reply.trim();
+          if (st) st.innerText = '✨ Escrita organizada e colocada na caixa de resposta abaixo!';
+        } else {
+          if (st) st.innerText = '⚠️ Não consegui ler claramente. Tente escrever um pouco maior.';
+        }
+      } catch (e) {
+        if (st) st.innerText = '⚠️ Erro ao ler a lousa. Tente novamente.';
+      }
+    }
+
+    function sendWhiteboardToChat() {
+      const b64 = exportWhiteboardBase64();
+      if (!b64) return;
+      pendingPhotoBase64 = b64;
+      pendingPhotoMime = 'image/png';
+      const input = document.getElementById('modalInput');
+      if (!input.value.trim()) {
+        input.value = 'Veja meu cálculo/rascunho na lousa! Está no caminho certo?';
+      }
+      document.getElementById('whiteboardPanel')?.classList.add('hidden');
+      sendModalAnswer();
     }
 
     // Inicializa tudo ao carregar a página
