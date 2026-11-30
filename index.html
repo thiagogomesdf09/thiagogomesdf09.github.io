@@ -1,11 +1,16 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AprendeJunto - O Tutor Inteligente de Estudos para Filhos e Pais</title>
   <meta name="description" content="Plataforma de inteligência artificial que ajuda alunos a aprenderem as matérias da escola com facilidade e mantém os pais informados da evolução dos estudos em tempo real.">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,6 +20,18 @@
     }
     .gradient-hero {
       background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.15) 0%, rgba(15, 23, 42, 0) 70%), #0b0f19;
+    }
+    .dark .gradient-hero {
+      background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.15) 0%, rgba(15, 23, 42, 0) 70%), #0b0f19;
+    }
+    html:not(.dark) body {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    html:not(.dark) .card-border {
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
     }
     .card-border {
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -30,28 +47,31 @@
     }
   </style>
 </head>
-<body class="gradient-hero text-slate-100 min-h-screen antialiased flex flex-col justify-between selection:bg-blue-600 selection:text-white">
+<body class="gradient-hero text-slate-100 min-h-screen antialiased flex flex-col justify-between selection:bg-blue-600 selection:text-white transition-colors duration-200">
 
   <!-- Header / Navbar -->
-  <header class="border-b border-slate-800/80 sticky top-0 z-50 backdrop-blur-md bg-slate-950/80">
+  <header class="border-b border-slate-200 dark:border-slate-800/80 sticky top-0 z-50 backdrop-blur-md bg-white/90 dark:bg-slate-950/80">
     <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
       <div class="flex items-center space-x-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-extrabold text-white text-xl shadow-lg shadow-blue-500/30">
           AJ
         </div>
-        <span class="text-2xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-blue-300">
-          Aprende<span class="text-blue-400">Junto</span>
+        <span class="text-2xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-slate-900 dark:from-white via-slate-700 dark:via-slate-100 to-blue-600 dark:to-blue-300">
+          Aprende<span class="text-blue-500">Junto</span>
         </span>
       </div>
-      <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-400">
-        <a href="#como-funciona" class="hover:text-white transition">Para os Filhos</a>
-        <a href="#pais" class="hover:text-white transition">Para os Pais</a>
-        <a href="#planos" class="hover:text-white transition">Planos & Preços</a>
-        <a href="#sobre" class="hover:text-white transition">Sobre</a>
+      <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600 dark:text-slate-400">
+        <a href="#como-funciona" class="hover:text-blue-600 dark:hover:text-white transition">Para os Filhos</a>
+        <a href="#pais" class="hover:text-blue-600 dark:hover:text-white transition">Para os Pais</a>
+        <a href="#planos" class="hover:text-blue-600 dark:hover:text-white transition">Planos & Preços</a>
+        <a href="#sobre" class="hover:text-blue-600 dark:hover:text-white transition">Sobre</a>
       </nav>
-      <div class="flex items-center space-x-4">
+      <div class="flex items-center space-x-3">
+        <button onclick="toggleGlobalTheme()" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition text-sm" title="Alternar Modo Claro/Escuro">
+          <span id="themeToggleIcon">☀️</span>
+        </button>
         <a href="app.html" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-md shadow-emerald-600/30">
-          ▶ Testar Protótipo
+          ▶ Testar Trilha
         </a>
       </div>
     </div>
@@ -307,5 +327,20 @@
     </div>
   </footer>
 
+  <script>
+    function toggleGlobalTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('themeToggleIcon');
+      if (html.classList.contains('dark')) {
+        html.classList.remove('dark');
+        icon.innerText = '🌙';
+        localStorage.setItem('theme', 'light');
+      } else {
+        html.classList.add('dark');
+        icon.innerText = '☀️';
+        localStorage.setItem('theme', 'dark');
+      }
+    }
+  </script>
 </body>
 </html>
