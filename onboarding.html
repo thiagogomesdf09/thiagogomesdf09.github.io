@@ -141,9 +141,23 @@
             <option value="3em">3ª Série (Ensino Médio)</option>
           </select>
         </div>
-        <div>
-          <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Escola / Material Didático</label>
-          <input id="childSchool" type="text" value="Colégio Militar Tiradentes (SAS)" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-base text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+        <div class="relative">
+          <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">🏫 Nome da Escola (digite para buscar)</label>
+          <input id="childSchool" oninput="searchSchool(this.value)" onfocus="searchSchool(this.value)" autocomplete="off" type="text" placeholder="Ex: Colégio Militar, Sigma, Escola Classe..." value="Colégio Militar Tiradentes" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-base text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+          <div id="schoolSuggestions" class="hidden absolute z-30 left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl max-h-52 overflow-y-auto"></div>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">📚 Sistema de Ensino / Material Didático Usado <span id="materialAutoBadge" class="ml-1 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">✔ Detectado automaticamente</span></label>
+          <select id="childMaterial" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-base text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+            <option value="SAS Educação" selected>SAS Educação</option>
+            <option value="Poliedro">Sistema Poliedro</option>
+            <option value="Bernoulli">Sistema Bernoulli</option>
+            <option value="Positivo">Sistema Positivo</option>
+            <option value="Anglo / Somos">Anglo / Somos Educação</option>
+            <option value="FTD">Sistema FTD</option>
+            <option value="PNLD (MEC)">PNLD / MEC (Rede Pública)</option>
+            <option value="Material Próprio">Material Próprio da Escola</option>
+          </select>
         </div>
       </div>
 
@@ -498,6 +512,76 @@
       `).join('');
     }
 
+    // Base Inicial de Escolas e seus Sistemas de Ensino (DF e Brasil) + Aprendizado Colaborativo
+    const BASE_SCHOOLS = [
+      { name: 'Colégio Militar Tiradentes (PMDF)', material: 'SAS Educação' },
+      { name: 'Colégio Militar de Brasília (CMB)', material: 'Material Próprio' },
+      { name: 'Colégio Militar Dom Pedro II (CBMDF)', material: 'SAS Educação' },
+      { name: 'Colégio Sigma (Brasília)', material: 'Poliedro' },
+      { name: 'Colégio Galois', material: 'SAS Educação' },
+      { name: 'Colégio Leonardo da Vinci', material: 'Anglo / Somos' },
+      { name: 'Colégio Marista de Brasília', material: 'FTD' },
+      { name: 'Colégio Mackenzie Brasília', material: 'Material Próprio' },
+      { name: 'Colégio Objetivo', material: 'Material Próprio' },
+      { name: 'Centro Educacional Católica de Brasília', material: 'Positivo' },
+      { name: 'Escola Classe / Centro de Ensino Fundamental (Rede Pública / GDF)', material: 'PNLD (MEC)' },
+      { name: 'Centro de Ensino Médio (Rede Pública / Estadual)', material: 'PNLD (MEC)' }
+    ];
+
+    function getAllSchools() {
+      const custom = JSON.parse(localStorage.getItem('aj_custom_schools') || '[]');
+      return [...BASE_SCHOOLS, ...custom];
+    }
+
+    function searchSchool(query) {
+      const box = document.getElementById('schoolSuggestions');
+      const q = (query || '').trim().toLowerCase();
+      const badge = document.getElementById('materialAutoBadge');
+
+      if (!q) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const matches = getAllSchools().filter(s => s.name.toLowerCase().includes(q));
+      if (matches.length === 0) {
+        box.classList.add('hidden');
+        if (badge) {
+          badge.innerText = 'Selecione abaixo o material desta escola (ficará salvo!)';
+          badge.className = 'ml-1 text-[11px] font-bold text-amber-600 dark:text-amber-400';
+        }
+        return;
+      }
+
+      box.innerHTML = matches.map((s, idx) => `
+        <div onclick="selectSchoolFromList('${s.name.replace(/'/g, "\\'")}', '${s.material.replace(/'/g, "\\'")}')" class="px-4 py-3 hover:bg-blue-50 dark:hover:bg-slate-700 cursor-pointer border-b border-slate-100 dark:border-slate-700/50 last:border-0 flex items-center justify-between gap-2">
+          <span class="font-bold text-sm text-slate-900 dark:text-white">${s.name}</span>
+          <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 whitespace-nowrap">${s.material}</span>
+        </div>
+      `).join('');
+      box.classList.remove('hidden');
+    }
+
+    function selectSchoolFromList(name, material) {
+      document.getElementById('childSchool').value = name;
+      document.getElementById('childMaterial').value = material;
+      document.getElementById('schoolSuggestions').classList.add('hidden');
+      const badge = document.getElementById('materialAutoBadge');
+      if (badge) {
+        badge.innerText = '✔ Detectado automaticamente';
+        badge.className = 'ml-1 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400';
+      }
+    }
+
+    // Fecha o dropdown ao clicar fora
+    document.addEventListener('click', (e) => {
+      const box = document.getElementById('schoolSuggestions');
+      const input = document.getElementById('childSchool');
+      if (box && input && !box.contains(e.target) && e.target !== input) {
+        box.classList.add('hidden');
+      }
+    });
+
     // Finaliza Onboarding, salva no navegador e gera código de 6 dígitos
     function finishOnboarding() {
       const selectedSubjects = Array.from(document.querySelectorAll('#subjectCheckboxes input[type="checkbox"]:checked'))
@@ -506,6 +590,16 @@
       if (selectedSubjects.length === 0) {
         alert('Selecione pelo menos 1 matéria ou clique em "Selecionar Todas da Série"!');
         return;
+      }
+
+      const schoolName = document.getElementById('childSchool').value.trim();
+      const materialName = document.getElementById('childMaterial').value;
+
+      // Salva nova escola no diretório colaborativo caso não exista ainda
+      if (schoolName && !getAllSchools().some(s => s.name.toLowerCase() === schoolName.toLowerCase())) {
+        const custom = JSON.parse(localStorage.getItem('aj_custom_schools') || '[]');
+        custom.push({ name: schoolName, material: materialName });
+        localStorage.setItem('aj_custom_schools', JSON.stringify(custom));
       }
 
       const codePart1 = Math.floor(100 + Math.random() * 900);
@@ -522,7 +616,8 @@
         childAge: document.getElementById('childAge').value,
         gradeCode: gradeSelect.value,
         childGrade: gradeSelect.options[gradeSelect.selectedIndex].text,
-        childSchool: document.getElementById('childSchool').value,
+        childSchool: `${schoolName} (${materialName})`,
+        childMaterial: materialName,
         studyTime: document.getElementById('studyTime').value,
         selectedSubjects: selectedSubjects,
         uploadedFiles: uploadedFiles,
