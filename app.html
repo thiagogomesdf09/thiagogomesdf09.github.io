@@ -927,7 +927,8 @@
       { id: 'ing', label: '🇺🇸 Inglês' },
       { id: 'red', label: '✍️ Redação' },
       { id: 'art', label: '🎨 Artes' },
-      { id: 'edf', label: '⚽ Ed. Física' }
+      { id: 'edf', label: '⚽ Ed. Física' },
+      { id: 'soc', label: '👥 Sociologia' }
     ];
 
     // BANCO CURRICULAR PRÉ-PROGRAMADO (SAS EDUCAÇÃO + BNCC 1ª SÉRIE)
@@ -1160,6 +1161,29 @@
             regex: /\b3\b|tres|três/,
             praise: '<strong>Ponto!! 🎯</strong> Máximo de 3 toques por equipe!',
             msg: '🎉 Estação 2 de Ed. Física concluída! +100 XP!'
+          }
+        }
+      },
+      soc: {
+        badge: 'GRADE SAS 1ª SÉRIE • SOCIOLOGIA (ALERTA SAS)',
+        bannerTitle: 'Sociologia: Teóricos Clássicos & Sociedade',
+        bannerDesc: 'Base SAS 1ª Série: Durkheim, Max Weber, Karl Marx e Estratificação Social',
+        trilhaHeader: 'Módulo 1: Os Clássicos da Sociologia',
+        nodes: ['Cap. 1 - Surgimento da Sociologia', 'Cap. 2 - Durkheim (Clique aqui!)', 'Cap. 3 - Weber e Marx', 'Cap. 4 - Trabalho e Sociedade', 'Simulado Sociologia SAS'],
+        profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Os 3 Clássicos (SAS 1ª Série)</h4>
+            <p><strong>Émile Durkheim:</strong> Focou no <strong>Fato Social</strong> (regras coletivas externas ao indivíduo).<br><strong>Max Weber:</strong> Focou na <strong>Ação Social</strong> (o sentido das ações individuais).<br><strong>Karl Marx:</strong> Focou na luta de classes e nos meios de produção.</p>`,
+        videoId: '1laJ-1D372Y',
+        videoTitle: '🎥 Aula de Apoio: <strong>Clássicos da Sociologia</strong>',
+        stations: {
+          2: {
+            title: 'Cap. 2 - Émile Durkheim e o Fato Social',
+            q: '"Para o sociólogo Émile Durkheim, as regras de comportamento que são exteriores ao indivíduo e se impõem sobre ele são chamadas de quê? (Fato Social ou Ação Social?)"',
+            ia: 'Oi Giulia! Esse conceito do Durkheim aparece muito nas provas do SAS! Para ele, a sociedade molda o indivíduo de fora para dentro através do <strong>Fato Social</strong> ou da <strong>Ação Social</strong>?',
+            simpler: 'Dica rápida: "Ação Social" é de Max Weber. O conceito de Durkheim é <strong>Fato Social</strong>!',
+            wrong: 'Ação Social é o foco do Max Weber! Qual é a expressão usada por Durkheim?',
+            regex: /fato social/,
+            praise: '<strong>Brilhante!! 🎯</strong> Fato Social é a base da teoria de Durkheim!',
+            msg: '🎉 Estação 2 de Sociologia concluída! +100 XP!'
           }
         }
       }

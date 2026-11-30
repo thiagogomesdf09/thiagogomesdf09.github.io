@@ -248,6 +248,18 @@
             <input type="checkbox" value="red" class="w-4 h-4 accent-blue-600 rounded">
             <span class="font-bold">✍️ Redação</span>
           </label>
+          <label class="flex items-center space-x-2.5 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-blue-500">
+            <input type="checkbox" value="soc" class="w-4 h-4 accent-blue-600 rounded">
+            <span class="font-bold">👥 Sociologia</span>
+          </label>
+          <label class="flex items-center space-x-2.5 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-blue-500">
+            <input type="checkbox" value="art" class="w-4 h-4 accent-blue-600 rounded">
+            <span class="font-bold">🎨 Artes</span>
+          </label>
+          <label class="flex items-center space-x-2.5 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-blue-500">
+            <input type="checkbox" value="edf" class="w-4 h-4 accent-blue-600 rounded">
+            <span class="font-bold">⚽ Ed. Física</span>
+          </label>
         </div>
       </div>
 
@@ -471,7 +483,10 @@
         { id: 'his', label: '🏛️ História', checked: false },
         { id: 'geo', label: '🌍 Geografia', checked: false },
         { id: 'ing', label: '🇺🇸 Inglês', checked: false },
-        { id: 'red', label: '✍️ Redação', checked: false }
+        { id: 'red', label: '✍️ Redação', checked: false },
+        { id: 'soc', label: '👥 Sociologia', checked: false },
+        { id: 'art', label: '🎨 Artes', checked: false },
+        { id: 'edf', label: '⚽ Ed. Física', checked: false }
       ];
 
       const listToRender = isFund2 ? fund2Subjects : emSubjects;
