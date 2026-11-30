@@ -1032,6 +1032,7 @@
         if (!activeSubjects.includes(currentSubject) && activeSubjects.length) {
           currentSubject = activeSubjects[0];
         }
+        applyGradeAdaptation();
         applyProfileHeaderUI();
         selectSubject(currentSubject);
         renderParentAlerts();
@@ -1679,7 +1680,7 @@
 
     // Carrega matérias e série salvas no Raio-X
     let familyConfig = JSON.parse(savedFamilyRaw || '{}');
-    const isFund2 = ['6ano', '7ano', '8ano'].includes(familyConfig.gradeCode);
+    let isFund2 = ['6ano', '7ano', '8ano', '9ano'].includes(familyConfig.gradeCode);
 
     function applyProfileHeaderUI() {
       const name = familyConfig.childName || 'Aluno';
@@ -1758,17 +1759,69 @@
       window.location.href = 'onboarding.html';
     }
 
-    applyProfileHeaderUI();
+    function applyGradeAdaptation() {
+      isFund2 = ['6ano', '7ano', '8ano', '9ano'].includes(familyConfig.gradeCode);
+      if (!isFund2) return;
 
-    // Se o aluno estiver no 6º, 7º ou 8º ano (Fundamental II), adapta Matemática, História e Inglês automaticamente!
-    if (isFund2) {
+      const gradeLbl = familyConfig.childGrade || '6º Ano';
+      const ageLbl = familyConfig.childAge || '12';
+      const matLbl = familyConfig.material || 'BNCC';
+
+      SUBJECT_DATA.qui = {
+        badge: `GRADE ${gradeLbl.toUpperCase()} • QUÍMICA / CIÊNCIAS`,
+        bannerTitle: 'Química: Estados Físicos da Matéria e Misturas',
+        bannerDesc: `Conteúdo adaptado para ${ageLbl} anos (${gradeLbl}) • Base ${matLbl} / BNCC`,
+        trilhaHeader: 'Módulo 1: Matéria, Misturas e Separação',
+        nodes: ['Cap. 1 - Estados Físicos', 'Cap. 2 - Misturas (Clique aqui!)', 'Cap. 3 - Separação de Misturas', 'Cap. 4 - Transformações', `Simulado Química ${gradeLbl}`],
+        profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Misturas (${gradeLbl})</h4>
+            <p><strong>Mistura Homogênea:</strong> tem apenas 1 fase visual (ex.: água + sal dissolvido).<br><strong>Mistura Heterogênea:</strong> mostra 2 ou mais fases diferentes (ex.: água + óleo).</p>`,
+        videoId: '1laJ-1D372Y',
+        videoTitle: `🎥 Aula: <strong>Misturas Homogêneas e Heterogêneas (${gradeLbl})</strong>`
+      };
+      STATION_QUESTIONS.qui = {
+        2: {
+          title: 'Cap. 2 - Misturas Homogêneas e Heterogêneas',
+          q: '"Quando misturamos água e uma pitada de sal e mexemos bem até o sal desaparecer por completo, essa mistura tem uma única fase. Ela é chamada de homogênea ou heterogênea?"',
+          ia: 'Oi! Pense no copo com água e sal bem dissolvido: você consegue enxergar o sal separado da água ou tudo parece uma coisa só? Quando tudo fica uniforme (1 fase), é <strong>homogênea</strong> ou <strong>heterogênea</strong>?',
+          simpler: 'Lembre da palavra "homo" = igual, uniforme! Água + sal vira uma coisa só, então é <strong>homogênea</strong>!',
+          wrong: 'Heterogênea é quando dá pra ver separado (como água e óleo). Quando mistura tudo igualzinho, qual é o nome?',
+          regex: /homog[êe]nea/,
+          praise: '<strong>Mandou muito bem!! 🎯</strong> Água + sal dissolvido forma uma mistura homogênea!',
+          msg: `🎉 Estação 2 de Química (${gradeLbl}) concluída! +100 XP!`
+        }
+      };
+
+      SUBJECT_DATA.fis = {
+        badge: `GRADE ${gradeLbl.toUpperCase()} • FÍSICA / CIÊNCIAS`,
+        bannerTitle: 'Física: Movimento, Força e Energia no Dia a Dia',
+        bannerDesc: `Conteúdo adaptado para ${ageLbl} anos (${gradeLbl}) • Base ${matLbl} / BNCC`,
+        trilhaHeader: 'Módulo 1: Descobrindo o Movimento e a Velocidade',
+        nodes: ['Cap. 1 - O que é Movimento', 'Cap. 2 - Velocidade Média (Clique aqui!)', 'Cap. 3 - Força e Gravidade', 'Cap. 4 - Tipos de Energia', `Simulado Física ${gradeLbl}`],
+        profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Velocidade Média (${gradeLbl})</h4>
+            <p>Para descobrir a velocidade média, dividimos a <strong>distância percorrida</strong> pelo <strong>tempo gasto</strong>.<br>Exemplo: 10 km em 2 horas = 10 ÷ 2 = <strong>5 km/h</strong>!</p>`,
+        videoId: '1laJ-1D372Y',
+        videoTitle: `🎥 Aula: <strong>Movimento e Velocidade (${gradeLbl})</strong>`
+      };
+      STATION_QUESTIONS.fis = {
+        2: {
+          title: 'Cap. 2 - Calculando a Velocidade Média',
+          q: '"Se você pedalar de bicicleta por uma pista de 10 km e levar exatamente 2 horas para completar o percurso, qual foi a sua velocidade média em km/h?"',
+          ia: 'Oi! É super simples: você andou <strong>10 km</strong> divididos em <strong>2 horas</strong>. Quantos quilômetros você andou em cada hora (10 ÷ 2)?',
+          simpler: 'Divida 10 por 2: se em 2 horas você fez 10 km, na metade do tempo (1 hora) fez quanto?',
+          wrong: 'Tente dividir a distância (10) pelo tempo (2)! Quanto dá 10 ÷ 2?',
+          regex: /\b5\b|cinco/,
+          praise: '<strong>Isso aí!! 🎯</strong> 10 ÷ 2 = 5 km/h!',
+          msg: `🎉 Estação 2 de Física (${gradeLbl}) concluída! +100 XP!`
+        }
+      };
+
       SUBJECT_DATA.mat = {
-        badge: `GRADE ${familyConfig.childGrade?.toUpperCase() || '6º ANO'} • MATEMÁTICA`,
+        badge: `GRADE ${gradeLbl.toUpperCase()} • MATEMÁTICA`,
         bannerTitle: 'Matemática: Frações, Decimais e Geometria',
-        bannerDesc: `Conteúdo adaptado para ${familyConfig.childAge || '12'} anos (${familyConfig.childGrade || '6º Ano'}) • Base SAS / BNCC`,
+        bannerDesc: `Conteúdo adaptado para ${ageLbl} anos (${gradeLbl}) • Base ${matLbl} / BNCC`,
         trilhaHeader: 'Módulo 1: Dominando Frações e Porcentagens',
-        nodes: ['Cap. 1 - Operações Básicas', 'Cap. 2 - Frações (Clique aqui!)', 'Cap. 3 - Decimais', 'Cap. 4 - Geometria Plana', 'Simulado Matemática 6º Ano'],
-        profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Frações (6º Ano)</h4>
+        nodes: ['Cap. 1 - Operações Básicas', 'Cap. 2 - Frações (Clique aqui!)', 'Cap. 3 - Decimais', 'Cap. 4 - Geometria Plana', `Simulado Matemática ${gradeLbl}`],
+        profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Frações (${gradeLbl})</h4>
             <p>Uma fração mostra quantas partes pegamos de um todo dividido em partes iguais.<br>Se uma pizza tem <strong>8 fatias</strong> e você comeu <strong>2</strong>, você comeu <strong>2/8</strong> (dois oitavos)!</p>`,
         videoId: '1laJ-1D372Y',
         videoTitle: '🎥 Aula: <strong>Frações Passo a Passo</strong>'
@@ -1782,11 +1835,23 @@
           wrong: 'Conte nos dedos: tinha 8 pedaços, tirou 3... quantos sobraram?',
           regex: /\b5\b|cinco/,
           praise: '<strong>Mandou muito bem!! 🎯</strong> Sobraram 5 pedaços (ou 5/8 da barra)!',
-          msg: '🎉 Estação 2 de Matemática (6º Ano) concluída! +100 XP!'
+          msg: `🎉 Estação 2 de Matemática (${gradeLbl}) concluída! +100 XP!`
         }
       };
 
-      PREBUILT_CURRICULUM.his.bannerDesc = 'Base BNCC 6º Ano: Pré-História, Egito Antigo e Mesopotâmia';
+      PREBUILT_CURRICULUM.bio.bannerDesc = `Base BNCC ${gradeLbl}: Células, Ecossistemas e Cadeia Alimentar`;
+      PREBUILT_CURRICULUM.bio.stations[2] = {
+        title: 'Cap. 2 - Células: A Unidade da Vida',
+        q: '"Qual é o nome da menor unidade viva que forma todos os seres vivos (plantas, animais e seres humanos)?"',
+        ia: 'Oi! Todo ser vivo é feito de tijolinhos microscópicos chamados de <strong>células</strong> ou <strong>átomos</strong> vivos?',
+        simpler: 'Os tijolinhos vivos do nosso corpo são as <strong>células</strong>!',
+        wrong: 'Pense nos tijolinhos da biologia que formam os tecidos e órgãos: começa com C!',
+        regex: /c[ée]lula/,
+        praise: '<strong>Perfeito!! 🎯</strong> A célula é a unidade fundamental da vida!',
+        msg: `🎉 Estação 2 de Biologia (${gradeLbl}) concluída! +100 XP!`
+      };
+
+      PREBUILT_CURRICULUM.his.bannerDesc = `Base BNCC ${gradeLbl}: Pré-História, Egito Antigo e Mesopotâmia`;
       PREBUILT_CURRICULUM.his.stations[2] = {
         title: 'Cap. 2 - Egito Antigo e o Rio Nilo',
         q: '"Qual era o nome do grande rio que cortava o Egito Antigo e permitia a agricultura no meio do deserto?"',
@@ -1795,10 +1860,10 @@
         wrong: 'O Amazonas fica no Brasil! Qual é o rio famoso do Egito?',
         regex: /nilo/,
         praise: '<strong>Acertou em cheio!! 🎯</strong> O Rio Nilo era a vida do Egito Antigo!',
-        msg: '🎉 Estação 2 de História (6º Ano) concluída! +100 XP!'
+        msg: `🎉 Estação 2 de História (${gradeLbl}) concluída! +100 XP!`
       };
 
-      PREBUILT_CURRICULUM.ing.bannerDesc = 'Base BNCC 6º Ano: Verbo To Be, Cumprimentos e Números';
+      PREBUILT_CURRICULUM.ing.bannerDesc = `Base BNCC ${gradeLbl}: Verbo To Be, Cumprimentos e Números`;
       PREBUILT_CURRICULUM.ing.stations[2] = {
         title: 'Cap. 2 - Verbo To Be (I am / You are)',
         q: '"Complete a frase em inglês: I ____ a student. (AM, IS ou ARE?)"',
@@ -1807,9 +1872,12 @@
         wrong: 'IS usamos com he/she, ARE com you/we. Qual usamos com "I"?',
         regex: /\bam\b/,
         praise: '<strong>Great job!! 🎯</strong> I am a student!',
-        msg: '🎉 Estação 2 de Inglês (6º Ano) concluída! +100 XP!'
+        msg: `🎉 Estação 2 de Inglês (${gradeLbl}) concluída! +100 XP!`
       };
     }
+
+    applyGradeAdaptation();
+    applyProfileHeaderUI();
 
     let activeSubjects = familyConfig.selectedSubjects && familyConfig.selectedSubjects.length > 0
       ? familyConfig.selectedSubjects

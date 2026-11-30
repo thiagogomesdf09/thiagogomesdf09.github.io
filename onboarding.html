@@ -495,27 +495,7 @@
     function onGradeChange() {
       const gradeEl = document.getElementById('childGrade');
       const grade = gradeEl.value;
-      const isFund2 = ['6ano', '7ano', '8ano'].includes(grade);
-
-      // Atualiza sugestões de chips de dificuldade
-      const hardBox = document.getElementById('hardSubjectsChips');
-      if (isFund2) {
-        hardBox.innerHTML = `
-          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition chip-selected-hard">Matemática</button>
-          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition chip-selected-hard">Ciências</button>
-          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition">Português</button>
-          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition">Inglês</button>
-          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition">História</button>
-        `;
-      } else {
-        hardBox.innerHTML = `
-          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition chip-selected-hard">Física</button>
-          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition chip-selected-hard">Química</button>
-          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition chip-selected-hard">Matemática</button>
-          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition">Biologia</button>
-          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition">Sociologia</button>
-        `;
-      }
+      const isFund2 = ['6ano', '7ano', '8ano', '9ano'].includes(grade);
 
       // Atualiza os checkboxes de matérias do Passo 3 condizentes com a série!
       const cbContainer = document.getElementById('subjectCheckboxes');
@@ -562,6 +542,25 @@
       ];
 
       const listToRender = isPublicOrStandardFund2 ? publicFund2Subjects : (isFund2 ? fund2Subjects : emSubjects);
+
+      // Atualiza TODOS os chips de "Gosta" e "Trava" com as matérias reais da série escolhida
+      const goodBox = document.getElementById('goodSubjectsChips');
+      const hardBox = document.getElementById('hardSubjectsChips');
+      const prevGood = new Set(Array.from(goodBox.querySelectorAll('.chip-selected-good')).map(b => b.innerText.trim()));
+      const prevHard = new Set(Array.from(hardBox.querySelectorAll('.chip-selected-hard')).map(b => b.innerText.trim()));
+
+      const cleanName = (lbl) => lbl.replace(/^[^\wÀ-ÿ]+\s*/, '').trim();
+      goodBox.innerHTML = listToRender.map(s => {
+        const name = cleanName(s.label);
+        const sel = prevGood.has(name) ? ' chip-selected-good' : '';
+        return `<button type="button" onclick="toggleChip(this, 'good')" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition${sel}">${name}</button>`;
+      }).join('');
+
+      hardBox.innerHTML = listToRender.map(s => {
+        const name = cleanName(s.label);
+        const sel = prevHard.has(name) ? ' chip-selected-hard' : '';
+        return `<button type="button" onclick="toggleChip(this, 'hard')" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition${sel}">${name}</button>`;
+      }).join('');
       cbContainer.innerHTML = listToRender.map(s => `
         <label class="flex items-center space-x-2.5 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-blue-500">
           <input type="checkbox" value="${s.id}" ${s.checked ? 'checked' : ''} class="w-4 h-4 accent-blue-600 rounded">
@@ -836,6 +835,9 @@
       navigator.clipboard.writeText(code);
       alert(`Código ${code} copiado! Basta digitar no celular do aluno.`);
     }
+
+    // Inicializa os chips e matérias condizentes com a série ao abrir a tela
+    onGradeChange();
   </script>
 
 </body>
