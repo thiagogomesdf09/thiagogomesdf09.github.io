@@ -916,7 +916,7 @@
 
     // Catálogo completo de matérias possíveis na série
     const ALL_SUBJECTS_CATALOG = [
-      { id: 'qui', label: '🧪 Química (07/12)' },
+      { id: 'qui', label: '🧪 Química' },
       { id: 'mat', label: '📐 Matemática' },
       { id: 'fis', label: '⚡ Física' },
       { id: 'cie', label: '🔬 Ciências' },
@@ -925,7 +925,9 @@
       { id: 'his', label: '🏛️ História' },
       { id: 'geo', label: '🌍 Geografia' },
       { id: 'ing', label: '🇺🇸 Inglês' },
-      { id: 'red', label: '✍️ Redação' }
+      { id: 'red', label: '✍️ Redação' },
+      { id: 'art', label: '🎨 Artes' },
+      { id: 'edf', label: '⚽ Ed. Física' }
     ];
 
     // BANCO CURRICULAR PRÉ-PROGRAMADO (SAS EDUCAÇÃO + BNCC 1ª SÉRIE)
@@ -1112,6 +1114,52 @@
             regex: /fusao|fusão/,
             praise: '<strong>Isso aí!! 🎯</strong> Fusão é a passagem do sólido para o líquido!',
             msg: '🎉 Estação 2 de Ciências concluída! +100 XP! Próxima estação desbloqueada!'
+          }
+        }
+      },
+      art: {
+        badge: 'GRADE ESCOLAR • ARTES',
+        bannerTitle: 'Artes: Cores, Formas e História da Arte',
+        bannerDesc: 'Base BNCC / SAS: Cores Primárias, Pintura Rupestre, Renascimento e Arte Moderna',
+        trilhaHeader: 'Módulo 1: Teoria das Cores e Expressão Visual',
+        nodes: ['Cap. 1 - Ponto e Linha', 'Cap. 2 - Cores Primárias (Clique aqui!)', 'Cap. 3 - Arte Rupestre', 'Cap. 4 - Semana de 22', 'Simulado de Artes'],
+        profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Teoria das Cores</h4>
+            <p><strong>Cores Primárias (Puras):</strong> São o <strong>Azul</strong>, o <strong>Vermelho</strong> e o <strong>Amarelo</strong>. Misturando elas, formamos as cores secundárias (Verde, Laranja e Roxo)!</p>`,
+        videoId: '1laJ-1D372Y',
+        videoTitle: '🎥 Aula de Apoio: <strong>Teoria das Cores e Artes</strong>',
+        stations: {
+          2: {
+            title: 'Cap. 2 - Mistura de Cores Primárias',
+            q: '"Se misturarmos a cor primária AZUL com a cor primária AMARELO, qual cor secundária formamos?"',
+            ia: 'Pense numa aquarela: junte tinta azul com tinta amarela. Qual cor aparece no papel?',
+            simpler: 'É a cor da grama e das folhas das árvores!',
+            wrong: 'Laranja é vermelho + amarelo! O que dá azul + amarelo?',
+            regex: /verde/,
+            praise: '<strong>Show!! 🎯</strong> Azul + Amarelo = Verde!',
+            msg: '🎉 Estação 2 de Artes concluída! +100 XP!'
+          }
+        }
+      },
+      edf: {
+        badge: 'GRADE ESCOLAR • EDUCAÇÃO FÍSICA',
+        bannerTitle: 'Ed. Física: Saúde, Esportes e Regras',
+        bannerDesc: 'Base BNCC / SAS: Benefícios da Atividade Física, Esportes Coletivos e Fair Play',
+        trilhaHeader: 'Módulo 1: Corpo em Movimento e Esportes',
+        nodes: ['Cap. 1 - Corpo e Saúde', 'Cap. 2 - Esportes Coletivos (Clique aqui!)', 'Cap. 3 - Alongamento', 'Cap. 4 - Olimpíadas', 'Simulado Ed. Física'],
+        profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Esportes e Saúde</h4>
+            <p>A prática regular de exercícios melhora o coração, fortalece os ossos e ajuda até na concentração nos estudos!</p>`,
+        videoId: '1laJ-1D372Y',
+        videoTitle: '🎥 Aula de Apoio: <strong>Educação Física Escolar</strong>',
+        stations: {
+          2: {
+            title: 'Cap. 2 - Regras do Basquete e Vôlei',
+            q: '"No Voleibol oficial, quantos toques seguidos no máximo uma equipe pode dar na bola antes de passá-la para o outro lado?"',
+            ia: 'Pense num jogo de vôlei: recepção, levantamento e ataque! Quantos toques são permitidos por equipe antes de passar pela rede?',
+            simpler: 'É exatamente a sequência de 3 movimentos: 1 (passe), 2 (levantamento), 3 (ataque)!',
+            wrong: 'Não são 2 nem 4! Quantos toques uma equipe pode dar no máximo?',
+            regex: /\b3\b|tres|três/,
+            praise: '<strong>Ponto!! 🎯</strong> Máximo de 3 toques por equipe!',
+            msg: '🎉 Estação 2 de Ed. Física concluída! +100 XP!'
           }
         }
       }
