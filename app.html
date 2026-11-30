@@ -131,15 +131,15 @@
       <!-- Status do Aluno e Seletor de Matéria -->
       <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center space-x-4">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-2xl shadow-md">
+          <div id="studentAvatarInitial" class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-2xl shadow-md">
             G
           </div>
           <div>
             <div class="flex items-center gap-2.5">
-              <h2 class="font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white">Giulia Avelino</h2>
+              <h2 id="studentNameDisplay" class="font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white">Giulia Avelino</h2>
               <span class="px-3 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">🔥 4 Dias Seguidos</span>
             </div>
-            <p class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">1ª Série (Turma 105) • Colégio Militar Tiradentes</p>
+            <p id="studentSchoolDisplay" class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">1ª Série (Turma 105) • Colégio Militar Tiradentes</p>
           </div>
         </div>
 
@@ -917,8 +917,9 @@
     // Catálogo completo de matérias possíveis na série
     const ALL_SUBJECTS_CATALOG = [
       { id: 'qui', label: '🧪 Química (07/12)' },
-      { id: 'mat', label: '📐 Matemática (03/12)' },
+      { id: 'mat', label: '📐 Matemática' },
       { id: 'fis', label: '⚡ Física' },
+      { id: 'cie', label: '🔬 Ciências' },
       { id: 'bio', label: '🧬 Biologia' },
       { id: 'por', label: '📖 Português' },
       { id: 'his', label: '🏛️ História' },
@@ -1091,13 +1092,99 @@
           }
         }
       }
+      ,cie: {
+        badge: 'GRADE FUNDAMENTAL II • CIÊNCIAS',
+        bannerTitle: 'Ciências: Matéria, Misturas e Água',
+        bannerDesc: 'Base BNCC / SAS (6º ao 8º Ano): Estados Físicos da Matéria, Misturas e Células',
+        trilhaHeader: 'Módulo 1: Transformações da Matéria e Natureza',
+        nodes: ['Cap. 1 - Estados da Água', 'Cap. 2 - Misturas (Clique aqui!)', 'Cap. 3 - Solo e Camadas', 'Cap. 4 - Sistema Solar', 'Simulado de Ciências'],
+        profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Mudanças de Estado Físico</h4>
+            <p><strong>Fusão:</strong> Sólido &rarr; Líquido (ex: gelo derretendo).<br><strong>Vaporização:</strong> Líquido &rarr; Gasoso (ex: água fervendo).<br><strong>Condensação:</strong> Gasoso &rarr; Líquido (ex: gotinhas no espelho do banheiro).</p>`,
+        videoId: '9PH2whlpg4o',
+        videoTitle: '🎥 Aula de Apoio: <strong>Ciências Fundamental II</strong>',
+        stations: {
+          2: {
+            title: 'Cap. 2 - Estados Físicos da Água',
+            q: '"Quando deixamos um cubo de gelo fora do congelador e ele derrete virando água líquida, qual é o nome dessa mudança de estado físico?"',
+            ia: 'Oi! Pense no gelo derretendo no copo: ele passou do estado sólido para o líquido. Isso se chama <strong>Fusão</strong> ou <strong>Solidificação</strong>?',
+            simpler: 'Dica rápida: "Solidificação" é virar sólido (gelo). Derreter é <strong>Fusão</strong>!',
+            wrong: 'Solidificação é quando a água vira gelo! Qual é o nome de quando o gelo derrete?',
+            regex: /fusao|fusão/,
+            praise: '<strong>Isso aí!! 🎯</strong> Fusão é a passagem do sólido para o líquido!',
+            msg: '🎉 Estação 2 de Ciências concluída! +100 XP! Próxima estação desbloqueada!'
+          }
+        }
+      }
     };
 
-    // Carrega matérias salvas no Raio-X (ou padrão)
+    // Carrega matérias e série salvas no Raio-X
     const familyConfig = JSON.parse(savedFamilyRaw || '{}');
+    const isFund2 = ['6ano', '7ano', '8ano'].includes(familyConfig.gradeCode);
+
+    // Atualiza o cartão do aluno na interface com os dados reais do Raio-X!
+    if (familyConfig.childName) {
+      document.getElementById('studentNameDisplay').innerText = familyConfig.childName;
+      document.getElementById('studentAvatarInitial').innerText = familyConfig.childName.trim().charAt(0).toUpperCase();
+    }
+    if (familyConfig.childGrade || familyConfig.childSchool) {
+      const ageTxt = familyConfig.childAge ? `${familyConfig.childAge} anos • ` : '';
+      document.getElementById('studentSchoolDisplay').innerText = `${ageTxt}${familyConfig.childGrade || '1ª Série'} • ${familyConfig.childSchool || 'SAS'}`;
+    }
+
+    // Se o aluno estiver no 6º, 7º ou 8º ano (Fundamental II), adapta Matemática, História e Inglês automaticamente!
+    if (isFund2) {
+      SUBJECT_DATA.mat = {
+        badge: `GRADE ${familyConfig.childGrade?.toUpperCase() || '6º ANO'} • MATEMÁTICA`,
+        bannerTitle: 'Matemática: Frações, Decimais e Geometria',
+        bannerDesc: `Conteúdo adaptado para ${familyConfig.childAge || '12'} anos (${familyConfig.childGrade || '6º Ano'}) • Base SAS / BNCC`,
+        trilhaHeader: 'Módulo 1: Dominando Frações e Porcentagens',
+        nodes: ['Cap. 1 - Operações Básicas', 'Cap. 2 - Frações (Clique aqui!)', 'Cap. 3 - Decimais', 'Cap. 4 - Geometria Plana', 'Simulado Matemática 6º Ano'],
+        profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Frações (6º Ano)</h4>
+            <p>Uma fração mostra quantas partes pegamos de um todo dividido em partes iguais.<br>Se uma pizza tem <strong>8 fatias</strong> e você comeu <strong>2</strong>, você comeu <strong>2/8</strong> (dois oitavos)!</p>`,
+        videoId: '1laJ-1D372Y',
+        videoTitle: '🎥 Aula: <strong>Frações Passo a Passo</strong>'
+      };
+      STATION_QUESTIONS.mat = {
+        2: {
+          title: 'Cap. 2 - Entendendo Frações',
+          q: '"Uma barra de chocolate foi dividida em 8 pedaços iguais. Se você comer 3 pedaços, quantos pedaços ainda restam na barra?"',
+          ia: 'Oi! Vamos imaginar a barra de chocolate com <strong>8 quadradinhos</strong>. Se você comeu <strong>3</strong> deles, quantos quadradinhos sobraram na barra?',
+          simpler: 'É uma continha de menos bem simples: 8 pedaços menos 3 que você comeu! Quanto é 8 - 3?',
+          wrong: 'Conte nos dedos: tinha 8 pedaços, tirou 3... quantos sobraram?',
+          regex: /\b5\b|cinco/,
+          praise: '<strong>Mandou muito bem!! 🎯</strong> Sobraram 5 pedaços (ou 5/8 da barra)!',
+          msg: '🎉 Estação 2 de Matemática (6º Ano) concluída! +100 XP!'
+        }
+      };
+
+      PREBUILT_CURRICULUM.his.bannerDesc = 'Base BNCC 6º Ano: Pré-História, Egito Antigo e Mesopotâmia';
+      PREBUILT_CURRICULUM.his.stations[2] = {
+        title: 'Cap. 2 - Egito Antigo e o Rio Nilo',
+        q: '"Qual era o nome do grande rio que cortava o Egito Antigo e permitia a agricultura no meio do deserto?"',
+        ia: 'No Egito Antigo, tudo girava em torno de um rio super famoso que enchia e adubava a terra. É o Rio <strong>Nilo</strong> ou Rio <strong>Amazonas</strong>?',
+        simpler: 'Começa com a letra N e tem 4 letras: Rio <strong>Nilo</strong>!',
+        wrong: 'O Amazonas fica no Brasil! Qual é o rio famoso do Egito?',
+        regex: /nilo/,
+        praise: '<strong>Acertou em cheio!! 🎯</strong> O Rio Nilo era a vida do Egito Antigo!',
+        msg: '🎉 Estação 2 de História (6º Ano) concluída! +100 XP!'
+      };
+
+      PREBUILT_CURRICULUM.ing.bannerDesc = 'Base BNCC 6º Ano: Verbo To Be, Cumprimentos e Números';
+      PREBUILT_CURRICULUM.ing.stations[2] = {
+        title: 'Cap. 2 - Verbo To Be (I am / You are)',
+        q: '"Complete a frase em inglês: I ____ a student. (AM, IS ou ARE?)"',
+        ia: 'Oi! Para falar "Eu sou" em inglês, qual palavrinha vem logo depois de <strong>I</strong>: AM, IS ou ARE?',
+        simpler: 'É uma palavra curtinha de 2 letras: I <strong>AM</strong>!',
+        wrong: 'IS usamos com he/she, ARE com you/we. Qual usamos com "I"?',
+        regex: /\bam\b/,
+        praise: '<strong>Great job!! 🎯</strong> I am a student!',
+        msg: '🎉 Estação 2 de Inglês (6º Ano) concluída! +100 XP!'
+      };
+    }
+
     let activeSubjects = familyConfig.selectedSubjects && familyConfig.selectedSubjects.length > 0
       ? familyConfig.selectedSubjects
-      : ['qui', 'mat', 'fis'];
+      : (isFund2 ? ['mat', 'cie', 'por', 'his', 'geo'] : ['qui', 'mat', 'fis']);
 
     // Registra o Banco Pré-Programado no sistema principal
     ALL_SUBJECTS_CATALOG.forEach(item => {

@@ -131,14 +131,14 @@
         </div>
         <div>
           <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Série / Ano</label>
-          <select id="childGrade" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-base text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
-            <option>6º Ano (Ensino Fundamental II)</option>
-            <option>7º Ano (Ensino Fundamental II)</option>
-            <option>8º Ano (Ensino Fundamental II)</option>
-            <option>9º Ano (Ensino Fundamental II)</option>
-            <option selected>1ª Série (Ensino Médio)</option>
-            <option>2ª Série (Ensino Médio)</option>
-            <option>3ª Série (Ensino Médio)</option>
+          <select id="childGrade" onchange="onGradeChange()" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-base text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+            <option value="6ano">6º Ano (Ensino Fundamental II)</option>
+            <option value="7ano">7º Ano (Ensino Fundamental II)</option>
+            <option value="8ano">8º Ano (Ensino Fundamental II)</option>
+            <option value="9ano">9º Ano (Ensino Fundamental II)</option>
+            <option value="1em" selected>1ª Série (Ensino Médio)</option>
+            <option value="2em">2ª Série (Ensino Médio)</option>
+            <option value="3em">3ª Série (Ensino Médio)</option>
           </select>
         </div>
         <div>
@@ -421,6 +421,64 @@
       `).join('');
     }
 
+    // Adapta automaticamente as matérias sugeridas e checkboxes de acordo com a série e idade!
+    function onGradeChange() {
+      const gradeEl = document.getElementById('childGrade');
+      const grade = gradeEl.value;
+      const isFund2 = ['6ano', '7ano', '8ano'].includes(grade);
+
+      // Atualiza sugestões de chips de dificuldade
+      const hardBox = document.getElementById('hardSubjectsChips');
+      if (isFund2) {
+        hardBox.innerHTML = `
+          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition chip-selected-hard">Matemática</button>
+          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition chip-selected-hard">Ciências</button>
+          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition">Português</button>
+          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition">Inglês</button>
+          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition">História</button>
+        `;
+      } else {
+        hardBox.innerHTML = `
+          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition chip-selected-hard">Física</button>
+          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition chip-selected-hard">Química</button>
+          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition chip-selected-hard">Matemática</button>
+          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition">Biologia</button>
+          <button type="button" onclick="toggleChip(this, 'hard')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 transition">Sociologia</button>
+        `;
+      }
+
+      // Atualiza os checkboxes de matérias do Passo 3 condizentes com a série!
+      const cbContainer = document.getElementById('subjectCheckboxes');
+      const fund2Subjects = [
+        { id: 'mat', label: '📐 Matemática', checked: true },
+        { id: 'cie', label: '🔬 Ciências', checked: true },
+        { id: 'por', label: '📖 Português', checked: true },
+        { id: 'his', label: '🏛️ História', checked: true },
+        { id: 'geo', label: '🌍 Geografia', checked: true },
+        { id: 'ing', label: '🇺🇸 Inglês', checked: false },
+        { id: 'red', label: '✍️ Redação', checked: false }
+      ];
+      const emSubjects = [
+        { id: 'qui', label: '🧪 Química', checked: true },
+        { id: 'mat', label: '📐 Matemática', checked: true },
+        { id: 'fis', label: '⚡ Física', checked: true },
+        { id: 'bio', label: '🧬 Biologia', checked: false },
+        { id: 'por', label: '📖 Português', checked: false },
+        { id: 'his', label: '🏛️ História', checked: false },
+        { id: 'geo', label: '🌍 Geografia', checked: false },
+        { id: 'ing', label: '🇺🇸 Inglês', checked: false },
+        { id: 'red', label: '✍️ Redação', checked: false }
+      ];
+
+      const listToRender = isFund2 ? fund2Subjects : emSubjects;
+      cbContainer.innerHTML = listToRender.map(s => `
+        <label class="flex items-center space-x-2.5 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-blue-500">
+          <input type="checkbox" value="${s.id}" ${s.checked ? 'checked' : ''} class="w-4 h-4 accent-blue-600 rounded">
+          <span class="font-bold">${s.label}</span>
+        </label>
+      `).join('');
+    }
+
     // Finaliza Onboarding, salva no navegador e gera código de 6 dígitos
     function finishOnboarding() {
       const selectedSubjects = Array.from(document.querySelectorAll('#subjectCheckboxes input[type="checkbox"]:checked'))
@@ -435,6 +493,7 @@
       const codePart2 = Math.floor(100 + Math.random() * 900);
       const fullCode = `${codePart1}-${codePart2}`;
 
+      const gradeSelect = document.getElementById('childGrade');
       const familyData = {
         parentName: document.getElementById('parentName').value,
         parentWhatsapp: document.getElementById('parentWhatsapp').value,
@@ -442,7 +501,8 @@
         pactReward: document.getElementById('pactReward').value,
         childName: document.getElementById('childName').value,
         childAge: document.getElementById('childAge').value,
-        childGrade: document.getElementById('childGrade').value,
+        gradeCode: gradeSelect.value,
+        childGrade: gradeSelect.options[gradeSelect.selectedIndex].text,
         childSchool: document.getElementById('childSchool').value,
         studyTime: document.getElementById('studyTime').value,
         selectedSubjects: selectedSubjects,
