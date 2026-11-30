@@ -148,7 +148,7 @@
         </div>
         <div class="sm:col-span-2">
           <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">📚 Sistema de Ensino / Material Didático Usado <span id="materialAutoBadge" class="ml-1 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">✔ Detectado automaticamente</span></label>
-          <select id="childMaterial" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-base text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+          <select id="childMaterial" onchange="onGradeChange()" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-base text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
             <option value="SAS Educação" selected>SAS Educação</option>
             <option value="Poliedro">Sistema Poliedro</option>
             <option value="Bernoulli">Sistema Bernoulli</option>
@@ -274,6 +274,14 @@
             <input type="checkbox" value="edf" class="w-4 h-4 accent-blue-600 rounded">
             <span class="font-bold">⚽ Ed. Física</span>
           </label>
+        </div>
+
+        <!-- Adicionar matéria personalizada que a escola tenha (ex: Robótica, Espanhol, Filosofia) -->
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-700/70 flex flex-col sm:flex-row gap-2">
+          <input id="customSubjectInput" onkeypress="if(event.key==='Enter'){event.preventDefault(); addCustomSubject();}" type="text" placeholder="+ Outra matéria da escola? (ex: Espanhol, Robótica, Filosofia)" class="flex-grow px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+          <button type="button" onclick="addCustomSubject()" class="px-4 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-bold transition whitespace-nowrap">
+            + Adicionar Matéria
+          </button>
         </div>
       </div>
 
@@ -475,6 +483,20 @@
 
       // Atualiza os checkboxes de matérias do Passo 3 condizentes com a série!
       const cbContainer = document.getElementById('subjectCheckboxes');
+      const materialVal = document.getElementById('childMaterial')?.value || 'SAS Educação';
+      const isPublicOrStandardFund2 = isFund2 && (materialVal === 'PNLD (MEC)' || materialVal === 'Material Próprio');
+
+      const publicFund2Subjects = [
+        { id: 'mat', label: '📐 Matemática', checked: true },
+        { id: 'cie', label: '🔬 Ciências', checked: true },
+        { id: 'por', label: '📖 Português', checked: true },
+        { id: 'his', label: '🏛️ História', checked: true },
+        { id: 'geo', label: '🌍 Geografia', checked: true },
+        { id: 'ing', label: '🇺🇸 Inglês', checked: false },
+        { id: 'art', label: '🎨 Artes', checked: false },
+        { id: 'edf', label: '⚽ Ed. Física', checked: false }
+      ];
+
       const fund2Subjects = [
         { id: 'mat', label: '📐 Matemática', checked: true },
         { id: 'por', label: '📖 Português', checked: true },
@@ -503,13 +525,34 @@
         { id: 'edf', label: '⚽ Ed. Física', checked: false }
       ];
 
-      const listToRender = isFund2 ? fund2Subjects : emSubjects;
+      const listToRender = isPublicOrStandardFund2 ? publicFund2Subjects : (isFund2 ? fund2Subjects : emSubjects);
       cbContainer.innerHTML = listToRender.map(s => `
         <label class="flex items-center space-x-2.5 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-blue-500">
           <input type="checkbox" value="${s.id}" ${s.checked ? 'checked' : ''} class="w-4 h-4 accent-blue-600 rounded">
           <span class="font-bold">${s.label}</span>
         </label>
       `).join('');
+    }
+
+    let customSubjectsAdded = [];
+
+    function addCustomSubject() {
+      const input = document.getElementById('customSubjectInput');
+      const name = input.value.trim();
+      if (!name) return;
+
+      const slug = 'custom_' + name.toLowerCase().replace(/[^a-z0-9]/g, '_');
+      if (!customSubjectsAdded.some(c => c.id === slug)) {
+        customSubjectsAdded.push({ id: slug, label: `📘 ${name}` });
+        const cbContainer = document.getElementById('subjectCheckboxes');
+        cbContainer.innerHTML += `
+          <label class="flex items-center space-x-2.5 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-blue-400 dark:border-blue-600 cursor-pointer">
+            <input type="checkbox" value="${slug}" checked class="w-4 h-4 accent-blue-600 rounded">
+            <span class="font-bold">📘 ${name}</span>
+          </label>
+        `;
+      }
+      input.value = '';
     }
 
     // Base Inicial de Escolas e seus Sistemas de Ensino (DF e Brasil) + Aprendizado Colaborativo
@@ -571,6 +614,7 @@
         badge.innerText = '✔ Detectado automaticamente';
         badge.className = 'ml-1 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400';
       }
+      onGradeChange();
     }
 
     // Fecha o dropdown ao clicar fora
@@ -620,6 +664,7 @@
         childMaterial: materialName,
         studyTime: document.getElementById('studyTime').value,
         selectedSubjects: selectedSubjects,
+        customSubjects: customSubjectsAdded,
         uploadedFiles: uploadedFiles,
         pairingCode: fullCode
       };

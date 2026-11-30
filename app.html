@@ -1258,6 +1258,38 @@
       ? familyConfig.selectedSubjects
       : (isFund2 ? ['mat', 'cie', 'por', 'his', 'geo'] : ['qui', 'mat', 'fis']);
 
+    // Registra matérias personalizadas adicionadas pelo pai (ex: Robótica, Espanhol, Filosofia)
+    if (Array.isArray(familyConfig.customSubjects)) {
+      familyConfig.customSubjects.forEach(c => {
+        if (!ALL_SUBJECTS_CATALOG.some(existing => existing.id === c.id)) {
+          ALL_SUBJECTS_CATALOG.push(c);
+        }
+        const cleanName = c.label.replace(/^[^\s]+\s/, '');
+        SUBJECT_DATA[c.id] = {
+          badge: `MATÉRIA DA ESCOLA • ${cleanName.toUpperCase()}`,
+          bannerTitle: `${cleanName}: Trilha Personalizada`,
+          bannerDesc: `Material personalizado de ${familyConfig.childSchool || 'sua escola'} • Estude com a IA`,
+          trilhaHeader: `Módulo 1: Fundamentos de ${cleanName}`,
+          nodes: ['Cap. 1 - Conceitos Iniciais', 'Cap. 2 - Prática Guiada', 'Cap. 3 - Exercícios', 'Cap. 4 - Revisão', `Simulado de ${cleanName}`],
+          profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: ${cleanName}</h4><p>Envie fotos da apostila ou faça perguntas para a IA guiar seus estudos de ${cleanName} passo a passo!</p>`,
+          videoId: '1laJ-1D372Y',
+          videoTitle: `🎥 Aula de Apoio: <strong>${cleanName}</strong>`
+        };
+        STATION_QUESTIONS[c.id] = {
+          1: {
+            title: `Cap. 1 - Estudo de ${cleanName}`,
+            q: `"Você está na trilha de ${cleanName}! Envie uma foto do seu livro/caderno ou digite sua dúvida abaixo para começar."`,
+            ia: `Oi! Estou pronto para te ajudar em <strong>${cleanName}</strong>! Pode mandar a foto da página ou me contar o que você está estudando hoje.`,
+            simpler: `Sem problemas! Me diga qual assunto de ${cleanName} o professor passou hoje.`,
+            wrong: `Pode mandar uma foto do seu exercício ou digitar "ok" se quiser marcar a introdução como concluída!`,
+            regex: /ok|concluido|concluído|pronto/,
+            praise: `<strong>Excelente!! 🎯</strong> Ótimo começo em ${cleanName}!`,
+            msg: `🎉 Estação 1 de ${cleanName} concluída! +100 XP!`
+          }
+        };
+      });
+    }
+
     // Registra o Banco Pré-Programado no sistema principal
     ALL_SUBJECTS_CATALOG.forEach(item => {
       if (!SUBJECT_DATA[item.id] && PREBUILT_CURRICULUM[item.id]) {
