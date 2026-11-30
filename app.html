@@ -1415,22 +1415,58 @@ REGRAS OBRIGATÓRIAS:
         });
       }
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts }]
-        })
-      });
+      // Sistema de Fallback Automático: se um modelo estiver sobrecarregado (high demand), tenta o próximo imediatamente
+      const models = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
+      let lastError = null;
 
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err?.error?.message || 'Erro ao conectar com o Google Gemini');
+      for (const modelName of models) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+        const bodyPayload = { contents: [{ parts }] };
+        if (modelName === 'gemini-3.8-flash') {
+          bodyPayload.generationConfig = { thinkingConfig: { thinkingLevel: "low" } };
+        }
+
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify(bodyPayload)
+          });
+          clearTimeout(timeoutId);
+
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            const msg = err?.error?.message || `Erro HTTP ${res.status}`;
+            lastError = new Error(msg);
+            // Se for sobrecarga/demanda alta ou modelo indisponível, tenta o próximo modelo da lista!
+            if (res.status === 503 || res.status === 429 || res.status === 404 || msg.toLowerCase().includes('demand')) {
+              continue;
+            }
+            throw lastError;
+          }
+
+          const json = await res.json();
+          const resParts = json?.candidates?.[0]?.content?.parts || [];
+          const textPart = resParts.find(p => p.text && !p.thought) || resParts[0];
+          if (textPart?.text) return textPart.text;
+        } catch (e) {
+          clearTimeout(timeoutId);
+          lastError = e;
+          if (e.name === 'AbortError') {
+            continue; // Timeout -> tenta o próximo modelo mais leve
+          }
+          // Se for erro de chave inválida (400/401/403), para imediatamente
+          if (e.message && (e.message.includes('API key') || e.message.includes('401') || e.message.includes('403'))) {
+            throw e;
+          }
+        }
       }
 
-      const json = await res.json();
-      return json?.candidates?.[0]?.content?.parts?.[0]?.text || 'Não consegui formular uma resposta agora. Tente novamente!';
+      throw lastError || new Error('Os servidores de IA estão muito ocupados agora. Tente novamente em alguns segundos.');
     }
 
     // Lógica Socrática + Guardrail de Foco + Monitor de Inatividade
