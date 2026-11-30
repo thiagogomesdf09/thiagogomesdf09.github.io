@@ -15,39 +15,29 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-    .gradient-hero {
-      background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.15) 0%, rgba(15, 23, 42, 0) 70%), #0b0f19;
-    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .dark .gradient-hero {
       background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.15) 0%, rgba(15, 23, 42, 0) 70%), #0b0f19;
     }
-    html:not(.dark) body {
-      background: #f8fafc;
-      color: #0f172a;
+    .gradient-hero {
+      background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.1) 0%, rgba(248, 250, 252, 0) 70%), #f8fafc;
     }
-    html:not(.dark) .card-border {
-      border: 1px solid #e2e8f0;
-      background: #ffffff;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-    }
-    .card-border {
+    .dark .card-border {
       border: 1px solid rgba(255, 255, 255, 0.08);
       background: rgba(17, 24, 39, 0.7);
-      backdrop-filter: blur(12px);
     }
-    .card-border:hover {
-      border-color: rgba(59, 130, 246, 0.4);
+    .card-border {
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
     }
     .badge-sas {
-      background: rgba(30, 58, 138, 0.4);
-      border: 1px solid rgba(96, 165, 250, 0.3);
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.3);
     }
   </style>
 </head>
-<body class="gradient-hero text-slate-100 min-h-screen antialiased flex flex-col justify-between selection:bg-blue-600 selection:text-white transition-colors duration-200">
+<body class="gradient-hero text-slate-900 dark:text-slate-100 min-h-screen antialiased flex flex-col justify-between selection:bg-blue-600 selection:text-white transition-colors duration-200">
 
   <!-- Header / Navbar -->
   <header class="border-b border-slate-200 dark:border-slate-800/80 sticky top-0 z-50 backdrop-blur-md bg-white/90 dark:bg-slate-950/80">
@@ -56,18 +46,18 @@
         <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-extrabold text-white text-xl shadow-lg shadow-blue-500/30">
           AJ
         </div>
-        <span class="text-2xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-slate-900 dark:from-white via-slate-700 dark:via-slate-100 to-blue-600 dark:to-blue-300">
+        <span class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
           Aprende<span class="text-blue-500">Junto</span>
         </span>
       </div>
-      <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600 dark:text-slate-400">
+      <nav class="hidden md:flex items-center space-x-8 text-sm font-semibold text-slate-600 dark:text-slate-400">
         <a href="#como-funciona" class="hover:text-blue-600 dark:hover:text-white transition">Para os Filhos</a>
         <a href="#pais" class="hover:text-blue-600 dark:hover:text-white transition">Para os Pais</a>
         <a href="#planos" class="hover:text-blue-600 dark:hover:text-white transition">Planos & Preços</a>
         <a href="#sobre" class="hover:text-blue-600 dark:hover:text-white transition">Sobre</a>
       </nav>
       <div class="flex items-center space-x-3">
-        <button onclick="toggleGlobalTheme()" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition text-sm" title="Alternar Modo Claro/Escuro">
+        <button onclick="toggleGlobalTheme()" class="p-2.5 rounded-xl border border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition text-sm" title="Alternar Modo Claro/Escuro">
           <span id="themeToggleIcon">☀️</span>
         </button>
         <a href="app.html" class="px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-md shadow-emerald-600/30">
@@ -80,86 +70,86 @@
   <!-- Hero Section -->
   <main class="flex-grow">
     <section class="relative pt-20 pb-16 px-6 max-w-5xl mx-auto text-center">
-      <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full badge-sas text-xs text-blue-300 mb-8 font-medium">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full badge-sas text-xs font-bold text-blue-700 dark:text-blue-300 mb-8">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
         <span>Ideal para rotinas do SAS Educação, Colégios Militares e Ensino Fundamental/Médio</span>
       </div>
 
-      <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-tight mb-6">
+      <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight mb-6">
         Estudo sem brigas em casa. <br class="hidden sm:inline" />
-        <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-indigo-300 to-cyan-300">
+        <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 dark:from-blue-400 dark:via-indigo-300 dark:to-cyan-300">
           Seu filho aprende, você acompanha.
         </span>
       </h1>
 
-      <p class="text-lg sm:text-xl text-slate-400 max-w-3xl mx-auto leading-relaxed mb-10">
+      <p class="text-lg sm:text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed mb-10">
         O <strong>AprendeJunto</strong> é o tutor de IA que tira as dúvidas das tarefas escolares na hora, ensina passo a passo com paciência e envia um resumo diário no WhatsApp dos pais para você saber exatamente o que ele estudou.
       </p>
 
       <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
         <a href="app.html" class="w-full sm:w-auto px-8 py-4 rounded-xl text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white transition shadow-xl shadow-emerald-600/30">
-          ▶ Testar Protótipo Interativo &rarr;
+          ▶ Testar Trilha Interativa &rarr;
         </a>
-        <a href="#como-funciona" class="w-full sm:w-auto px-8 py-4 rounded-xl text-sm font-semibold card-border hover:bg-slate-800/60 text-slate-300 transition">
+        <a href="#como-funciona" class="w-full sm:w-auto px-8 py-4 rounded-xl text-sm font-semibold card-border hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
           Ver como funciona na prática
         </a>
       </div>
 
       <!-- Destaques -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 pt-16 max-w-4xl mx-auto border-t border-slate-800/60 mt-16 text-center">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 pt-16 max-w-4xl mx-auto border-t border-slate-200 dark:border-slate-800 mt-16 text-center">
         <div>
-          <div class="text-2xl font-extrabold text-white">📸 Foto da Questão</div>
-          <div class="text-xs text-slate-400 mt-1">Lê livros e apostilas</div>
+          <div class="text-2xl font-extrabold text-slate-900 dark:text-white">📸 Foto da Questão</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Lê livros e apostilas</div>
         </div>
         <div>
-          <div class="text-2xl font-extrabold text-blue-400">🧠 Método Socrático</div>
-          <div class="text-xs text-slate-400 mt-1">Ensina sem dar spoiler</div>
+          <div class="text-2xl font-extrabold text-blue-600 dark:text-blue-400">🧠 Método Socrático</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ensina sem dar spoiler</div>
         </div>
         <div>
-          <div class="text-2xl font-extrabold text-emerald-400">📲 Relatório Pais</div>
-          <div class="text-xs text-slate-400 mt-1">Direto no seu WhatsApp</div>
+          <div class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">📲 Relatório Pais</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Direto no seu WhatsApp</div>
         </div>
         <div>
-          <div class="text-2xl font-extrabold text-indigo-400">🎯 Simulado Prova</div>
-          <div class="text-xs text-slate-400 mt-1">Quizzes pré-prova</div>
+          <div class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">🎯 Simulado Prova</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Quizzes pré-prova</div>
         </div>
       </div>
     </section>
 
     <!-- Como Funciona para os Filhos -->
-    <section id="como-funciona" class="py-20 px-6 max-w-6xl mx-auto border-t border-slate-800/60">
+    <section id="como-funciona" class="py-20 px-6 max-w-6xl mx-auto border-t border-slate-200 dark:border-slate-800">
       <div class="text-center mb-16">
-        <h2 class="text-xs uppercase font-bold text-blue-400 tracking-widest mb-2">Para o Aluno</h2>
-        <p class="text-3xl font-extrabold text-white">O melhor amigo na hora do dever de casa</p>
+        <h2 class="text-xs uppercase font-extrabold text-blue-600 dark:text-blue-400 tracking-widest mb-2">Para o Aluno</h2>
+        <p class="text-3xl font-extrabold text-slate-900 dark:text-white">O melhor amigo na hora do dever de casa</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div class="card-border rounded-2xl p-8">
-          <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-2xl mb-6">
+          <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-2xl mb-6">
             📷
           </div>
-          <h3 class="text-lg font-bold text-white mb-2">Tirou foto, travou? A IA explica</h3>
-          <p class="text-slate-400 text-sm leading-relaxed">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Tirou foto, travou? A IA explica</h3>
+          <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
             Seja em Matemática, Física, Química ou Português: a criança tira foto do livro do SAS ou do caderno e a IA reconhece o enunciado instantaneamente.
           </p>
         </div>
 
         <div class="card-border rounded-2xl p-8">
-          <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-2xl mb-6">
+          <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center text-2xl mb-6">
             🎮
           </div>
-          <h3 class="text-lg font-bold text-white mb-2">Linguagem simples e analogias</h3>
-          <p class="text-slate-400 text-sm leading-relaxed">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Linguagem simples e analogias</h3>
+          <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
             Explicações adaptadas à idade escolar. A IA usa exemplos de jogos, esportes e histórias cotidianas para fazer fórmulas difíceis parecerem simples.
           </p>
         </div>
 
         <div class="card-border rounded-2xl p-8">
-          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-2xl mb-6">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-2xl mb-6">
             💡
           </div>
-          <h3 class="text-lg font-bold text-white mb-2">Aprender de verdade, sem cola</h3>
-          <p class="text-slate-400 text-sm leading-relaxed">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Aprender de verdade, sem cola</h3>
+          <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
             O AprendeJunto não entrega a resposta pronta para só copiar. Ele faz perguntas que guiam a criança até ela mesma descobrir a solução.
           </p>
         </div>
@@ -168,25 +158,25 @@
 
     <!-- Para os Pais -->
     <section id="pais" class="py-20 px-6 max-w-5xl mx-auto">
-      <div class="card-border rounded-3xl p-8 sm:p-12 relative overflow-hidden bg-gradient-to-br from-slate-900 to-blue-950/40">
+      <div class="card-border rounded-3xl p-8 sm:p-12 relative overflow-hidden bg-gradient-to-br from-blue-50 dark:from-slate-900 to-indigo-50/50 dark:to-blue-950/40">
         <div class="max-w-2xl">
-          <span class="text-xs uppercase font-bold text-emerald-400 tracking-wider">Apoio Familiar Sem Estresse</span>
-          <h2 class="text-3xl font-extrabold text-white mt-2 mb-4">Você no controle, mesmo sem lembrar a matéria da escola</h2>
-          <p class="text-slate-300 text-sm leading-relaxed mb-6">
+          <span class="text-xs uppercase font-extrabold text-emerald-600 dark:text-emerald-400 tracking-wider">Apoio Familiar Sem Estresse</span>
+          <h2 class="text-3xl font-extrabold text-slate-900 dark:text-white mt-2 mb-4">Você no controle, mesmo sem lembrar a matéria da escola</h2>
+          <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-6">
             Você não precisa saber como resolver uma equação do 2º grau ou análise sintática para ajudar seus filhos. O AprendeJunto te entrega o mapa completo de como eles estão se saindo:
           </p>
 
-          <div class="space-y-4 text-sm text-slate-300">
+          <div class="space-y-4 text-sm text-slate-700 dark:text-slate-300">
             <div class="flex items-start space-x-3">
-              <span class="text-emerald-400 font-bold">✔</span>
+              <span class="text-emerald-600 dark:text-emerald-400 font-bold">✔</span>
               <span><strong>Resumo no WhatsApp:</strong> Veja quanto tempo estudaram, quais matérias viram e a taxa de acertos.</span>
             </div>
             <div class="flex items-start space-x-3">
-              <span class="text-emerald-400 font-bold">✔</span>
+              <span class="text-emerald-600 dark:text-emerald-400 font-bold">✔</span>
               <span><strong>Alerta Antecipado de Provas:</strong> Descubra onde seu filho está com dificuldade dias antes da prova bimestral.</span>
             </div>
             <div class="flex items-start space-x-3">
-              <span class="text-emerald-400 font-bold">✔</span>
+              <span class="text-emerald-600 dark:text-emerald-400 font-bold">✔</span>
               <span><strong>Dicas Práticas para os Pais:</strong> Sugestões de como elogiar e incentivar sem gerar cobrança excessiva.</span>
             </div>
           </div>
@@ -194,89 +184,89 @@
       </div>
     </section>
 
-    <!-- Planos e Preços (Bloco Grátis vs Pago) -->
-    <section id="planos" class="py-20 px-6 max-w-6xl mx-auto border-t border-slate-800/60">
+    <!-- Planos e Preços -->
+    <section id="planos" class="py-20 px-6 max-w-6xl mx-auto border-t border-slate-200 dark:border-slate-800">
       <div class="text-center mb-16">
-        <h2 class="text-xs uppercase font-bold text-blue-400 tracking-widest mb-2">Transparência</h2>
-        <p class="text-3xl font-extrabold text-white">Planos simples para todas as famílias</p>
-        <p class="text-slate-400 text-sm mt-2">Comece sem gastar nada e faça upgrade quando quiser apoio completo.</p>
+        <h2 class="text-xs uppercase font-extrabold text-blue-600 dark:text-blue-400 tracking-widest mb-2">Transparência</h2>
+        <p class="text-3xl font-extrabold text-slate-900 dark:text-white">Planos simples para todas as famílias</p>
+        <p class="text-slate-500 dark:text-slate-400 text-sm mt-2">Comece sem gastar nada e faça upgrade quando quiser apoio completo.</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
         <!-- Plano Grátis -->
         <div class="card-border rounded-3xl p-8 flex flex-col justify-between">
           <div>
-            <div class="inline-block px-3 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-semibold mb-4">
+            <div class="inline-block px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold mb-4">
               Plano Inicial
             </div>
-            <h3 class="text-2xl font-bold text-white mb-2">Gratuito</h3>
-            <p class="text-slate-400 text-xs mb-6">Perfeito para testar e tirar dúvidas pontuais da lição de casa.</p>
+            <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">Gratuito</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-xs mb-6">Perfeito para testar e tirar dúvidas pontuais da lição de casa.</p>
             
-            <div class="text-4xl font-extrabold text-white mb-6">
-              R$ 0 <span class="text-sm font-normal text-slate-400">/ sempre</span>
+            <div class="text-4xl font-extrabold text-slate-900 dark:text-white mb-6">
+              R$ 0 <span class="text-sm font-normal text-slate-500">/ sempre</span>
             </div>
 
-            <ul class="space-y-3.5 text-sm text-slate-300 mb-8">
+            <ul class="space-y-3.5 text-sm text-slate-700 dark:text-slate-300 mb-8">
               <li class="flex items-center space-x-3">
-                <span class="text-emerald-400">✔</span>
+                <span class="text-emerald-500 font-bold">✔</span>
                 <span>Até <strong>5 dúvidas explicadas</strong> por dia</span>
               </li>
               <li class="flex items-center space-x-3">
-                <span class="text-emerald-400">✔</span>
+                <span class="text-emerald-500 font-bold">✔</span>
                 <span>Foto de questões do livro e caderno</span>
               </li>
               <li class="flex items-center space-x-3">
-                <span class="text-emerald-400">✔</span>
-                <span>Todas as matérias do Ensino Fundamental</span>
+                <span class="text-emerald-500 font-bold">✔</span>
+                <span>Todas as matérias escolares</span>
               </li>
               <li class="flex items-center space-x-3">
-                <span class="text-emerald-400">✔</span>
+                <span class="text-emerald-500 font-bold">✔</span>
                 <span>Acesso pelo celular ou computador</span>
               </li>
             </ul>
           </div>
 
-          <a href="https://wa.me/5561983497121?text=Ol%C3%A1%2C%20gostaria%20de%20testar%20o%20plano%20gratuito%20do%20AprendeJunto" target="_blank" class="w-full py-3.5 rounded-xl text-center text-sm font-bold card-border hover:bg-slate-800 text-white transition block">
+          <a href="app.html" class="w-full py-3.5 rounded-xl text-center text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white transition block">
             Começar Grátis Agora
           </a>
         </div>
 
         <!-- Plano Pro Família -->
-        <div class="card-border rounded-3xl p-8 flex flex-col justify-between border-blue-500/50 bg-slate-900/90 relative shadow-2xl shadow-blue-500/10">
+        <div class="card-border rounded-3xl p-8 flex flex-col justify-between border-blue-500/60 dark:border-blue-500/50 bg-gradient-to-b from-blue-50/50 dark:from-slate-900 to-white dark:to-slate-900 relative shadow-xl">
           <div class="absolute -top-3.5 right-8 px-4 py-1 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-bold uppercase tracking-wider shadow-md">
             Mais Escolhido
           </div>
 
           <div>
-            <div class="inline-block px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-semibold mb-4">
+            <div class="inline-block px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 text-xs font-bold mb-4">
               Apoio Total
             </div>
-            <h3 class="text-2xl font-bold text-white mb-2">Família Pro</h3>
-            <p class="text-slate-400 text-xs mb-6">Tudo liberado para seus filhos gabaritarem as provas sem estresse.</p>
+            <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">Família Pro</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-xs mb-6">Tudo liberado para seus filhos gabaritarem as provas sem estresse.</p>
             
-            <div class="text-4xl font-extrabold text-blue-400 mb-6">
-              R$ 29,90 <span class="text-sm font-normal text-slate-400">/ mês</span>
+            <div class="text-4xl font-extrabold text-blue-600 dark:text-blue-400 mb-6">
+              R$ 29,90 <span class="text-sm font-normal text-slate-500">/ mês</span>
             </div>
 
-            <ul class="space-y-3.5 text-sm text-slate-300 mb-8">
+            <ul class="space-y-3.5 text-sm text-slate-700 dark:text-slate-300 mb-8">
               <li class="flex items-center space-x-3">
-                <span class="text-blue-400 font-bold">✔</span>
+                <span class="text-blue-600 dark:text-blue-400 font-bold">✔</span>
                 <span><strong>Dúvidas ilimitadas 24 horas por dia</strong></span>
               </li>
               <li class="flex items-center space-x-3">
-                <span class="text-blue-400 font-bold">✔</span>
+                <span class="text-blue-600 dark:text-blue-400 font-bold">✔</span>
                 <span><strong>Painel dos Pais com relatórios no WhatsApp</strong></span>
               </li>
               <li class="flex items-center space-x-3">
-                <span class="text-blue-400 font-bold">✔</span>
+                <span class="text-blue-600 dark:text-blue-400 font-bold">✔</span>
                 <span><strong>Simulados personalizados pré-prova do SAS</strong></span>
               </li>
               <li class="flex items-center space-x-3">
-                <span class="text-blue-400 font-bold">✔</span>
+                <span class="text-blue-600 dark:text-blue-400 font-bold">✔</span>
                 <span>Alerta antecipado de dificuldades de aprendizagem</span>
               </li>
               <li class="flex items-center space-x-3">
-                <span class="text-blue-400 font-bold">✔</span>
+                <span class="text-blue-600 dark:text-blue-400 font-bold">✔</span>
                 <span>Cadastre até <strong>3 filhos</strong> na mesma conta</span>
               </li>
             </ul>
@@ -290,21 +280,21 @@
     </section>
 
     <!-- Sobre o Fundador -->
-    <section id="sobre" class="py-20 px-6 max-w-4xl mx-auto border-t border-slate-800/60">
+    <section id="sobre" class="py-20 px-6 max-w-4xl mx-auto border-t border-slate-200 dark:border-slate-800">
       <div class="card-border rounded-3xl p-8 sm:p-12 relative overflow-hidden">
         <div class="flex flex-col sm:flex-row items-center gap-8 text-center sm:text-left">
-          <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-3xl font-bold text-white shadow-xl shadow-blue-600/30 flex-shrink-0">
+          <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-3xl font-extrabold text-white shadow-xl shadow-blue-600/30 flex-shrink-0">
             TG
           </div>
           <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-blue-400 mb-1">Pai & Criador do Projeto</div>
-            <h3 class="text-2xl font-bold text-white mb-3">Thiago Gomes da Silva</h3>
-            <p class="text-slate-300 text-sm leading-relaxed mb-4">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1">Pai & Criador do Projeto</div>
+            <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-3">Thiago Gomes da Silva</h3>
+            <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-4">
               "Criei o AprendeJunto a partir de uma dor real: meus filhos estudam com material puxado (SAS Educação / Colégio Militar em Brasília) e muitas vezes nós, como pais trabalhadores, queremos ajudar, mas nos faltam tempo e conhecimento didático. O AprendeJunto nasceu para transformar o estudo em algo leve para as crianças e dar paz de espírito aos pais."
             </p>
-            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-slate-400">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-slate-500 dark:text-slate-400">
               <span>📍 Brasília, DF</span>
-              <span>✉️ <a href="mailto:thiagogomesdf09@gmail.com" class="hover:text-blue-400 underline">thiagogomesdf09@gmail.com</a></span>
+              <span>✉️ <a href="mailto:thiagogomesdf09@gmail.com" class="hover:text-blue-500 underline">thiagogomesdf09@gmail.com</a></span>
               <span>📱 (61) 98349-7121</span>
             </div>
           </div>
@@ -314,15 +304,15 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-slate-800/80 py-8 px-6 text-center text-xs text-slate-500">
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-8 px-6 text-center text-xs text-slate-500">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
       <div>
         &copy; 2026 AprendeJunto - Criado por Thiago Gomes da Silva. Todos os direitos reservados.
       </div>
       <div class="flex space-x-6">
-        <a href="https://github.com/thiagogomesdf09" target="_blank" class="hover:text-slate-400 transition">GitHub</a>
-        <a href="https://wa.me/5561983497121" target="_blank" class="hover:text-slate-400 transition">WhatsApp</a>
-        <a href="mailto:thiagogomesdf09@gmail.com" class="hover:text-slate-400 transition">Contato</a>
+        <a href="https://github.com/thiagogomesdf09" target="_blank" class="hover:text-slate-700 dark:hover:text-slate-400 transition">GitHub</a>
+        <a href="https://wa.me/5561983497121" target="_blank" class="hover:text-slate-700 dark:hover:text-slate-400 transition">WhatsApp</a>
+        <a href="mailto:thiagogomesdf09@gmail.com" class="hover:text-slate-700 dark:hover:text-slate-400 transition">Contato</a>
       </div>
     </div>
   </footer>
@@ -340,6 +330,13 @@
         icon.innerText = '☀️';
         localStorage.setItem('theme', 'dark');
       }
+    }
+
+    // Inicializa tema salvo
+    if (localStorage.getItem('theme') === 'light') {
+      document.documentElement.classList.remove('dark');
+      const icon = document.getElementById('themeToggleIcon');
+      if (icon) icon.innerText = '🌙';
     }
   </script>
 </body>
