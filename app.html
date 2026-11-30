@@ -1628,14 +1628,16 @@ REGRAS OBRIGATÓRIAS:
         });
       }
 
-      // Sistema de Fallback Automático: se um modelo estiver sobrecarregado (high demand), tenta o próximo imediatamente
-      const models = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
+      // Prioriza velocidade máxima: flash-lite para chat rápido (~1s) e flash para leitura de fotos
+      const models = photoBase64
+        ? ['gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite']
+        : ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash'];
       let lastError = null;
 
       for (const modelName of models) {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 12000);
+        const timeoutId = setTimeout(() => controller.abort(), 6000);
 
         const bodyPayload = { contents: [{ parts }] };
         if (modelName === 'gemini-3.8-flash') {
