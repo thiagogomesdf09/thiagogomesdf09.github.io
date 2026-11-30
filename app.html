@@ -2634,9 +2634,14 @@ REGRAS OBRIGATÓRIAS:
     // ==================== FREEMIUM, PACTO FAMILIAR E RELATÓRIO WHATSAPP ====================
     const DAILY_FREE_LIMIT = 3;
 
+    function getQuotaStorageKey() {
+      const id = familyConfig.studentId || familyConfig.pairingCode || familyConfig.childName || 'default';
+      return 'aj_daily_quota_' + id;
+    }
+
     function getQuotaState() {
       const today = new Date().toISOString().slice(0, 10);
-      const saved = JSON.parse(localStorage.getItem('aj_daily_quota') || '{}');
+      const saved = JSON.parse(localStorage.getItem(getQuotaStorageKey()) || '{}');
       if (saved.date !== today) {
         return { date: today, used: 0 };
       }
@@ -2654,7 +2659,7 @@ REGRAS OBRIGATÓRIAS:
         return false;
       }
       quota.used += 1;
-      localStorage.setItem('aj_daily_quota', JSON.stringify(quota));
+      localStorage.setItem(getQuotaStorageKey(), JSON.stringify(quota));
       updatePlanAndQuotaUI();
       return true;
     }

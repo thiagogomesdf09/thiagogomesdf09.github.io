@@ -665,14 +665,20 @@
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qc2dpZW96cXd0c2F5Z3dtbmRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDkxMTYsImV4cCI6MjExMTU4NTExNn0.fE0UEXSRiDRGA5OcyGNL8J9M8qV6cU0nbK7OM3h7b04';
 
     async function pairWithCode() {
-      const code = document.getElementById('quickPairCodeInput').value.trim();
-      if (!code) {
+      const rawCode = document.getElementById('quickPairCodeInput').value.trim();
+      if (!rawCode) {
         alert('Digite o código de pareamento!');
         return;
       }
 
+      const digits = rawCode.replace(/\D/g, '');
+      const formatted = digits.length === 6 ? `${digits.slice(0, 3)}-${digits.slice(3, 6)}` : rawCode;
+      const filterQuery = digits.length === 6
+        ? `or=(codigo_pareamento.eq.${encodeURIComponent(formatted)},codigo_pareamento.eq.${encodeURIComponent(digits)})`
+        : `codigo_pareamento=eq.${encodeURIComponent(rawCode)}`;
+
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/alunos?codigo_pareamento=eq.${encodeURIComponent(code)}&select=*,familias(*)`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/alunos?${filterQuery}&select=*,familias(*)`, {
           headers: {
             'apikey': SUPABASE_ANON_KEY,
             'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
