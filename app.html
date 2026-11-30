@@ -93,7 +93,7 @@
       </div>
       <div>
         <span class="font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white">Aprende<span class="text-blue-600 dark:text-blue-400">Junto</span></span>
-        <span class="hidden sm:inline-block ml-2 px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">SAS • COLÉGIO MILITAR</span>
+        <span id="headerSchoolBadge" class="hidden sm:inline-block ml-2 px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">🟢 Ativo</span>
       </div>
     </div>
 
@@ -107,7 +107,7 @@
           📅 Agenda<span id="agendaCrownBadge" class="ml-1 text-[11px]">👑</span>
         </button>
         <button id="btnDiagnostico" onclick="switchMainTab('diagnostico')" class="px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
-          📊 Raio-X SAS
+          📊 Raio-X
         </button>
         <button id="btnPai" onclick="switchMainTab('pai')" class="px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
           👨‍👧 Pais
@@ -138,8 +138,9 @@
             G
           </div>
           <div>
-            <div class="flex items-center gap-2.5">
-              <h2 id="studentNameDisplay" class="font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white">Giulia Avelino</h2>
+            <div class="flex items-center flex-wrap gap-2">
+              <h2 id="studentNameDisplay" class="font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white">Aluno</h2>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">🟢 Ativo</span>
               <span class="px-3 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">🔥 4 Dias Seguidos</span>
             </div>
             <p id="studentSchoolDisplay" class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">1ª Série (Turma 105) • Colégio Militar Tiradentes</p>
@@ -227,9 +228,9 @@
       <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
-            <span class="text-xs uppercase font-extrabold text-blue-600 dark:text-blue-400 tracking-wider">Sincronizado com o Portal SAS</span>
+            <span id="diagSystemBadge" class="text-xs uppercase font-extrabold text-blue-600 dark:text-blue-400 tracking-wider">Sincronizado com o Material Escolar</span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Diagnóstico de Desempenho Escolar</h2>
-            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Mapeamento em tempo real das matérias do Colégio Militar Tiradentes</p>
+            <p id="diagSchoolSubtitle" class="text-sm text-slate-600 dark:text-slate-400 mt-1">Mapeamento em tempo real das matérias da escola</p>
           </div>
           <span class="px-4 py-2 rounded-full text-sm font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 self-start sm:self-auto">
             Status: Quase Lá (46% Médio)
@@ -488,6 +489,29 @@
 
     <!-- ==================== ABA 3: PAINEL DOS PAIS & WHATSAPP ==================== -->
     <section id="tabPai" class="space-y-6 hidden">
+      <!-- Card de Cadastro Ativo & Código de Pareamento -->
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-emerald-200 dark:border-emerald-800/40 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center flex-wrap gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">🟢 Cadastro Ativo</span>
+            <span id="parentProfileSummary" class="text-xs font-bold text-slate-500 dark:text-slate-400">Responsável</span>
+          </div>
+          <h3 id="parentStudentSummary" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Aluno • Série • Escola</h3>
+          <p id="parentMaterialSummary" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Material didático • Horário de estudo</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">Código do Filho:</span>
+            <span id="parentPairingCodeDisplay" class="font-mono font-black text-sm text-blue-600 dark:text-blue-400 tracking-widest">------</span>
+            <button onclick="copyPairingCode()" class="px-2 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition">Copiar</button>
+          </div>
+          <button onclick="switchStudentProfile()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            🔄 Trocar Aluno / Sair
+          </button>
+        </div>
+      </div>
+
       <!-- Banner de Alerta (Aparece quando o aluno edita matérias) -->
       <div id="parentAlertsBanner" class="hidden p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border-2 border-amber-400 dark:border-amber-600/60 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-start space-x-3">
@@ -887,7 +911,7 @@
       try {
         const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
         if (!cfg.studentId) return;
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/alunos?id=eq.${encodeURIComponent(cfg.studentId)}&select=*,familias(status_assinatura)`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/alunos?id=eq.${encodeURIComponent(cfg.studentId)}&select=*,familias(nome_responsavel,status_assinatura)`, {
           headers: {
             'apikey': SUPABASE_ANON_KEY,
             'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
@@ -897,6 +921,15 @@
         const rows = await res.json();
         if (!rows || !rows.length) return;
         const aluno = rows[0];
+
+        if (aluno.nome) cfg.childName = aluno.nome;
+        if (aluno.idade) cfg.childAge = aluno.idade;
+        if (aluno.serie_nome) cfg.childGrade = aluno.serie_nome;
+        if (aluno.serie_codigo) cfg.gradeCode = aluno.serie_codigo;
+        if (aluno.escola) cfg.childSchool = aluno.escola;
+        if (aluno.material_didatico) cfg.material = aluno.material_didatico;
+        if (aluno.horario_estudo) cfg.studyTime = aluno.horario_estudo;
+        if (aluno.familias?.nome_responsavel) cfg.parentName = aluno.familias.nome_responsavel;
 
         if (Array.isArray(aluno.materias_ativas) && aluno.materias_ativas.length) {
           activeSubjects = aluno.materias_ativas;
@@ -945,6 +978,7 @@
         if (!activeSubjects.includes(currentSubject) && activeSubjects.length) {
           currentSubject = activeSubjects[0];
         }
+        applyProfileHeaderUI();
         selectSubject(currentSubject);
         renderParentAlerts();
         updatePlanAndQuotaUI();
@@ -1578,18 +1612,64 @@
     };
 
     // Carrega matérias e série salvas no Raio-X
-    const familyConfig = JSON.parse(savedFamilyRaw || '{}');
+    let familyConfig = JSON.parse(savedFamilyRaw || '{}');
     const isFund2 = ['6ano', '7ano', '8ano'].includes(familyConfig.gradeCode);
 
-    // Atualiza o cartão do aluno na interface com os dados reais do Raio-X!
-    if (familyConfig.childName) {
-      document.getElementById('studentNameDisplay').innerText = familyConfig.childName;
-      document.getElementById('studentAvatarInitial').innerText = familyConfig.childName.trim().charAt(0).toUpperCase();
-    }
-    if (familyConfig.childGrade || familyConfig.childSchool) {
+    function applyProfileHeaderUI() {
+      const name = familyConfig.childName || 'Aluno';
+      const grade = familyConfig.childGrade || '1ª Série';
+      const school = familyConfig.childSchool || 'Escola';
+      const material = familyConfig.material || 'Material Padrão';
       const ageTxt = familyConfig.childAge ? `${familyConfig.childAge} anos • ` : '';
-      document.getElementById('studentSchoolDisplay').innerText = `${ageTxt}${familyConfig.childGrade || '1ª Série'} • ${familyConfig.childSchool || 'SAS'}`;
+      const studyTime = familyConfig.studyTime || '15:30';
+
+      const headerBadge = document.getElementById('headerSchoolBadge');
+      if (headerBadge) {
+        headerBadge.innerText = `🟢 Ativo • ${name} (${grade}) • ${school}`;
+      }
+
+      const nameEl = document.getElementById('studentNameDisplay');
+      const avatarEl = document.getElementById('studentAvatarInitial');
+      const schoolEl = document.getElementById('studentSchoolDisplay');
+      if (nameEl) nameEl.innerText = name;
+      if (avatarEl) avatarEl.innerText = name.trim().charAt(0).toUpperCase();
+      if (schoolEl) schoolEl.innerText = `${ageTxt}${grade} • ${school} (${material}) • ⏰ ${studyTime}`;
+
+      const diagSys = document.getElementById('diagSystemBadge');
+      const diagSub = document.getElementById('diagSchoolSubtitle');
+      if (diagSys) diagSys.innerText = `Sincronizado • ${material}`;
+      if (diagSub) diagSub.innerText = `Mapeamento em tempo real das matérias de ${name} • ${school}`;
+
+      const parentProf = document.getElementById('parentProfileSummary');
+      const parentStu = document.getElementById('parentStudentSummary');
+      const parentMat = document.getElementById('parentMaterialSummary');
+      const codeEl = document.getElementById('parentPairingCodeDisplay');
+      if (parentProf) parentProf.innerText = `Responsável: ${familyConfig.parentName || 'Família'}`;
+      if (parentStu) parentStu.innerText = `${name} • ${grade} • ${school}`;
+      if (parentMat) parentMat.innerText = `Material: ${material} • Horário combinado: ${studyTime}`;
+      if (codeEl) codeEl.innerText = familyConfig.pairingCode || 'LOCAL';
     }
+
+    function copyPairingCode() {
+      const code = familyConfig.pairingCode;
+      if (!code) {
+        alert('Este perfil ainda está apenas local. Refaça o Raio-X para gerar um código na nuvem!');
+        return;
+      }
+      navigator.clipboard?.writeText(code).then(() => {
+        alert(`Código ${code} copiado! No celular do seu filho, abra o app e digite esse código para conectar.`);
+      }).catch(() => {
+        alert(`Código do Filho: ${code}`);
+      });
+    }
+
+    function switchStudentProfile() {
+      if (!confirm('Deseja sair deste perfil para entrar com outro código de pareamento ou cadastrar outro aluno?')) return;
+      localStorage.removeItem('aj_family_config');
+      window.location.href = 'onboarding.html';
+    }
+
+    applyProfileHeaderUI();
 
     // Se o aluno estiver no 6º, 7º ou 8º ano (Fundamental II), adapta Matemática, História e Inglês automaticamente!
     if (isFund2) {
