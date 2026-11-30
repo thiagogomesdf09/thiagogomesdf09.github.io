@@ -764,7 +764,12 @@
         
         <!-- Enunciado da Questão do SAS (Dinâmico) -->
         <div class="p-5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-          <div class="text-xs font-extrabold text-blue-600 dark:text-blue-400 uppercase mb-1.5 tracking-wider">Questão da Trilha / Revisão da Matéria:</div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="text-xs font-extrabold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Questão da Trilha / Revisão da Matéria:</div>
+            <button onclick="reportQuestionError()" class="text-[11px] font-bold text-slate-400 hover:text-amber-500 transition whitespace-nowrap" title="Avisar se a pergunta ou vídeo estiver fora da matéria/série">
+              🚩 Reportar erro na questão
+            </button>
+          </div>
           <p id="modalQuestion" class="font-bold text-slate-900 dark:text-white text-base sm:text-lg leading-relaxed"></p>
         </div>
 
@@ -1904,8 +1909,66 @@
         }
       };
 
+      PREBUILT_CURRICULUM.por.badge = `GRADE ${gradeLbl.toUpperCase()} • PORTUGUÊS`;
+      PREBUILT_CURRICULUM.por.bannerTitle = `Português (${gradeLbl}): Leitura, Substantivos e Adjetivos`;
+      PREBUILT_CURRICULUM.por.bannerDesc = `Base BNCC ${gradeLbl}: Interpretação, Substantivos, Adjetivos e Verbos`;
+      PREBUILT_CURRICULUM.por.trilhaHeader = 'Módulo 1: Classes de Palavras e Leitura';
+      PREBUILT_CURRICULUM.por.nodes = ['Cap. 1 - Substantivos', 'Cap. 2 - Adjetivos e Sinônimos (Clique aqui!)', 'Cap. 3 - Verbos no Dia a Dia', 'Cap. 4 - Pontuação e Texto', `Simulado Português ${gradeLbl}`];
+      PREBUILT_CURRICULUM.por.profHtml = `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Substantivos e Adjetivos (${gradeLbl})</h4><p><strong>Substantivo</strong> dá nome às coisas (ex.: cachorro, escola).<br><strong>Adjetivo</strong> dá uma qualidade ou característica ao substantivo (ex.: cachorro <em>alegre</em>).</p>`;
+      PREBUILT_CURRICULUM.por.videoId = null;
+      PREBUILT_CURRICULUM.por.stations = {
+        2: {
+          title: 'Cap. 2 - Adjetivos e Características',
+          q: '"Na frase: \'A mochila azul ficou na sala.\', qual palavra é o adjetivo que dá característica à mochila?"',
+          ia: 'Oi! Pense em qual palavra descreve como a <strong>mochila</strong> é (a cor ou qualidade dela). Qual é?',
+          simpler: 'Substantivo é "mochila". A palavra que diz a cor dela é o adjetivo: <strong>azul</strong>!',
+          wrong: '"Mochila" é o objeto (substantivo). Qual palavra indica a cor dela?',
+          regex: /\bazul\b/,
+          praise: '<strong>Isso aí!! 🎯</strong> "Azul" é o adjetivo da frase!',
+          msg: `🎉 Estação 2 de Português (${gradeLbl}) concluída! +100 XP!`
+        }
+      };
+
+      PREBUILT_CURRICULUM.geo.badge = `GRADE ${gradeLbl.toUpperCase()} • GEOGRAFIA`;
+      PREBUILT_CURRICULUM.geo.bannerTitle = `Geografia (${gradeLbl}): Paisagens, Mapas e Relevo`;
+      PREBUILT_CURRICULUM.geo.bannerDesc = `Base BNCC ${gradeLbl}: Pontos Cardeais, Paisagem Natural vs. Cultural e Relevo`;
+      PREBUILT_CURRICULUM.geo.trilhaHeader = 'Módulo 1: Orientação e Paisagens';
+      PREBUILT_CURRICULUM.geo.nodes = ['Cap. 1 - Paisagem Natural e Cultural', 'Cap. 2 - Pontos Cardeais (Clique aqui!)', 'Cap. 3 - Mapas e Legendas', 'Cap. 4 - Rios e Relevo', `Simulado Geografia ${gradeLbl}`];
+      PREBUILT_CURRICULUM.geo.profHtml = `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Pontos Cardeais (${gradeLbl})</h4><p>Os 4 pontos cardeais são: <strong>Norte, Sul, Leste</strong> (onde o Sol nasce) e <strong>Oeste</strong> (onde o Sol se põe).</p>`;
+      PREBUILT_CURRICULUM.geo.stations = {
+        2: {
+          title: 'Cap. 2 - Pontos Cardeais e Orientação',
+          q: '"Se o Sol nasce no Leste, em qual ponto cardeal ele se põe no fim da tarde?"',
+          ia: 'Oi! Lembra da regrinha do Sol: ele nasce no <strong>Leste</strong> e se põe do lado oposto, que começa com a letra O. Qual é?',
+          simpler: 'Os 4 pontos são Norte, Sul, Leste e <strong>Oeste</strong>!',
+          wrong: 'Norte e Sul ficam na vertical. O oposto de Leste é <strong>Oeste</strong>!',
+          regex: /oeste/,
+          praise: '<strong>Acertou!! 🎯</strong> O Sol se põe no Oeste!',
+          msg: `🎉 Estação 2 de Geografia (${gradeLbl}) concluída! +100 XP!`
+        }
+      };
+
+      PREBUILT_CURRICULUM.red.badge = `GRADE ${gradeLbl.toUpperCase()} • REDAÇÃO`;
+      PREBUILT_CURRICULUM.red.bannerTitle = `Redação (${gradeLbl}): Narrativa, Fábula e Crônica`;
+      PREBUILT_CURRICULUM.red.bannerDesc = `Base BNCC ${gradeLbl}: Personagens, Conflito, Clímax e Desfecho`;
+      PREBUILT_CURRICULUM.red.trilhaHeader = 'Módulo 1: Contando Boas Histórias';
+      PREBUILT_CURRICULUM.red.nodes = ['Cap. 1 - Início da História', 'Cap. 2 - Personagens e Conflito (Clique aqui!)', 'Cap. 3 - Diálogos e Pontuação', 'Cap. 4 - Desfecho Criativo', `Simulado Redação ${gradeLbl}`];
+      PREBUILT_CURRICULUM.red.profHtml = `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Texto Narrativo (${gradeLbl})</h4><p>Toda história tem <strong>Início</strong> (quem e onde), <strong>Conflito/Meio</strong> (o problema) e <strong>Desfecho</strong> (como termina).</p>`;
+      PREBUILT_CURRICULUM.red.stations = {
+        2: {
+          title: 'Cap. 2 - Estrutura da Narrativa',
+          q: '"Em uma história ou fábula, qual é o nome da parte final em que o problema é resolvido?"',
+          ia: 'Oi! Uma história tem início, conflito (meio) e a parte final, chamada de <strong>desfecho</strong> ou <strong>introdução</strong>?',
+          simpler: 'Introdução é o começo; o final da história é o <strong>desfecho</strong> (ou conclusão)!',
+          wrong: 'Introdução é no início! Qual é o nome do final da narrativa?',
+          regex: /desfecho|conclus[ãa]o|final/,
+          praise: '<strong>Show!! 🎯</strong> O desfecho é onde a história se resolve!',
+          msg: `🎉 Estação 2 de Redação (${gradeLbl}) concluída! +100 XP!`
+        }
+      };
+
       // Atualiza também os registros já copiados para SUBJECT_DATA / STATION_QUESTIONS
-      ['bio', 'his', 'ing'].forEach(k => {
+      ['bio', 'his', 'ing', 'por', 'geo', 'red'].forEach(k => {
         if (SUBJECT_DATA[k]) {
           SUBJECT_DATA[k] = PREBUILT_CURRICULUM[k];
           STATION_QUESTIONS[k] = PREBUILT_CURRICULUM[k].stations;
@@ -2259,6 +2322,38 @@ Retorne APENAS um JSON válido sem markdown neste formato:
       const fb = buildStationFallback(subjId, step, chapterTitle);
       STATION_QUESTIONS[subjId][step] = fb;
       return fb;
+    }
+
+    async function reportQuestionError() {
+      const title = document.getElementById('modalSubjectTitle')?.innerText || '';
+      const qText = document.getElementById('modalQuestion')?.innerText || '';
+      const motivo = prompt('O que está errado nesta questão ou vídeo? (Ex: conteúdo de outra série, vídeo não abre, resposta errada)');
+      if (motivo === null) return;
+
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/reportes_conteudo`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            aluno_id: familyConfig.studentId || null,
+            escola: familyConfig.childSchool || '',
+            serie_nome: familyConfig.childGrade || '',
+            material_didatico: familyConfig.material || '',
+            materia: currentSubject,
+            estacao: activeModalStep,
+            titulo_capitulo: title,
+            enunciado: qText,
+            motivo: motivo.trim() || 'Erro reportado pelo usuário'
+          })
+        });
+        alert('🚩 Obrigado! O erro foi registrado no nosso painel de qualidade para correção rápida.');
+      } catch (e) {
+        alert('Não foi possível enviar o reporte agora. Tente novamente mais tarde.');
+      }
     }
 
     // Modal de Estudo (Carrega exatamente a matéria E a estação selecionada)
