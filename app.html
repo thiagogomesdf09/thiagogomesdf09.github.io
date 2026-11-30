@@ -1849,41 +1849,68 @@
         }
       };
 
+      PREBUILT_CURRICULUM.bio.bannerTitle = `Biologia / Ciências (${gradeLbl}): Células e Vida`;
       PREBUILT_CURRICULUM.bio.bannerDesc = `Base BNCC ${gradeLbl}: Células, Ecossistemas e Cadeia Alimentar`;
-      PREBUILT_CURRICULUM.bio.stations[2] = {
-        title: 'Cap. 2 - Células: A Unidade da Vida',
-        q: '"Qual é o nome da menor unidade viva que forma todos os seres vivos (plantas, animais e seres humanos)?"',
-        ia: 'Oi! Todo ser vivo é feito de tijolinhos microscópicos chamados de <strong>células</strong> ou <strong>átomos</strong> vivos?',
-        simpler: 'Os tijolinhos vivos do nosso corpo são as <strong>células</strong>!',
-        wrong: 'Pense nos tijolinhos da biologia que formam os tecidos e órgãos: começa com C!',
-        regex: /c[ée]lula/,
-        praise: '<strong>Perfeito!! 🎯</strong> A célula é a unidade fundamental da vida!',
-        msg: `🎉 Estação 2 de Biologia (${gradeLbl}) concluída! +100 XP!`
+      PREBUILT_CURRICULUM.bio.trilhaHeader = 'Módulo 1: Os Seres Vivos e o Meio Ambiente';
+      PREBUILT_CURRICULUM.bio.nodes = ['Cap. 1 - Seres Vivos', 'Cap. 2 - Células (Clique aqui!)', 'Cap. 3 - Ecossistemas', 'Cap. 4 - Cadeia Alimentar', `Simulado Biologia ${gradeLbl}`];
+      PREBUILT_CURRICULUM.bio.stations = {
+        2: {
+          title: 'Cap. 2 - Células: A Unidade da Vida',
+          q: '"Qual é o nome da menor unidade viva que forma todos os seres vivos (plantas, animais e seres humanos)?"',
+          ia: 'Oi! Todo ser vivo é feito de tijolinhos microscópicos chamados de <strong>células</strong> ou <strong>átomos</strong> vivos?',
+          simpler: 'Os tijolinhos vivos do nosso corpo são as <strong>células</strong>!',
+          wrong: 'Pense nos tijolinhos da biologia que formam os tecidos e órgãos: começa com C!',
+          regex: /c[ée]lula/,
+          praise: '<strong>Perfeito!! 🎯</strong> A célula é a unidade fundamental da vida!',
+          msg: `🎉 Estação 2 de Biologia (${gradeLbl}) concluída! +100 XP!`
+        }
       };
 
+      PREBUILT_CURRICULUM.his.badge = `GRADE ${gradeLbl.toUpperCase()} • HISTÓRIA`;
+      PREBUILT_CURRICULUM.his.bannerTitle = `História (${gradeLbl}): Antiguidade e Primeiras Civilizações`;
       PREBUILT_CURRICULUM.his.bannerDesc = `Base BNCC ${gradeLbl}: Pré-História, Egito Antigo e Mesopotâmia`;
-      PREBUILT_CURRICULUM.his.stations[2] = {
-        title: 'Cap. 2 - Egito Antigo e o Rio Nilo',
-        q: '"Qual era o nome do grande rio que cortava o Egito Antigo e permitia a agricultura no meio do deserto?"',
-        ia: 'No Egito Antigo, tudo girava em torno de um rio super famoso que enchia e adubava a terra. É o Rio <strong>Nilo</strong> ou Rio <strong>Amazonas</strong>?',
-        simpler: 'Começa com a letra N e tem 4 letras: Rio <strong>Nilo</strong>!',
-        wrong: 'O Amazonas fica no Brasil! Qual é o rio famoso do Egito?',
-        regex: /nilo/,
-        praise: '<strong>Acertou em cheio!! 🎯</strong> O Rio Nilo era a vida do Egito Antigo!',
-        msg: `🎉 Estação 2 de História (${gradeLbl}) concluída! +100 XP!`
+      PREBUILT_CURRICULUM.his.trilhaHeader = 'Módulo 1: Da Pré-História ao Egito Antigo';
+      PREBUILT_CURRICULUM.his.nodes = ['Cap. 1 - Pré-História', 'Cap. 2 - Egito Antigo e o Rio Nilo (Clique aqui!)', 'Cap. 3 - Mesopotâmia', 'Cap. 4 - Grécia Antiga', `Simulado História ${gradeLbl}`];
+      PREBUILT_CURRICULUM.his.profHtml = `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Egito Antigo (${gradeLbl})</h4><p>O Rio Nilo era essencial para o Egito Antigo: suas cheias deixavam o solo fértil (húmus) para a agricultura no meio do deserto.</p>`;
+      PREBUILT_CURRICULUM.his.videoId = null;
+      PREBUILT_CURRICULUM.his.stations = {
+        2: {
+          title: 'Cap. 2 - Egito Antigo e o Rio Nilo',
+          q: '"Qual era o nome do grande rio que cortava o Egito Antigo e permitia a agricultura no meio do deserto?"',
+          ia: 'No Egito Antigo, tudo girava em torno de um rio super famoso que enchia e adubava a terra. É o Rio <strong>Nilo</strong> ou Rio <strong>Amazonas</strong>?',
+          simpler: 'Começa com a letra N e tem 4 letras: Rio <strong>Nilo</strong>!',
+          wrong: 'O Amazonas fica no Brasil! Qual é o rio famoso do Egito?',
+          regex: /nilo/,
+          praise: '<strong>Acertou em cheio!! 🎯</strong> O Rio Nilo era a vida do Egito Antigo!',
+          msg: `🎉 Estação 2 de História (${gradeLbl}) concluída! +100 XP!`
+        }
       };
 
+      PREBUILT_CURRICULUM.ing.badge = `GRADE ${gradeLbl.toUpperCase()} • INGLÊS`;
+      PREBUILT_CURRICULUM.ing.bannerTitle = `Inglês (${gradeLbl}): Primeiros Passos e Verbo To Be`;
       PREBUILT_CURRICULUM.ing.bannerDesc = `Base BNCC ${gradeLbl}: Verbo To Be, Cumprimentos e Números`;
-      PREBUILT_CURRICULUM.ing.stations[2] = {
-        title: 'Cap. 2 - Verbo To Be (I am / You are)',
-        q: '"Complete a frase em inglês: I ____ a student. (AM, IS ou ARE?)"',
-        ia: 'Oi! Para falar "Eu sou" em inglês, qual palavrinha vem logo depois de <strong>I</strong>: AM, IS ou ARE?',
-        simpler: 'É uma palavra curtinha de 2 letras: I <strong>AM</strong>!',
-        wrong: 'IS usamos com he/she, ARE com you/we. Qual usamos com "I"?',
-        regex: /\bam\b/,
-        praise: '<strong>Great job!! 🎯</strong> I am a student!',
-        msg: `🎉 Estação 2 de Inglês (${gradeLbl}) concluída! +100 XP!`
+      PREBUILT_CURRICULUM.ing.trilhaHeader = 'Módulo 1: Apresentação e Verbo To Be';
+      PREBUILT_CURRICULUM.ing.nodes = ['Cap. 1 - Greetings (Saudações)', 'Cap. 2 - Verbo To Be (Clique aqui!)', 'Cap. 3 - Números e Cores', 'Cap. 4 - Família e Escola', `Simulado Inglês ${gradeLbl}`];
+      PREBUILT_CURRICULUM.ing.stations = {
+        2: {
+          title: 'Cap. 2 - Verbo To Be (I am / You are)',
+          q: '"Complete a frase em inglês: I ____ a student. (AM, IS ou ARE?)"',
+          ia: 'Oi! Para falar "Eu sou" em inglês, qual palavrinha vem logo depois de <strong>I</strong>: AM, IS ou ARE?',
+          simpler: 'É uma palavra curtinha de 2 letras: I <strong>AM</strong>!',
+          wrong: 'IS usamos com he/she, ARE com you/we. Qual usamos com "I"?',
+          regex: /\bam\b/,
+          praise: '<strong>Great job!! 🎯</strong> I am a student!',
+          msg: `🎉 Estação 2 de Inglês (${gradeLbl}) concluída! +100 XP!`
+        }
       };
+
+      // Atualiza também os registros já copiados para SUBJECT_DATA / STATION_QUESTIONS
+      ['bio', 'his', 'ing'].forEach(k => {
+        if (SUBJECT_DATA[k]) {
+          SUBJECT_DATA[k] = PREBUILT_CURRICULUM[k];
+          STATION_QUESTIONS[k] = PREBUILT_CURRICULUM[k].stations;
+        }
+      });
     }
 
     applyGradeAdaptation();
@@ -2030,7 +2057,8 @@
 
     async function startVideo() {
       const data = SUBJECT_DATA[currentSubject] || {};
-      const stData = (STATION_QUESTIONS[currentSubject] && (STATION_QUESTIONS[currentSubject][activeModalStep] || STATION_QUESTIONS[currentSubject][2])) || {};
+      const chapterTitle = (data.nodes && data.nodes[activeModalStep - 1] ? data.nodes[activeModalStep - 1] : `Estação ${activeModalStep}`).replace(' (Clique aqui!)', '');
+      const stData = (STATION_QUESTIONS[currentSubject] && STATION_QUESTIONS[currentSubject][activeModalStep]) || { title: chapterTitle };
       const playerWrap = document.getElementById('youtubePlayerWrap');
       const player = document.getElementById('youtubePlayer');
       const fallback = document.getElementById('youtubeSearchFallback');
@@ -2151,15 +2179,97 @@
       el.innerText = `${mins}:${secs}`;
     }
 
+    function buildStationFallback(subjId, step, chapterTitle) {
+      const subjectLabel = ALL_SUBJECTS_CATALOG.find(c => c.id === subjId)?.label.replace(/^[^\wÀ-ÿ]+\s*/, '') || subjId;
+      const gradeLbl = familyConfig.childGrade || 'sua série';
+      const firstName = (familyConfig.childName || 'campeão').split(' ')[0];
+      return {
+        title: chapterTitle,
+        q: `"Missão de ${subjectLabel} (${gradeLbl}): explique com suas palavras ou envie uma foto do seu exercício sobre '${chapterTitle}'."`,
+        ia: `Oi ${firstName}! Vamos dominar <strong>${chapterTitle}</strong> em ${subjectLabel}! O que você já sabe sobre esse tema ou qual dúvida apareceu no seu livro?`,
+        simpler: `Sem problemas! Me diga qual parte de <strong>${chapterTitle}</strong> parece mais difícil e eu te explico com um exemplo simples.`,
+        wrong: `Boa tentativa! Me dê um pouco mais de detalhes sobre ${chapterTitle} ou mande uma foto do exercício.`,
+        regex: /$^/,
+        praise: `<strong>Mandou muito bem!! 🎯</strong> Você concluiu ${chapterTitle}!`,
+        msg: `🎉 ${chapterTitle} concluído com sucesso! +100 XP!`
+      };
+    }
+
+    async function ensureStationQuestion(subjId, step, chapterTitle) {
+      if (!STATION_QUESTIONS[subjId]) STATION_QUESTIONS[subjId] = {};
+      if (STATION_QUESTIONS[subjId][step]) return STATION_QUESTIONS[subjId][step];
+
+      const cache = JSON.parse(localStorage.getItem('aj_generated_questions') || '{}');
+      const cacheKey = `${familyConfig.gradeCode || '1em'}_${subjId}_${step}`;
+      if (cache[cacheKey]) {
+        const cached = cache[cacheKey];
+        cached.regex = new RegExp(cached.keywordsPattern || '$^', 'i');
+        STATION_QUESTIONS[subjId][step] = cached;
+        return cached;
+      }
+
+      const subjectLabel = ALL_SUBJECTS_CATALOG.find(c => c.id === subjId)?.label.replace(/^[^\wÀ-ÿ]+\s*/, '') || subjId;
+      const gradeLbl = familyConfig.childGrade || '1ª Série';
+      const firstName = (familyConfig.childName || 'campeão').split(' ')[0];
+
+      try {
+        const prompt = `Você é professor de ${subjectLabel} para ${gradeLbl} (${familyConfig.material || 'BNCC'}).
+Crie UMA questão objetiva e curta (estilo desafio de escola) exclusivamente sobre o capítulo: "${chapterTitle}".
+Retorne APENAS um JSON válido sem markdown neste formato:
+{"q":"Enunciado claro da questão entre aspas","ia":"Saudação socrática curta para ${firstName} dando uma pista inicial sem entregar a resposta","simpler":"Dica mais simples caso erre","wrong":"Dica de correção gentil","keywords":["palavra1","palavra2"],"praise":"Parabéns curto quando acertar"}`;
+
+        const res = await fetch(EDGE_GEMINI_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            systemPrompt: prompt,
+            userText: `Gere a questão de ${subjectLabel} (${gradeLbl}) sobre ${chapterTitle}.`
+          })
+        });
+        const json = await res.json();
+        const parsed = JSON.parse((json.reply || '').replace(/```json|```/g, '').trim());
+        if (parsed && parsed.q && parsed.ia) {
+          const keywordsPattern = Array.isArray(parsed.keywords) && parsed.keywords.length
+            ? parsed.keywords.map(k => String(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+            : '$^';
+          const stObj = {
+            title: chapterTitle,
+            q: parsed.q,
+            ia: parsed.ia,
+            simpler: parsed.simpler || 'Vamos pensar passo a passo juntos!',
+            wrong: parsed.wrong || 'Quase lá! Tente olhar por outro ângulo.',
+            keywordsPattern,
+            regex: new RegExp(keywordsPattern, 'i'),
+            praise: parsed.praise || `<strong>Excelente, ${firstName}!! 🎯</strong>`,
+            msg: `🎉 ${chapterTitle} concluído com sucesso! +100 XP!`
+          };
+          STATION_QUESTIONS[subjId][step] = stObj;
+          cache[cacheKey] = { ...stObj, regex: undefined };
+          localStorage.setItem('aj_generated_questions', JSON.stringify(cache));
+          return stObj;
+        }
+      } catch (e) {
+        console.warn('Geração dinâmica de questão falhou, usando fallback contextual:', e);
+      }
+
+      const fb = buildStationFallback(subjId, step, chapterTitle);
+      STATION_QUESTIONS[subjId][step] = fb;
+      return fb;
+    }
+
     // Modal de Estudo (Carrega exatamente a matéria E a estação selecionada)
-    function openStudyModal(step) {
+    async function openStudyModal(step) {
       activeModalStep = step;
       const data = SUBJECT_DATA[currentSubject];
-      const stData = STATION_QUESTIONS[currentSubject][step] || STATION_QUESTIONS[currentSubject][2];
+      const chapterTitle = (data.nodes && data.nodes[step - 1] ? data.nodes[step - 1] : `Estação ${step}`).replace(' (Clique aqui!)', '');
+      const hasStatic = Boolean(STATION_QUESTIONS[currentSubject] && STATION_QUESTIONS[currentSubject][step]);
 
       document.getElementById('modalSubtitle').innerText = `Trilha • Estação ${step} de 5`;
-      document.getElementById('modalSubjectTitle').innerText = stData.title;
-      document.getElementById('modalQuestion').innerText = stData.q;
+      document.getElementById('modalSubjectTitle').innerText = hasStatic ? STATION_QUESTIONS[currentSubject][step].title : chapterTitle;
       document.getElementById('modalProfContent').innerHTML = data.profHtml;
       document.getElementById('modalVideoTitle').innerHTML = data.videoTitle;
       const videoLinkEl = document.getElementById('modalVideoLink');
@@ -2173,6 +2283,21 @@
       }
 
       const chat = document.getElementById('modalChat');
+      if (!hasStatic) {
+        document.getElementById('modalQuestion').innerText = `⏳ Preparando desafio exclusivo de "${chapterTitle}" para ${familyConfig.childGrade || 'sua série'}...`;
+        chat.innerHTML = `<div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 text-sm italic">Gerando explicação inicial deste capítulo...</div>`;
+      }
+
+      document.getElementById('modalSuccess').classList.add('hidden');
+      document.getElementById('modalInput').value = '';
+      switchModalMode('ia');
+      document.getElementById('studyModal').classList.remove('hidden');
+      startFocusMonitor();
+
+      const stData = await ensureStationQuestion(currentSubject, step, chapterTitle);
+      if (activeModalStep !== step) return;
+      document.getElementById('modalSubjectTitle').innerText = stData.title;
+      document.getElementById('modalQuestion').innerText = stData.q;
       chat.innerHTML = `
         <div class="flex items-start space-x-3">
           <div class="w-8 h-8 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0 shadow">IA</div>
@@ -2181,12 +2306,6 @@
           </div>
         </div>
       `;
-      document.getElementById('modalSuccess').classList.add('hidden');
-      document.getElementById('modalInput').value = '';
-
-      switchModalMode('ia');
-      document.getElementById('studyModal').classList.remove('hidden');
-      startFocusMonitor();
     }
 
     function closeStudyModal() {
@@ -2428,7 +2547,8 @@ REGRAS OBRIGATÓRIAS:
       }
 
       const chat = document.getElementById('modalChat');
-      const stData = STATION_QUESTIONS[currentSubject][activeModalStep] || STATION_QUESTIONS[currentSubject][2];
+      const chapterTitle = (SUBJECT_DATA[currentSubject]?.nodes?.[activeModalStep - 1] || `Estação ${activeModalStep}`).replace(' (Clique aqui!)', '');
+      const stData = (STATION_QUESTIONS[currentSubject] && STATION_QUESTIONS[currentSubject][activeModalStep]) || buildStationFallback(currentSubject, activeModalStep, chapterTitle);
 
       // Mostra balão do aluno (com foto se houver)
       let userBubbleHtml = '';
