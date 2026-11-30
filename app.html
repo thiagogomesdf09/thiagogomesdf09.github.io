@@ -104,7 +104,7 @@
           🗺️ Trilha
         </button>
         <button id="btnAgenda" onclick="switchMainTab('agenda')" class="px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
-          📅 Agenda
+          📅 Agenda<span id="agendaCrownBadge" class="ml-1 text-[11px]">👑</span>
         </button>
         <button id="btnDiagnostico" onclick="switchMainTab('diagnostico')" class="px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
           📊 Raio-X SAS
@@ -158,6 +158,22 @@
             📤 Subir Material / UD
           </button>
         </div>
+      </div>
+
+      <!-- Chama da Agenda Inteligente (visível no Plano Gratuito) -->
+      <div id="agendaTrilhaTeaser" class="p-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-blue-50 to-purple-50 dark:from-indigo-950/50 dark:via-blue-950/40 dark:to-purple-950/40 border border-indigo-200 dark:border-indigo-700/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-start sm:items-center gap-3">
+          <span class="text-2xl">📅</span>
+          <div>
+            <div class="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Novidade do Plano Família Pro 👑</div>
+            <div class="text-sm font-bold text-slate-800 dark:text-slate-100">
+              Quer que a IA leia o PDF da escola e monte o cronograma de <strong>Hoje, Semana e Mês</strong> sem esquecer nenhuma prova?
+            </div>
+          </div>
+        </div>
+        <button onclick="switchMainTab('agenda')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow transition whitespace-nowrap self-start sm:self-center">
+          Ver Agenda Inteligente &rarr;
+        </button>
       </div>
 
       <!-- Banner de Alerta da Próxima Prova (UD do Colégio Militar) -->
@@ -291,6 +307,78 @@
 
     <!-- ==================== ABA AGENDA & CRONOGRAMA INTELIGENTE ==================== -->
     <section id="tabAgenda" class="space-y-6 hidden">
+      <!-- Paywall / Vitrine Exclusiva (Plano Gratuito) -->
+      <div id="agendaProPaywall" class="hidden space-y-6">
+        <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-indigo-600 via-blue-600 to-purple-700 text-white shadow-xl space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider">👑 Exclusivo Plano Família Pro</span>
+            <span class="text-xs font-bold text-blue-100">Sincronizado em tempo real entre Pai e Filho</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+            Chega de descobrir a prova na véspera: deixe a IA organizar o estudo do dia, da semana e do mês!
+          </h2>
+          <p class="text-sm sm:text-base text-blue-100 max-w-3xl leading-relaxed">
+            No <strong>Plano Família Pro</strong>, você sobe a foto, PDF ou link da agenda da escola e o AprendeJunto distribui automaticamente as matérias por prioridade, ativa revisão 3 dias antes de cada prova e mostra para você no celular se o seu filho estudou hoje.
+          </p>
+
+          <div class="grid sm:grid-cols-3 gap-3 pt-1">
+            <div class="p-4 rounded-2xl bg-white/15 backdrop-blur border border-white/20">
+              <div class="text-xl mb-1">📄</div>
+              <div class="font-extrabold text-sm">IA lê o PDF/Foto da Escola</div>
+              <div class="text-xs text-blue-100 mt-1">Tire foto da folha de provas ou suba o arquivo .ics e todas as datas entram sozinhas.</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/15 backdrop-blur border border-white/20">
+              <div class="text-xl mb-1">⚡</div>
+              <div class="font-extrabold text-sm">Revisão Automática Pré-Prova</div>
+              <div class="text-xs text-blue-100 mt-1">A agenda prioriza a matéria da próxima prova 3 dias e 1 dia antes da avaliação.</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/15 backdrop-blur border border-white/20">
+              <div class="text-xl mb-1">🔗</div>
+              <div class="font-extrabold text-sm">Link com Google / iPhone</div>
+              <div class="text-xs text-blue-100 mt-1">Conecte o link da escola ou exporte em 1 clique para o calendário da família.</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button onclick="toggleFamilyPlan()" class="px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base shadow-lg transition">
+              👑 Desbloquear Agenda + IA Ilimitada Agora
+            </button>
+            <span class="text-xs text-blue-100 font-semibold">Inclui dúvidas ilimitadas com foto, leitor de PDFs e Pacto Familiar completo.</span>
+          </div>
+        </div>
+
+        <!-- Prévia visual desfocada para gerar desejo -->
+        <div class="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+          <div class="pointer-events-none select-none blur-[3px] opacity-65 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="font-extrabold text-lg text-slate-900 dark:text-white">🎯 Missão de Hoje • 15:30</div>
+              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">✅ Sincronizado com os Pais</span>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800">
+                <div class="text-xs font-bold text-blue-600">SEG • REVISÃO PROVA</div>
+                <div class="font-extrabold mt-1">🧪 Química • Cap. 2</div>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+                <div class="text-xs font-bold text-emerald-600">TER • CONCLUÍDO ✅</div>
+                <div class="font-extrabold mt-1">📐 Matemática • Funções</div>
+              </div>
+              <div class="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800">
+                <div class="text-xs font-bold text-red-600">SEX • DIA DE PROVA 📝</div>
+                <div class="font-extrabold mt-1">📜 História • PR2S</div>
+              </div>
+            </div>
+          </div>
+          <div class="absolute inset-0 flex items-center justify-center bg-slate-950/20 backdrop-blur-[1px]">
+            <button onclick="toggleFamilyPlan()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm shadow-xl transition">
+              🔒 Ativar Plano Família Pro para Desbloquear
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conteúdo Completo (Plano Família Pro) -->
+      <div id="agendaProContent" class="space-y-6">
       <!-- Cabeçalho da Agenda -->
       <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
@@ -394,6 +482,7 @@
           <span class="text-xs text-slate-500 dark:text-slate-400">Sincronizado na nuvem entre Pai e Filho</span>
         </div>
         <div id="agendaExamsList" class="space-y-2.5"></div>
+      </div>
       </div>
     </section>
 
@@ -2282,18 +2371,23 @@ REGRAS OBRIGATÓRIAS:
           badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300';
           badge.innerText = '👑 Plano Família Pro (Ilimitado)';
         }
-        if (desc) desc.innerText = 'Acesso total liberado: dúvidas ilimitadas, simulados do SAS e relatórios no WhatsApp.';
+        if (desc) desc.innerText = 'Acesso total liberado: dúvidas ilimitadas, Agenda Inteligente, simulados do SAS e relatórios no WhatsApp.';
         if (btn) btn.innerText = 'Voltar para Plano Gratuito (Teste)';
         if (modalBanner) modalBanner.innerText = '👑 Plano Família Pro: Ajudas Ilimitadas 24h';
+        document.getElementById('agendaTrilhaTeaser')?.classList.add('hidden');
+        document.getElementById('agendaCrownBadge')?.classList.add('hidden');
       } else {
         if (badge) {
           badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
           badge.innerText = 'Plano Gratuito (3 ajudas/dia)';
         }
-        if (desc) desc.innerText = `Hoje foram usadas ${quota.used} de ${DAILY_FREE_LIMIT} ajudas gratuitas. Assine o Família Pro (R$ 29,90/mês) para liberar uso ilimitado!`;
+        if (desc) desc.innerText = `Hoje foram usadas ${quota.used} de ${DAILY_FREE_LIMIT} ajudas gratuitas. Assine o Família Pro (R$ 29,90/mês) para liberar IA ilimitada e a Agenda Inteligente!`;
         if (btn) btn.innerText = '⚡ Ativar Família Pro (Demo)';
         if (modalBanner) modalBanner.innerText = `🎁 Plano Gratuito: ${remaining} de ${DAILY_FREE_LIMIT} ajudas disponíveis hoje`;
+        document.getElementById('agendaTrilhaTeaser')?.classList.remove('hidden');
+        document.getElementById('agendaCrownBadge')?.classList.remove('hidden');
       }
+      if (typeof renderAgenda === 'function') renderAgenda();
     }
 
     function updatePactUI() {
@@ -2688,6 +2782,19 @@ Se o ano não aparecer na data, use ${new Date().getFullYear()}.`;
     }
 
     function renderAgenda() {
+      const isPro = getFamilyPlan() === 'PRO';
+      const paywallEl = document.getElementById('agendaProPaywall');
+      const contentEl = document.getElementById('agendaProContent');
+      if (paywallEl && contentEl) {
+        if (!isPro) {
+          paywallEl.classList.remove('hidden');
+          contentEl.classList.add('hidden');
+          return;
+        }
+        paywallEl.classList.add('hidden');
+        contentEl.classList.remove('hidden');
+      }
+
       const subSel = document.getElementById('examSubjectInput');
       if (subSel) {
         const list = activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui'];
