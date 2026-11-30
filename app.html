@@ -818,8 +818,8 @@
               <button type="button" onclick="toggleWhiteboard()" class="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white">Fechar ✕</button>
             </div>
 
-            <div class="relative rounded-xl overflow-hidden border border-slate-300 dark:border-slate-600 bg-white">
-              <canvas id="whiteboardCanvas" class="w-full h-48 sm:h-56 block cursor-crosshair" style="touch-action: none;"></canvas>
+            <div id="whiteboardWrapper" class="relative rounded-xl overflow-hidden border border-slate-300 dark:border-slate-600 bg-white" style="background-image: linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px); background-size: 24px 24px;">
+              <canvas id="whiteboardCanvas" class="w-full h-48 sm:h-56 block cursor-crosshair bg-transparent" style="touch-action: none;"></canvas>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2419,6 +2419,9 @@ Retorne APENAS um JSON válido sem markdown neste formato:
         chat.innerHTML = `<div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 text-sm italic">Gerando explicação inicial deste capítulo...</div>`;
       }
 
+      document.getElementById('whiteboardPanel')?.classList.add('hidden');
+      if (typeof clearWhiteboard === 'function') clearWhiteboard();
+      clearChatPhoto();
       document.getElementById('modalSuccess').classList.add('hidden');
       document.getElementById('modalInput').value = '';
       switchModalMode('ia');
@@ -2442,6 +2445,9 @@ Retorne APENAS um JSON válido sem markdown neste formato:
     function closeStudyModal() {
       stopVideo();
       stopFocusMonitor();
+      document.getElementById('whiteboardPanel')?.classList.add('hidden');
+      if (typeof clearWhiteboard === 'function') clearWhiteboard();
+      clearChatPhoto();
       document.getElementById('studyModal').classList.add('hidden');
     }
 
@@ -3882,7 +3888,9 @@ Use null para etapas sem nota.`;
     let wbDrawing = false;
     let wbColor = '#0f172a';
     let wbSize = 3;
+    let wbIsEraser = false;
     let wbShowGrid = true;
+    let wbHasInk = false;
     let wbHistory = [];
 
     function initWhiteboard() {
@@ -3893,68 +3901,47 @@ Use null para etapas sem nota.`;
       const w = Math.max(300, Math.floor(rect.width));
       const h = Math.max(180, Math.floor(rect.height));
 
-      if (!wbInitialized || canvas.width !== w * dpr) {
+      if (!wbInitialized) {
         canvas.width = w * dpr;
         canvas.height = h * dpr;
         const ctx = canvas.getContext('2d');
-        ctx.scale(dpr, dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        drawWbBackground();
-      }
+        wbInitialized = true;
 
-      if (wbInitialized) return;
-      wbInitialized = true;
+        const getPos = (e) => {
+          const r = canvas.getBoundingClientRect();
+          return { x: e.clientX - r.left, y: e.clientY - r.top };
+        };
 
-      const getPos = (e) => {
-        const r = canvas.getBoundingClientRect();
-        return { x: e.clientX - r.left, y: e.clientY - r.top };
-      };
+        canvas.addEventListener('pointerdown', (e) => {
+          wbDrawing = true;
+          wbHasInk = true;
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+          const ctx = canvas.getContext('2d');
+          wbHistory.push(canvas.toDataURL());
+          if (wbHistory.length > 15) wbHistory.shift();
+          const p = getPos(e);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+        });
 
-      canvas.addEventListener('pointerdown', (e) => {
-        wbDrawing = true;
-        canvas.setPointerCapture(e.pointerId);
-        const ctx = canvas.getContext('2d');
-        wbHistory.push(canvas.toDataURL());
-        if (wbHistory.length > 15) wbHistory.shift();
-        const p = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-      });
+        canvas.addEventListener('pointermove', (e) => {
+          if (!wbDrawing) return;
+          const ctx = canvas.getContext('2d');
+          const p = getPos(e);
+          ctx.globalCompositeOperation = wbIsEraser ? 'destination-out' : 'source-over';
+          ctx.strokeStyle = wbIsEraser ? 'rgba(0,0,0,1)' : wbColor;
+          ctx.lineWidth = wbSize;
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          ctx.globalCompositeOperation = 'source-over';
+        });
 
-      canvas.addEventListener('pointermove', (e) => {
-        if (!wbDrawing) return;
-        const ctx = canvas.getContext('2d');
-        const p = getPos(e);
-        ctx.strokeStyle = wbColor;
-        ctx.lineWidth = wbSize;
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-      });
-
-      const stopDraw = () => { wbDrawing = false; };
-      canvas.addEventListener('pointerup', stopDraw);
-      canvas.addEventListener('pointercancel', stopDraw);
-    }
-
-    function drawWbBackground() {
-      const canvas = document.getElementById('whiteboardCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const r = canvas.getBoundingClientRect();
-      const w = r.width || 600;
-      const h = r.height || 220;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, w, h);
-      if (wbShowGrid) {
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 0.8;
-        for (let x = 24; x < w; x += 24) {
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-        }
-        for (let y = 24; y < h; y += 24) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-        }
+        const stopDraw = () => { wbDrawing = false; };
+        canvas.addEventListener('pointerup', stopDraw);
+        canvas.addEventListener('pointercancel', stopDraw);
       }
     }
 
@@ -3968,13 +3955,18 @@ Use null para etapas sem nota.`;
     }
 
     function setWbTool(color, size) {
+      wbIsEraser = color === '#ffffff';
       wbColor = color;
       wbSize = size;
     }
 
     function toggleWbGrid() {
       wbShowGrid = !wbShowGrid;
-      clearWhiteboard();
+      const wrap = document.getElementById('whiteboardWrapper');
+      if (!wrap) return;
+      wrap.style.backgroundImage = wbShowGrid
+        ? 'linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px)'
+        : 'none';
     }
 
     function undoWhiteboard() {
@@ -3992,8 +3984,14 @@ Use null para etapas sem nota.`;
     }
 
     function clearWhiteboard() {
+      const canvas = document.getElementById('whiteboardCanvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        const r = canvas.getBoundingClientRect();
+        ctx.clearRect(0, 0, r.width || canvas.width, r.height || canvas.height);
+      }
       wbHistory = [];
-      drawWbBackground();
+      wbHasInk = false;
       const st = document.getElementById('wbStatusText');
       if (st) st.innerText = 'Lousa limpa! Escreva ou arme sua conta.';
     }
@@ -4001,10 +3999,57 @@ Use null para etapas sem nota.`;
     function exportWhiteboardBase64() {
       const canvas = document.getElementById('whiteboardCanvas');
       if (!canvas) return null;
-      return canvas.toDataURL('image/png').split(',')[1];
+      const tmp = document.createElement('canvas');
+      tmp.width = canvas.width;
+      tmp.height = canvas.height;
+      const tctx = tmp.getContext('2d');
+      tctx.fillStyle = '#ffffff';
+      tctx.fillRect(0, 0, tmp.width, tmp.height);
+      tctx.drawImage(canvas, 0, 0);
+      return tmp.toDataURL('image/png').split(',')[1];
+    }
+
+    function drawCleanTextOnWhiteboard(text) {
+      const canvas = document.getElementById('whiteboardCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const r = canvas.getBoundingClientRect();
+      const w = r.width || 500;
+      const h = r.height || 200;
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 22px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const words = text.split(/\s+/);
+      const lines = [];
+      let line = '';
+      words.forEach(word => {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > w - 40 && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      });
+      if (line) lines.push(line);
+
+      const lineHeight = 30;
+      const startY = (h / 2) - ((lines.length - 1) * lineHeight) / 2;
+      lines.forEach((ln, idx) => {
+        ctx.fillText(ln, w / 2, startY + idx * lineHeight);
+      });
+      wbHasInk = true;
     }
 
     async function transcribeWhiteboardWithAI() {
+      if (!wbHasInk) {
+        alert('Escreva algo na lousa antes de clicar em Melhorar Escrita!');
+        return;
+      }
       if (!checkAndConsumeQuota()) {
         document.getElementById('paywallModalBox').classList.remove('hidden');
         return;
@@ -4023,16 +4068,18 @@ Use null para etapas sem nota.`;
             'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
           },
           body: JSON.stringify({
-            systemPrompt: 'Você é um leitor de escrita manuscrita e cálculos matemáticos escolares. Leia exatamente o que o aluno escreveu à mão nesta lousa, corrija apenas a legibilidade/formatação para texto limpo ou expressão matemática clara (ex: 2/8 + 3/8 = 5/8), e responda APENAS com o texto/fórmula limpo, sem comentários extras.',
-            userText: 'Transcreva e melhore a escrita desta lousa para texto limpo.',
+            systemPrompt: 'Você é um leitor de escrita manuscrita e cálculos matemáticos escolares. Leia exatamente o que o aluno escreveu à mão nesta lousa, corrija apenas a legibilidade/formatação para texto limpo ou expressão matemática clara (ex: 2/8 + 3/8 = 5/8), e responda APENAS com o texto/fórmula limpo, sem comentários extras e sem repetir palavras.',
+            userText: 'Transcreva em uma única linha limpa o que está escrito na lousa.',
             photoBase64: b64,
             photoMime: 'image/png'
           })
         });
         const json = await res.json();
         if (json?.reply) {
-          document.getElementById('modalInput').value = json.reply.trim();
-          if (st) st.innerText = '✨ Escrita organizada e colocada na caixa de resposta abaixo!';
+          const clean = json.reply.trim();
+          drawCleanTextOnWhiteboard(clean);
+          document.getElementById('modalInput').value = clean;
+          if (st) st.innerText = '✨ Escrita melhorada na lousa e na caixa de resposta!';
         } else {
           if (st) st.innerText = '⚠️ Não consegui ler claramente. Tente escrever um pouco maior.';
         }
@@ -4042,6 +4089,10 @@ Use null para etapas sem nota.`;
     }
 
     function sendWhiteboardToChat() {
+      if (!wbHasInk) {
+        alert('Escreva ou faça seu cálculo na lousa antes de enviar!');
+        return;
+      }
       const b64 = exportWhiteboardBase64();
       if (!b64) return;
       pendingPhotoBase64 = b64;
@@ -4051,6 +4102,7 @@ Use null para etapas sem nota.`;
         input.value = 'Veja meu cálculo/rascunho na lousa! Está no caminho certo?';
       }
       document.getElementById('whiteboardPanel')?.classList.add('hidden');
+      clearWhiteboard();
       sendModalAnswer();
     }
 
