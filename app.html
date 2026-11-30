@@ -580,6 +580,52 @@
 
       <!-- Card do Boletim Escolar & Média de Aprovação -->
       <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+        <!-- Vitrine / Paywall do Boletim (Plano Gratuito) -->
+        <div id="boletimProPaywall" class="hidden space-y-5">
+          <div class="p-6 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-purple-700 text-white shadow-lg space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider">👑 Exclusivo Plano Família Pro</span>
+              <span class="text-xs font-bold text-blue-100">Conectado à Agenda Inteligente</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-extrabold leading-tight">
+              📊 Boletim Inteligente: saiba na hora quanto falta para passar em cada matéria!
+            </h3>
+            <p class="text-xs sm:text-sm text-blue-100 leading-relaxed max-w-3xl">
+              Suba a foto ou PDF do boletim da escola (ou digite as notas) e o <strong>AprendeJunto</strong> calcula a média atual, mostra quanto falta para fechar o ano sem recuperação e coloca as matérias em risco como prioridade automática na semana de estudos.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button onclick="toggleFamilyPlan()" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition">
+                👑 Desbloquear Boletim + Agenda + IA Ilimitada
+              </button>
+            </div>
+          </div>
+
+          <!-- Prévia desfocada do Boletim -->
+          <div class="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 p-4">
+            <div class="pointer-events-none select-none blur-[3px] opacity-65 space-y-2 text-xs sm:text-sm">
+              <div class="grid grid-cols-4 font-bold text-slate-400 pb-2 border-b border-slate-200 dark:border-slate-800">
+                <span>Matéria</span><span>1º / 2º Bim</span><span>Média</span><span>Meta</span>
+              </div>
+              <div class="grid grid-cols-4 py-1.5 items-center">
+                <span class="font-bold">🧪 Química</span><span>5.0 / 5.4</span><span class="font-black text-red-500">5.2</span><span class="text-red-500 font-bold">🔴 Abaixo • Precisa 8.8</span>
+              </div>
+              <div class="grid grid-cols-4 py-1.5 items-center">
+                <span class="font-bold">📐 Matemática</span><span>7.8 / 8.4</span><span class="font-black text-emerald-500">8.1</span><span class="text-emerald-500 font-bold">🟢 Já garantiu média!</span>
+              </div>
+              <div class="grid grid-cols-4 py-1.5 items-center">
+                <span class="font-bold">📜 História</span><span>6.0 / 7.0</span><span class="font-black text-red-500">6.5</span><span class="text-blue-500 font-bold">🔵 Falta 7.5 p/ média</span>
+              </div>
+            </div>
+            <div class="absolute inset-0 flex items-center justify-center bg-slate-950/20 backdrop-blur-[1px]">
+              <button onclick="toggleFamilyPlan()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm shadow-xl transition">
+                🔒 Ativar Plano Família Pro para Lançar Notas
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conteúdo Completo do Boletim (Plano Família Pro) -->
+        <div id="boletimProContent" class="space-y-5">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <span class="px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-extrabold uppercase tracking-wider">Boletim &amp; Meta da Escola</span>
@@ -621,6 +667,7 @@
               <!-- Preenchido via JS -->
             </tbody>
           </table>
+        </div>
         </div>
       </div>
 
@@ -2445,6 +2492,7 @@ REGRAS OBRIGATÓRIAS:
         document.getElementById('agendaCrownBadge')?.classList.remove('hidden');
       }
       if (typeof renderAgenda === 'function') renderAgenda();
+      if (typeof renderBoletim === 'function') renderBoletim();
     }
 
     function updatePactUI() {
@@ -3115,6 +3163,19 @@ Use null para etapas sem nota.`;
     }
 
     function renderBoletim() {
+      const isPro = getFamilyPlan() === 'PRO';
+      const paywallEl = document.getElementById('boletimProPaywall');
+      const contentEl = document.getElementById('boletimProContent');
+      if (paywallEl && contentEl) {
+        if (!isPro) {
+          paywallEl.classList.remove('hidden');
+          contentEl.classList.add('hidden');
+          return;
+        }
+        paywallEl.classList.add('hidden');
+        contentEl.classList.remove('hidden');
+      }
+
       const avgInput = document.getElementById('passingAverageInput');
       const periodInput = document.getElementById('periodTypeInput');
       if (avgInput) avgInput.value = gradesState.passingAverage || 7.0;
