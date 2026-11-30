@@ -103,6 +103,9 @@
         <button id="btnTrilha" onclick="switchMainTab('trilha')" class="px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow transition">
           🗺️ Trilha
         </button>
+        <button id="btnAgenda" onclick="switchMainTab('agenda')" class="px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+          📅 Agenda
+        </button>
         <button id="btnDiagnostico" onclick="switchMainTab('diagnostico')" class="px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
           📊 Raio-X SAS
         </button>
@@ -283,6 +286,114 @@
             Iniciar Estudo dos Tópicos Críticos na Trilha &rarr;
           </button>
         </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA AGENDA & CRONOGRAMA INTELIGENTE ==================== -->
+    <section id="tabAgenda" class="space-y-6 hidden">
+      <!-- Cabeçalho da Agenda -->
+      <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold uppercase tracking-wider">Cronograma Inteligente • Pai &amp; Filho</span>
+          <h2 class="text-2xl font-extrabold mt-2 text-slate-900 dark:text-white">📅 Agenda de Estudos &amp; Provas</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1" id="agendaHeaderSubtitle">
+            Horário diário configurado: <strong>15:30</strong> • Cronograma ajustado automaticamente pelas provas e dificuldades.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="toggleAgendaPanel('formExamPanel')" class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow transition">
+            + Cadastrar Prova / Meta
+          </button>
+          <label class="cursor-pointer px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+            <span>📄 Carregar Cronograma (PDF/Foto/.ics)</span>
+            <input type="file" id="schoolScheduleFileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.ics,.txt,.csv" class="hidden" onchange="handleSchoolScheduleUpload(event)">
+          </label>
+          <button onclick="toggleAgendaPanel('linkCalendarPanel')" class="px-3.5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-sm border border-slate-300 dark:border-slate-700 transition">
+            🔗 Linkar Agenda da Escola
+          </button>
+          <button onclick="exportScheduleToICS()" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-bold text-xs sm:text-sm border border-indigo-200 dark:border-indigo-800 transition" title="Baixar arquivo .ics para Google Agenda ou iPhone">
+            ⬇️ Exportar (.ics)
+          </button>
+        </div>
+      </div>
+
+      <!-- Feedback de Importação de Arquivo -->
+      <div id="agendaImportStatus" class="hidden p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-sm text-blue-800 dark:text-blue-200 font-medium"></div>
+
+      <!-- Painel: Cadastrar Prova / Meta -->
+      <div id="formExamPanel" class="hidden p-6 rounded-2xl bg-white dark:bg-slate-900 border-2 border-blue-500/40 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-base text-slate-900 dark:text-white">📝 Adicionar Prova, Trabalho ou Meta</h3>
+          <button onclick="toggleAgendaPanel('formExamPanel')" class="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white">Fechar ✕</button>
+        </div>
+        <div class="grid sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Matéria</label>
+            <select id="examSubjectInput" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Descrição / Capítulos</label>
+            <input id="examTitleInput" type="text" placeholder="Ex: Prova PR2S Caps 1 a 3" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Data da Prova</label>
+            <input id="examDateInput" type="date" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Prioridade / Necessidade</label>
+            <select id="examUrgencyInput" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white">
+              <option value="normal">🟢 Normal</option>
+              <option value="atencao">🟡 Atenção (Reforço)</option>
+              <option value="urgente">🔴 Urgente / Recuperação</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button onclick="addExamManual()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm shadow transition">
+            Salvar na Agenda e Recalcular Semana
+          </button>
+        </div>
+      </div>
+
+      <!-- Painel: Linkar Agenda da Escola -->
+      <div id="linkCalendarPanel" class="hidden p-6 rounded-2xl bg-white dark:bg-slate-900 border-2 border-indigo-500/40 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-base text-slate-900 dark:text-white">🔗 Linkar Agenda da Escola (Google Agenda / iCal .ics)</h3>
+          <button onclick="toggleAgendaPanel('linkCalendarPanel')" class="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white">Fechar ✕</button>
+        </div>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          Cole o link público da agenda da escola (formato <strong>.ics / iCal</strong> ou link do Google Agenda). Se o portal da escola exigir login fechado, você também pode baixar o PDF/foto ou arquivo <code>.ics</code> e usar o botão <strong>"📄 Carregar Cronograma"</strong> acima que a nossa IA lê tudo automaticamente.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="schoolCalendarUrlInput" type="url" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white">
+          <button onclick="saveAndSyncSchoolLink()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm shadow transition whitespace-nowrap">
+            Salvar Link e Sincronizar
+          </button>
+        </div>
+        <div id="schoolLinkSavedBadge" class="hidden text-xs font-bold text-emerald-600 dark:text-emerald-400"></div>
+      </div>
+
+      <!-- Seletor de Visão: Hoje / Semana / Mês -->
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-bold">
+          <button id="btnAgendaHoje" onclick="switchAgendaView('hoje')" class="px-4 py-2 rounded-lg bg-blue-600 text-white shadow transition">🎯 Hoje</button>
+          <button id="btnAgendaSemana" onclick="switchAgendaView('semana')" class="px-4 py-2 rounded-lg text-slate-700 dark:text-slate-300 transition">🗓️ Semana</button>
+          <button id="btnAgendaMes" onclick="switchAgendaView('mes')" class="px-4 py-2 rounded-lg text-slate-700 dark:text-slate-300 transition">📆 Mês</button>
+        </div>
+        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400" id="agendaSummaryStats"></div>
+      </div>
+
+      <!-- Conteúdo Dinâmico da Visão (Hoje / Semana / Mês) -->
+      <div id="agendaViewContainer"></div>
+
+      <!-- Lista de Provas & Eventos Importados -->
+      <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-base text-slate-900 dark:text-white">📌 Próximas Provas e Datas da Escola</h3>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Sincronizado na nuvem entre Pai e Filho</span>
+        </div>
+        <div id="agendaExamsList" class="space-y-2.5"></div>
       </div>
     </section>
 
@@ -651,6 +762,14 @@
         if (aluno.ultimo_relatorio) {
           localStorage.setItem('aj_last_report', JSON.stringify(aluno.ultimo_relatorio));
         }
+        if (aluno.cronograma_agenda && typeof aluno.cronograma_agenda === 'object' && Object.keys(aluno.cronograma_agenda).length) {
+          agendaState = {
+            exams: Array.isArray(aluno.cronograma_agenda.exams) ? aluno.cronograma_agenda.exams : agendaState.exams,
+            schoolCalendarUrl: aluno.cronograma_agenda.schoolCalendarUrl || '',
+            completedDays: Array.isArray(aluno.cronograma_agenda.completedDays) ? aluno.cronograma_agenda.completedDays : []
+          };
+          localStorage.setItem('aj_agenda_state', JSON.stringify(agendaState));
+        }
         if (aluno.familias?.status_assinatura) {
           localStorage.setItem('aj_plan', aluno.familias.status_assinatura);
         }
@@ -668,6 +787,7 @@
         updatePlanAndQuotaUI();
         updatePactUI();
         updateWhatsappReportUI();
+        renderAgenda();
       } catch (e) {
         console.warn('Leitura da nuvem falhou (usando cache local):', e);
       }
@@ -900,24 +1020,32 @@
     // Navegação de Abas Principais
     function switchMainTab(tab) {
       const tabTrilha = document.getElementById('tabTrilha');
+      const tabAgenda = document.getElementById('tabAgenda');
       const tabDiag = document.getElementById('tabDiagnostico');
       const tabPai = document.getElementById('tabPai');
 
       const btnTrilha = document.getElementById('btnTrilha');
+      const btnAgenda = document.getElementById('btnAgenda');
       const btnDiag = document.getElementById('btnDiagnostico');
       const btnPai = document.getElementById('btnPai');
 
       tabTrilha.classList.add('hidden');
+      tabAgenda.classList.add('hidden');
       tabDiag.classList.add('hidden');
       tabPai.classList.add('hidden');
 
       btnTrilha.className = 'px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+      btnAgenda.className = 'px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
       btnDiag.className = 'px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
       btnPai.className = 'px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
 
       if (tab === 'trilha') {
         tabTrilha.classList.remove('hidden');
         btnTrilha.className = 'px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition';
+      } else if (tab === 'agenda') {
+        tabAgenda.classList.remove('hidden');
+        btnAgenda.className = 'px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition';
+        renderAgenda();
       } else if (tab === 'diagnostico') {
         tabDiag.classList.remove('hidden');
         btnDiag.className = 'px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition';
@@ -1977,14 +2105,22 @@ REGRAS OBRIGATÓRIAS:
         };
         localStorage.setItem('aj_last_report', JSON.stringify(reportPayload));
 
+        const todayIso = new Date().toISOString().slice(0, 10);
+        if (!agendaState.completedDays.includes(todayIso)) {
+          agendaState.completedDays.push(todayIso);
+          localStorage.setItem('aj_agenda_state', JSON.stringify(agendaState));
+        }
+
         syncStudentToCloud({
           progresso_trilha: subjectProgress,
           missoes_concluidas: missionsDone,
-          ultimo_relatorio: reportPayload
+          ultimo_relatorio: reportPayload,
+          cronograma_agenda: agendaState
         });
 
         updatePactUI();
         updateWhatsappReportUI();
+        renderAgenda();
       }
 
       const nextBtnText = activeModalStep < 5
@@ -2214,6 +2350,500 @@ REGRAS OBRIGATÓRIAS:
       document.getElementById('btnSendWhatsappNow').href = `https://wa.me/${phone}?text=${encodeURIComponent(waMsg)}`;
     }
 
+    // ==================== AGENDA & CRONOGRAMA INTELIGENTE ====================
+    let agendaView = 'hoje';
+    let agendaState = JSON.parse(localStorage.getItem('aj_agenda_state') || 'null') || {
+      exams: [],
+      schoolCalendarUrl: '',
+      completedDays: []
+    };
+
+    function saveAgendaState() {
+      localStorage.setItem('aj_agenda_state', JSON.stringify(agendaState));
+      syncStudentToCloud({ cronograma_agenda: agendaState });
+      renderAgenda();
+    }
+
+    function toggleAgendaPanel(panelId) {
+      const el = document.getElementById(panelId);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function switchAgendaView(view) {
+      agendaView = view;
+      ['hoje', 'semana', 'mes'].forEach(v => {
+        const btn = document.getElementById('btnAgenda' + v.charAt(0).toUpperCase() + v.slice(1));
+        if (!btn) return;
+        btn.className = v === view
+          ? 'px-4 py-2 rounded-lg bg-blue-600 text-white shadow transition'
+          : 'px-4 py-2 rounded-lg text-slate-700 dark:text-slate-300 transition';
+      });
+      renderAgenda();
+    }
+
+    function getSubjectMeta(subjId) {
+      const found = ALL_SUBJECTS_CATALOG.find(c => c.id === subjId);
+      return found || { id: subjId, label: subjId.toUpperCase() };
+    }
+
+    function computeSubjectPriority(subjId) {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      let score = 10 - Math.min(5, subjectProgress[subjId] || 1);
+      const relatedExams = (agendaState.exams || []).filter(e => e.subjectId === subjId && e.date);
+      relatedExams.forEach(ex => {
+        const d = new Date(ex.date + 'T00:00:00');
+        const diffDays = Math.ceil((d - now) / 86400000);
+        if (diffDays >= 0 && diffDays <= 30) {
+          score += Math.max(2, 20 - diffDays);
+        }
+        if (ex.urgency === 'urgente') score += 12;
+        else if (ex.urgency === 'atencao') score += 6;
+      });
+      return score;
+    }
+
+    function generateWeeklySchedule() {
+      const pool = (activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui'])
+        .slice()
+        .sort((a, b) => computeSubjectPriority(b) - computeSubjectPriority(a));
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const dayOfWeek = today.getDay(); // 0=Dom .. 6=Sab
+      const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(today);
+      monday.setDate(today.getDate() + mondayOffset);
+
+      const dayNames = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+      const studyTime = familyConfig.studyTime || '15:30';
+      const blocks = [];
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const iso = d.toISOString().slice(0, 10);
+
+        const dayExams = (agendaState.exams || []).filter(e => e.date === iso);
+        // Revisão automática 1 ou 3 dias antes de prova
+        const revisionSubjects = (agendaState.exams || []).filter(ex => {
+          if (!ex.date) return false;
+          const exDate = new Date(ex.date + 'T00:00:00');
+          const diff = Math.round((exDate - d) / 86400000);
+          return diff === 1 || diff === 3;
+        }).map(ex => ex.subjectId);
+
+        const primaryId = revisionSubjects[0] || pool[i % pool.length];
+        const secondaryId = i < 5 && pool.length > 1 ? pool[(i + 1) % pool.length] : null;
+        const subjectsForDay = secondaryId && secondaryId !== primaryId ? [primaryId, secondaryId] : [primaryId];
+
+        blocks.push({
+          iso,
+          dayLabel: dayNames[i],
+          dateLabel: d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
+          studyTime,
+          subjects: subjectsForDay,
+          isRevision: revisionSubjects.length > 0,
+          dayExams,
+          isToday: iso === new Date().toISOString().slice(0, 10),
+          isDone: (agendaState.completedDays || []).includes(iso)
+        });
+      }
+      return blocks;
+    }
+
+    function startStudyFromAgenda(subjId) {
+      if (!SUBJECT_DATA[subjId] && typeof ensureSubjectData === 'function') {
+        ensureSubjectData(subjId);
+      }
+      selectSubject(subjId);
+      switchMainTab('trilha');
+      openCurrentStation();
+    }
+
+    function addExamManual() {
+      const subjectId = document.getElementById('examSubjectInput').value;
+      const title = document.getElementById('examTitleInput').value.trim();
+      const date = document.getElementById('examDateInput').value;
+      const urgency = document.getElementById('examUrgencyInput').value;
+
+      if (!title || !date) {
+        alert('Preencha a descrição e a data da prova/meta!');
+        return;
+      }
+
+      agendaState.exams.push({
+        id: 'ex_' + Date.now(),
+        subjectId,
+        subjectLabel: getSubjectMeta(subjectId).label,
+        title,
+        date,
+        urgency,
+        source: 'manual'
+      });
+      document.getElementById('examTitleInput').value = '';
+      document.getElementById('formExamPanel').classList.add('hidden');
+      saveAgendaState();
+    }
+
+    function removeAgendaExam(id) {
+      agendaState.exams = (agendaState.exams || []).filter(e => e.id !== id);
+      saveAgendaState();
+    }
+
+    function guessSubjectIdFromText(text) {
+      const t = (text || '').toLowerCase();
+      for (const item of ALL_SUBJECTS_CATALOG) {
+        const clean = item.label.replace(/^[^\wÀ-ÿ]+\s*/, '').toLowerCase();
+        if (t.includes(clean) || t.includes(item.id)) return item.id;
+      }
+      if (t.includes('matem')) return 'mat';
+      if (t.includes('portug') || t.includes('gramat') || t.includes('literat')) return 'por';
+      if (t.includes('quimi')) return 'qui';
+      if (t.includes('fisic')) return 'fis';
+      if (t.includes('biolo') || t.includes('cienc')) return 'bio';
+      if (t.includes('histo')) return 'his';
+      if (t.includes('geogr')) return 'geo';
+      if (t.includes('ingl')) return 'ing';
+      if (t.includes('redac')) return 'red';
+      if (t.includes('arte')) return 'art';
+      if (t.includes('sociol')) return 'soc';
+      return (activeSubjects && activeSubjects[0]) || 'mat';
+    }
+
+    function parseICSContent(icsText) {
+      const events = [];
+      const blocks = icsText.split('BEGIN:VEVENT');
+      for (let i = 1; i < blocks.length; i++) {
+        const b = blocks[i];
+        const sumMatch = b.match(/SUMMARY[^:]*:([^\r\n]+)/i);
+        const dtMatch = b.match(/DTSTART[^:]*:(\d{4})(\d{2})(\d{2})/i);
+        if (sumMatch && dtMatch) {
+          const title = sumMatch[1].trim();
+          const date = `${dtMatch[1]}-${dtMatch[2]}-${dtMatch[3]}`;
+          const subjectId = guessSubjectIdFromText(title);
+          events.push({
+            id: 'ics_' + Date.now() + '_' + i,
+            subjectId,
+            subjectLabel: getSubjectMeta(subjectId).label,
+            title,
+            date,
+            urgency: title.toLowerCase().includes('prova') || title.toLowerCase().includes('recuper') ? 'urgente' : 'atencao',
+            source: 'ics'
+          });
+        }
+      }
+      return events;
+    }
+
+    async function handleSchoolScheduleUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const statusBox = document.getElementById('agendaImportStatus');
+      statusBox.classList.remove('hidden');
+      statusBox.innerHTML = `⏳ Lendo <strong>${file.name}</strong> e extraindo datas de provas e aulas...`;
+
+      try {
+        const lowerName = file.name.toLowerCase();
+        if (lowerName.endsWith('.ics')) {
+          const text = await file.text();
+          const imported = parseICSContent(text);
+          if (!imported.length) {
+            statusBox.innerHTML = '⚠️ Não encontramos eventos com data neste arquivo .ics.';
+            return;
+          }
+          agendaState.exams.push(...imported);
+          saveAgendaState();
+          statusBox.innerHTML = `✅ <strong>${imported.length} evento(s)</strong> importado(s) do calendário .ics para a agenda!`;
+          return;
+        }
+
+        let payload = {};
+        const prompt = `Extraia TODAS as provas, trabalhos, simulados ou metas de estudo deste cronograma escolar.
+Retorne EXCLUSIVAMENTE um JSON válido no formato de array, sem texto extra nem markdown:
+[{"subject":"Nome da Matéria","title":"Descrição curta","date":"YYYY-MM-DD","urgency":"normal|atencao|urgente"}]
+Se o ano não aparecer na data, use ${new Date().getFullYear()}.`;
+
+        if (lowerName.endsWith('.txt') || lowerName.endsWith('.csv')) {
+          const txt = await file.text();
+          payload = { systemPrompt: prompt, userText: txt.slice(0, 12000) };
+        } else {
+          const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          payload = {
+            systemPrompt: prompt,
+            userText: 'Extraia o cronograma de provas e entregas deste arquivo da escola em JSON.',
+            photoBase64: base64,
+            photoMime: file.type || (lowerName.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg')
+          };
+        }
+
+        const res = await fetch(EDGE_GEMINI_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const rawReply = (data.reply || '').replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(rawReply);
+
+        if (!Array.isArray(parsed) || !parsed.length) {
+          statusBox.innerHTML = '⚠️ A IA leu o arquivo, mas não identificou datas claras de provas. Tente outra foto/PDF ou cadastre manualmente.';
+          return;
+        }
+
+        parsed.forEach((item, idx) => {
+          const subjectId = guessSubjectIdFromText(item.subject || item.title);
+          agendaState.exams.push({
+            id: 'ai_' + Date.now() + '_' + idx,
+            subjectId,
+            subjectLabel: getSubjectMeta(subjectId).label,
+            title: `${item.subject ? item.subject + ': ' : ''}${item.title || 'Avaliação'}`,
+            date: item.date || new Date().toISOString().slice(0, 10),
+            urgency: ['normal', 'atencao', 'urgente'].includes(item.urgency) ? item.urgency : 'atencao',
+            source: 'arquivo-ia'
+          });
+        });
+
+        saveAgendaState();
+        statusBox.innerHTML = `🎉 <strong>${parsed.length} data(s)</strong> extraída(s) automaticamente pela IA de <strong>${file.name}</strong> e sincronizada(s) na nuvem!`;
+      } catch (err) {
+        statusBox.innerHTML = `⚠️ Não foi possível processar o arquivo automaticamente (${err.message}). Você pode cadastrar manualmente ou usar um arquivo .ics.`;
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    async function saveAndSyncSchoolLink() {
+      const url = document.getElementById('schoolCalendarUrlInput').value.trim();
+      if (!url) {
+        alert('Cole o link da agenda da escola primeiro!');
+        return;
+      }
+      agendaState.schoolCalendarUrl = url;
+      const badge = document.getElementById('schoolLinkSavedBadge');
+      badge.classList.remove('hidden');
+      badge.innerText = '⏳ Link salvo! Tentando importar eventos do endereço...';
+
+      try {
+        const res = await fetch(url);
+        if (res.ok) {
+          const text = await res.text();
+          const imported = parseICSContent(text);
+          if (imported.length) {
+            const existingKeys = new Set(agendaState.exams.map(e => `${e.date}_${e.title}`));
+            const fresh = imported.filter(e => !existingKeys.has(`${e.date}_${e.title}`));
+            agendaState.exams.push(...fresh);
+            badge.innerText = `✅ Agenda linkada! ${fresh.length} novo(s) evento(s) sincronizado(s).`;
+          } else {
+            badge.innerText = '✅ Link salvo no perfil do aluno! (Nenhum evento .ics público encontrado nesse URL — use "Carregar Cronograma" se for página fechada).';
+          }
+        } else {
+          badge.innerText = '✅ Link salvo no perfil! (O servidor da escola bloqueia leitura direta pelo navegador; baixe o .ics/PDF da escola e suba em "Carregar Cronograma").';
+        }
+      } catch (e) {
+        badge.innerText = '✅ Link salvo no perfil do aluno! (Por bloqueio CORS do portal da escola, baixe o .ics/PDF e importe em "Carregar Cronograma").';
+      }
+      saveAgendaState();
+    }
+
+    function exportScheduleToICS() {
+      const week = generateWeeklySchedule();
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AprendeJunto//Agenda//PT-BR'];
+      week.forEach((day, idx) => {
+        const dt = day.iso.replace(/-/g, '');
+        const [hh, mm] = (day.studyTime || '15:30').split(':');
+        const subjectsTxt = day.subjects.map(id => getSubjectMeta(id).label).join(' + ');
+        lines.push('BEGIN:VEVENT');
+        lines.push(`UID:aj-week-${dt}-${idx}@aprendejunto.app`);
+        lines.push(`DTSTART:${dt}T${hh || '15'}${mm || '30'}00`);
+        lines.push(`DTEND:${dt}T${String(Math.min(23, parseInt(hh || '15', 10) + 1)).padStart(2, '0')}${mm || '30'}00`);
+        lines.push(`SUMMARY:AprendeJunto: ${subjectsTxt}`);
+        lines.push('END:VEVENT');
+      });
+      (agendaState.exams || []).forEach((ex, idx) => {
+        if (!ex.date) return;
+        const dt = ex.date.replace(/-/g, '');
+        lines.push('BEGIN:VEVENT');
+        lines.push(`UID:aj-exam-${dt}-${idx}@aprendejunto.app`);
+        lines.push(`DTSTART;VALUE=DATE:${dt}`);
+        lines.push(`SUMMARY:PROVA (${ex.subjectLabel || ex.subjectId}): ${ex.title}`);
+        lines.push('END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'cronograma-aprendejunto.ics';
+      a.click();
+    }
+
+    function renderAgenda() {
+      const subSel = document.getElementById('examSubjectInput');
+      if (subSel) {
+        const list = activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui'];
+        subSel.innerHTML = list.map(id => `<option value="${id}">${getSubjectMeta(id).label}</option>`).join('');
+      }
+
+      const urlInput = document.getElementById('schoolCalendarUrlInput');
+      if (urlInput && agendaState.schoolCalendarUrl && !urlInput.value) {
+        urlInput.value = agendaState.schoolCalendarUrl;
+      }
+
+      const headerSub = document.getElementById('agendaHeaderSubtitle');
+      if (headerSub) {
+        headerSub.innerHTML = `Horário diário configurado: <strong>${familyConfig.studyTime || '15:30'}</strong> • Cronograma ajustado automaticamente pelas provas e dificuldades.`;
+      }
+
+      const week = generateWeeklySchedule();
+      const statsEl = document.getElementById('agendaSummaryStats');
+      if (statsEl) {
+        const doneWeek = week.filter(d => d.isDone).length;
+        statsEl.innerText = `${doneWeek}/7 dias concluídos esta semana • ${(agendaState.exams || []).length} prova(s)/evento(s) cadastrado(s)`;
+      }
+
+      const container = document.getElementById('agendaViewContainer');
+      if (container) {
+        if (agendaView === 'hoje') {
+          const todayBlock = week.find(d => d.isToday) || week[0];
+          container.innerHTML = `
+            <div class="p-6 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-lg space-y-4">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <span class="text-xs font-extrabold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">Missão de Hoje • ${todayBlock.dateLabel}</span>
+                  <h3 class="text-xl sm:text-2xl font-extrabold mt-2">⏰ Horário combinado: ${todayBlock.studyTime}</h3>
+                </div>
+                ${todayBlock.isDone ? '<span class="px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-black">✅ Estudado Hoje!</span>' : '<span class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">🎯 Pendente Hoje</span>'}
+              </div>
+              ${todayBlock.isRevision ? '<div class="p-3 rounded-xl bg-amber-500/20 border border-amber-300/40 text-xs font-bold">⚡ Modo Revisão Pré-Prova ativado automaticamente para hoje!</div>' : ''}
+              <div class="grid sm:grid-cols-2 gap-3">
+                ${todayBlock.subjects.map((id, idx) => {
+                  const meta = getSubjectMeta(id);
+                  const step = subjectProgress[id] || 1;
+                  return `
+                    <div class="p-4 rounded-xl bg-white/15 backdrop-blur border border-white/20 flex items-center justify-between gap-3">
+                      <div>
+                        <div class="text-xs text-blue-100 font-bold">Bloco ${idx + 1} • Estação ${Math.min(5, step)} de 5</div>
+                        <div class="text-lg font-extrabold">${meta.label}</div>
+                      </div>
+                      <button onclick="startStudyFromAgenda('${id}')" class="px-4 py-2 rounded-xl bg-white text-blue-700 font-extrabold text-xs shadow hover:bg-blue-50 transition whitespace-nowrap">
+                        Estudar Agora &rarr;
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        } else if (agendaView === 'semana') {
+          container.innerHTML = `
+            <div class="grid sm:grid-cols-2 lg:grid-cols-7 gap-3">
+              ${week.map(day => `
+                <div class="p-4 rounded-2xl border ${day.isToday ? 'border-blue-500 ring-2 ring-blue-500/20 bg-blue-50/60 dark:bg-blue-950/30' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'} flex flex-col justify-between gap-3 shadow-sm">
+                  <div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-black uppercase ${day.isToday ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500'}">${day.dayLabel} • ${day.dateLabel}</span>
+                      <span>${day.isDone ? '✅' : (day.dayExams.length ? '📝' : '')}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">⏰ ${day.studyTime}</div>
+                    <div class="mt-3 space-y-1.5">
+                      ${day.subjects.map(id => `
+                        <button onclick="startStudyFromAgenda('${id}')" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-xs font-bold text-slate-800 dark:text-slate-200 transition truncate">
+                          ${getSubjectMeta(id).label}
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                  ${day.dayExams.length ? `<div class="text-[11px] font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 px-2 py-1 rounded-lg">📌 ${day.dayExams[0].title}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          // Visão Mensal
+          const now = new Date();
+          const year = now.getFullYear();
+          const month = now.getMonth();
+          const monthName = now.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+          const firstDay = new Date(year, month, 1).getDay();
+          const daysInMonth = new Date(year, month + 1, 0).getDate();
+          const todayIso = now.toISOString().slice(0, 10);
+
+          let cells = '';
+          for (let b = 0; b < firstDay; b++) cells += '<div></div>';
+          for (let d = 1; d <= daysInMonth; d++) {
+            const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const hasExam = (agendaState.exams || []).some(e => e.date === iso);
+            const isDone = (agendaState.completedDays || []).includes(iso);
+            const isToday = iso === todayIso;
+            let cls = 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+            if (hasExam) cls = 'bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-200 border-red-400 font-black';
+            else if (isDone) cls = 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border-emerald-400 font-bold';
+            if (isToday) cls += ' ring-2 ring-blue-500';
+            cells += `
+              <div class="p-2 rounded-xl border ${cls} text-center text-xs min-h-[52px] flex flex-col items-center justify-center">
+                <span>${d}</span>
+                <span class="text-[10px]">${hasExam ? '📝 Prova' : (isDone ? '✅' : '')}</span>
+              </div>
+            `;
+          }
+
+          container.innerHTML = `
+            <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <h3 class="font-extrabold text-lg capitalize text-slate-900 dark:text-white">📆 ${monthName}</h3>
+                <div class="flex items-center gap-3 text-xs font-bold">
+                  <span class="text-emerald-600 dark:text-emerald-400">✅ Estudado</span>
+                  <span class="text-red-600 dark:text-red-400">📝 Prova / Entrega</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-7 gap-2 text-center text-[11px] font-bold text-slate-400 uppercase">
+                <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+              </div>
+              <div class="grid grid-cols-7 gap-2">${cells}</div>
+            </div>
+          `;
+        }
+      }
+
+      const listEl = document.getElementById('agendaExamsList');
+      if (listEl) {
+        const sorted = (agendaState.exams || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        if (!sorted.length) {
+          listEl.innerHTML = '<div class="text-sm text-slate-500 dark:text-slate-400">Nenhuma prova cadastrada ainda. Clique em <strong>"+ Cadastrar Prova / Meta"</strong> ou importe o arquivo da escola acima!</div>';
+        } else {
+          listEl.innerHTML = sorted.map(ex => {
+            const urgBadge = ex.urgency === 'urgente'
+              ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300">🔴 Urgente</span>'
+              : (ex.urgency === 'atencao'
+                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">🟡 Atenção</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">🟢 Normal</span>');
+            const dateBr = ex.date ? ex.date.split('-').reverse().join('/') : '--/--';
+            return `
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-extrabold">${dateBr}</span>
+                  <span class="text-sm font-extrabold text-slate-900 dark:text-white">${ex.subjectLabel || getSubjectMeta(ex.subjectId).label}</span>
+                  <span class="text-sm text-slate-600 dark:text-slate-300">— ${ex.title}</span>
+                  ${urgBadge}
+                </div>
+                <button onclick="removeAgendaExam('${ex.id}')" class="text-xs font-bold text-red-500 hover:text-red-700 self-end sm:self-center">Remover</button>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
     // Inicializa tudo ao carregar a página
     selectSubject(currentSubject);
     renderParentAlerts();
@@ -2221,6 +2851,7 @@ REGRAS OBRIGATÓRIAS:
     updatePlanAndQuotaUI();
     updatePactUI();
     updateWhatsappReportUI();
+    renderAgenda();
     syncFromCloud();
     setInterval(syncFromCloud, 15000);
   </script>
