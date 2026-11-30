@@ -821,13 +821,15 @@
           <div id="youtubePlayerWrap" class="rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700 shadow-md aspect-video bg-black flex items-center justify-center">
             <iframe id="youtubePlayer" class="w-full h-full" src="" title="Videoaula" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
           </div>
-          <div id="youtubeSearchFallback" class="hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 text-center space-y-3">
-            <div class="text-4xl">🎬</div>
-            <h4 id="youtubeFallbackTitle" class="text-lg font-extrabold">Vídeo-Aula da Matéria</h4>
-            <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">Clique abaixo para abrir as melhores vídeo-aulas deste capítulo direto no YouTube, filtradas para a sua série.</p>
-            <a id="youtubeFallbackBtn" href="#" target="_blank" class="inline-block px-5 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-sm shadow-lg transition">
-              ▶ Buscar Vídeo-Aula no YouTube
-            </a>
+          <div id="youtubeSearchFallback" class="hidden rounded-2xl border border-blue-200 dark:border-blue-800/50 bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-6 space-y-4 shadow-md">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-full bg-blue-500/30 border border-blue-400/40 text-xs font-extrabold uppercase tracking-wider">🎥 Aula Expressa na Plataforma</span>
+              <span class="text-xs text-blue-200 font-semibold">Sem sair do AprendeJunto (Foco 100%)</span>
+            </div>
+            <h4 id="youtubeFallbackTitle" class="text-lg sm:text-xl font-extrabold">Aula Guiada do Capítulo</h4>
+            <div id="inAppLessonContent" class="text-sm text-slate-100 leading-relaxed space-y-3 bg-white/10 rounded-xl p-4 border border-white/10">
+              ⏳ Preparando explicação passo a passo deste capítulo...
+            </div>
           </div>
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-100 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
             <div id="modalVideoTitle" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium"></div>
@@ -1440,7 +1442,7 @@
             <p><strong>1. Mitocôndria:</strong> É a "usina de energia" da célula — faz a respiração celular e produz <strong>ATP</strong>.</p>
             <p><strong>2. Ribossomos:</strong> Fazem a síntese de <strong>proteínas</strong>.</p>
             <p><strong>3. Lisossomos:</strong> Fazem a digestão celular (limpeza da célula).</p>`,
-        videoId: null,
+        videoId: 'E08n-S2PaH0',
         videoTitle: '🎥 Aula de Apoio: <strong>Biologia Celular</strong>',
         stations: {
           2: {
@@ -1508,7 +1510,7 @@
         profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Figuras de Linguagem</h4>
             <p><strong>1. Metáfora:</strong> Comparação implícita sem usar a palavra "como" (ex: <em>"Você é um sol na minha vida"</em>).</p>
             <p><strong>2. Hipérbole:</strong> Exagero intencional (ex: <em>"Chorei rios de lágrimas"</em>).</p>`,
-        videoId: null,
+        videoId: 'yiNBsB6hfPo',
         videoTitle: '🎥 Aula de Apoio: <strong>Figuras de Linguagem</strong>',
         stations: {
           2: {
@@ -1531,7 +1533,7 @@
         nodes: ['Cap. 1 - Paleolítico e Antiguidade', 'Cap. 2 - Feudalismo', 'Cap. 3 - Suserania e Vassalagem', 'Cap. 4 - América Pré-Colombiana', 'Simulado História SAS'],
         profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Sociedade Feudal (SAS 1ª Série)</h4>
             <p>A sociedade medieval era dividida em três ordens estáticas: <strong>Clero</strong> (os que rezavam), <strong>Nobreza</strong> (os que guerreavam) e <strong>Servos</strong> (os que trabalhavam na terra).</p>`,
-        videoId: null,
+        videoId: 'dEPaqcwzgcM',
         videoTitle: '🎥 Aula de Apoio: <strong>Feudalismo</strong>',
         stations: {
           2: {
@@ -1600,7 +1602,7 @@
         nodes: ['Cap. 1 - Estados da Água', 'Cap. 2 - Misturas (Clique aqui!)', 'Cap. 3 - Solo e Camadas', 'Cap. 4 - Sistema Solar', 'Simulado de Ciências'],
         profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Mudanças de Estado Físico</h4>
             <p><strong>Fusão:</strong> Sólido &rarr; Líquido (ex: gelo derretendo).<br><strong>Vaporização:</strong> Líquido &rarr; Gasoso (ex: água fervendo).<br><strong>Condensação:</strong> Gasoso &rarr; Líquido (ex: gotinhas no espelho do banheiro).</p>`,
-        videoId: null,
+        videoId: 'E08n-S2PaH0',
         videoTitle: '🎥 Aula de Apoio: <strong>Ciências Fundamental II</strong>',
         stations: {
           2: {
@@ -2024,15 +2026,15 @@
       if (player) player.src = "";
     }
 
-    function startVideo() {
+    const inAppLessonCache = {};
+
+    async function startVideo() {
       const data = SUBJECT_DATA[currentSubject] || {};
       const stData = (STATION_QUESTIONS[currentSubject] && (STATION_QUESTIONS[currentSubject][activeModalStep] || STATION_QUESTIONS[currentSubject][2])) || {};
       const playerWrap = document.getElementById('youtubePlayerWrap');
       const player = document.getElementById('youtubePlayer');
       const fallback = document.getElementById('youtubeSearchFallback');
       const subjectLabel = ALL_SUBJECTS_CATALOG.find(c => c.id === currentSubject)?.label.replace(/^[^\wÀ-ÿ]+\s*/, '') || currentSubject;
-      const searchQ = `${stData.title || data.bannerTitle || subjectLabel} ${subjectLabel} ${familyConfig.childGrade || ''} aula`;
-      const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(searchQ)}`;
 
       if (data.videoId) {
         playerWrap?.classList.remove('hidden');
@@ -2046,9 +2048,41 @@
         playerWrap?.classList.add('hidden');
         fallback?.classList.remove('hidden');
         const fbTitle = document.getElementById('youtubeFallbackTitle');
-        const fbBtn = document.getElementById('youtubeFallbackBtn');
-        if (fbTitle) fbTitle.innerText = `${subjectLabel}: ${stData.title || data.bannerTitle || 'Vídeo-Aula'}`;
-        if (fbBtn) fbBtn.href = ytSearchUrl;
+        const contentBox = document.getElementById('inAppLessonContent');
+        const lessonTitle = `${subjectLabel}: ${stData.title || data.bannerTitle || 'Aula do Capítulo'}`;
+        if (fbTitle) fbTitle.innerText = lessonTitle;
+
+        const cacheKey = `${currentSubject}_${activeModalStep}_${familyConfig.gradeCode || ''}`;
+        if (inAppLessonCache[cacheKey]) {
+          contentBox.innerHTML = inAppLessonCache[cacheKey];
+          return;
+        }
+
+        contentBox.innerHTML = '⏳ Gerando aula expressa interativa deste capítulo sem você sair da plataforma...';
+        try {
+          const res = await fetch(EDGE_GEMINI_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+            },
+            body: JSON.stringify({
+              systemPrompt: `Você é um professor didático do AprendeJunto. Crie uma micro-aula rápida em português para ${familyConfig.childGrade || 'Ensino Médio'} sobre o tema pedido, em exatamente 3 tópicos curtos:\n1) 🎯 Ideia Principal (com analogia simples)\n2) ✍️ Exemplo Resolvido passo a passo\n3) 💡 Dica de Ouro para a Prova.\nUse linguagem clara e amigável.`,
+              userText: `Matéria: ${subjectLabel}. Tema: ${stData.title || data.bannerTitle}.`
+            })
+          });
+          const json = await res.json();
+          if (json?.reply) {
+            const html = json.reply.replace(/\n/g, '<br>');
+            inAppLessonCache[cacheKey] = html;
+            contentBox.innerHTML = html;
+          } else {
+            contentBox.innerHTML = data.profHtml || 'Use a aba <strong>🤖 Ajuda da IA</strong> para tirar qualquer dúvida deste capítulo!';
+          }
+        } catch (e) {
+          contentBox.innerHTML = data.profHtml || 'Use a aba <strong>🤖 Ajuda da IA</strong> para tirar qualquer dúvida deste capítulo!';
+        }
       }
     }
 
@@ -2128,9 +2162,15 @@
       document.getElementById('modalQuestion').innerText = stData.q;
       document.getElementById('modalProfContent').innerHTML = data.profHtml;
       document.getElementById('modalVideoTitle').innerHTML = data.videoTitle;
-      const subjectLabel = ALL_SUBJECTS_CATALOG.find(c => c.id === currentSubject)?.label.replace(/^[^\wÀ-ÿ]+\s*/, '') || currentSubject;
-      const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent((stData.title || data.bannerTitle || subjectLabel) + ' ' + subjectLabel + ' ' + (familyConfig.childGrade || '') + ' aula')}`;
-      document.getElementById('modalVideoLink').href = data.videoId ? `https://www.youtube.com/watch?v=${data.videoId}` : ytSearchUrl;
+      const videoLinkEl = document.getElementById('modalVideoLink');
+      if (videoLinkEl) {
+        if (data.videoId) {
+          videoLinkEl.href = `https://www.youtube.com/watch?v=${data.videoId}`;
+          videoLinkEl.classList.remove('hidden');
+        } else {
+          videoLinkEl.classList.add('hidden');
+        }
+      }
 
       const chat = document.getElementById('modalChat');
       chat.innerHTML = `
