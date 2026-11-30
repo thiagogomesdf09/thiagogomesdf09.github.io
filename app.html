@@ -12,7 +12,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     
@@ -24,8 +24,8 @@
       position: relative;
     }
     .duo-node {
-      width: 74px;
-      height: 70px;
+      width: 82px;
+      height: 78px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -34,43 +34,43 @@
       position: relative;
       cursor: pointer;
       transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-      box-shadow: 0 7px 0 0 rgba(0,0,0,0.25);
+      box-shadow: 0 8px 0 0 rgba(0,0,0,0.25);
     }
     .duo-node:active {
       transform: translateY(4px);
-      box-shadow: 0 3px 0 0 rgba(0,0,0,0.25);
+      box-shadow: 0 4px 0 0 rgba(0,0,0,0.25);
     }
     .node-done {
       background: #10b981;
       color: white;
-      box-shadow: 0 7px 0 0 #059669;
+      box-shadow: 0 8px 0 0 #059669;
     }
     .node-active {
       background: #2563eb;
       color: white;
-      box-shadow: 0 7px 0 0 #1d4ed8;
+      box-shadow: 0 8px 0 0 #1d4ed8;
       animation: pulse-ring 2s infinite;
     }
     .node-locked {
       background: #e2e8f0;
       color: #64748b;
-      box-shadow: 0 7px 0 0 #cbd5e1;
+      box-shadow: 0 8px 0 0 #cbd5e1;
     }
     .dark .node-locked {
       background: #334155;
       color: #64748b;
-      box-shadow: 0 7px 0 0 #1e293b;
+      box-shadow: 0 8px 0 0 #1e293b;
     }
 
     @keyframes pulse-ring {
-      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.6), 0 7px 0 0 #1d4ed8; }
-      70% { box-shadow: 0 0 0 14px rgba(37, 99, 235, 0), 0 7px 0 0 #1d4ed8; }
-      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0), 0 7px 0 0 #1d4ed8; }
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.6), 0 8px 0 0 #1d4ed8; }
+      70% { box-shadow: 0 0 0 16px rgba(37, 99, 235, 0), 0 8px 0 0 #1d4ed8; }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0), 0 8px 0 0 #1d4ed8; }
     }
 
     .connector-line {
-      width: 6px;
-      height: 38px;
+      width: 7px;
+      height: 40px;
       background: #e2e8f0;
       margin: 2px 0;
       border-radius: 999px;
@@ -86,89 +86,89 @@
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-200">
 
   <!-- Header / Barra de Navegação -->
-  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-0 z-50 px-4 sm:px-6 py-3 flex items-center justify-between shadow-sm">
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-0 z-50 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
     <div class="flex items-center space-x-3">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-extrabold text-white shadow-md shadow-blue-500/20">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-extrabold text-white text-lg shadow-md shadow-blue-500/20">
         AJ
       </div>
       <div>
-        <span class="font-extrabold text-base tracking-tight text-slate-900 dark:text-white">Aprende<span class="text-blue-600 dark:text-blue-400">Junto</span></span>
-        <span class="hidden sm:inline-block ml-2 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">SAS • COLÉGIO MILITAR</span>
+        <span class="font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white">Aprende<span class="text-blue-600 dark:text-blue-400">Junto</span></span>
+        <span class="hidden sm:inline-block ml-2 px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">SAS • COLÉGIO MILITAR</span>
       </div>
     </div>
 
     <!-- Controles Centrais: Aluno vs Pais -->
-    <div class="flex items-center space-x-2">
-      <div class="flex items-center p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold">
-        <button id="btnTrilha" onclick="switchMainTab('trilha')" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white shadow font-bold transition">
+    <div class="flex items-center space-x-2.5">
+      <div class="flex items-center p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-bold">
+        <button id="btnTrilha" onclick="switchMainTab('trilha')" class="px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow transition">
           🗺️ Trilha
         </button>
-        <button id="btnDiagnostico" onclick="switchMainTab('diagnostico')" class="px-3 py-1.5 rounded-lg text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+        <button id="btnDiagnostico" onclick="switchMainTab('diagnostico')" class="px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
           📊 Raio-X SAS
         </button>
-        <button id="btnPai" onclick="switchMainTab('pai')" class="px-3 py-1.5 rounded-lg text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
-          👨‍👧 Pais & WhatsApp
+        <button id="btnPai" onclick="switchMainTab('pai')" class="px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+          👨‍👧 Pais
         </button>
       </div>
 
       <!-- Botão Modo Claro / Modo Escuro -->
-      <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition" title="Alternar Modo Claro/Escuro">
+      <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition text-base" title="Alternar Modo Claro/Escuro">
         <span id="themeIcon">☀️</span>
       </button>
     </div>
   </header>
 
   <!-- Conteúdo Principal -->
-  <main class="max-w-4xl mx-auto w-full px-4 sm:px-6 py-6 flex-grow">
+  <main class="max-w-4xl mx-auto w-full px-4 sm:px-6 py-8 flex-grow">
 
     <!-- ==================== ABA 1: TRILHA DE CONHECIMENTO (ESTILO DUOLINGO) ==================== -->
     <section id="tabTrilha" class="space-y-6">
 
       <!-- Status do Aluno e Seletor de Matéria -->
-      <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center space-x-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-xl shadow-md">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center space-x-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-2xl shadow-md">
             G
           </div>
           <div>
-            <div class="flex items-center gap-2">
-              <h2 class="font-extrabold text-base text-slate-900 dark:text-white">Giulia Avelino</h2>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">🔥 4 Dias Seguidos</span>
+            <div class="flex items-center gap-2.5">
+              <h2 class="font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white">Giulia Avelino</h2>
+              <span class="px-3 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">🔥 4 Dias Seguidos</span>
             </div>
-            <p class="text-xs text-slate-600 dark:text-slate-400">1ª Série (Turma 105) • Colégio Militar Tiradentes</p>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">1ª Série (Turma 105) • Colégio Militar Tiradentes</p>
           </div>
         </div>
 
         <!-- Seletor de Matérias baseado nas UDs do SAS enviadas -->
         <div class="flex flex-wrap gap-2">
-          <button onclick="selectSubject('qui')" id="btnSubQui" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition">
-            🧪 Química (Recup. 07/12)
+          <button onclick="selectSubject('qui')" id="btnSubQui" class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white shadow-sm transition">
+            🧪 Química (07/12)
           </button>
-          <button onclick="selectSubject('mat')" id="btnSubMat" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-            📐 Matemática (PR2S 03/12)
+          <button onclick="selectSubject('mat')" id="btnSubMat" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            📐 Matemática (03/12)
           </button>
-          <button onclick="selectSubject('fis')" id="btnSubFis" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-            ⚡ Física (Leis de Newton)
+          <button onclick="selectSubject('fis')" id="btnSubFis" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            ⚡ Física
           </button>
         </div>
       </div>
 
       <!-- Banner de Alerta da Próxima Prova (UD do Colégio Militar) -->
-      <div id="subjectBanner" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-5 rounded-2xl shadow-lg relative overflow-hidden">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
+      <div id="subjectBanner" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-6 rounded-2xl shadow-lg relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
           <div>
-            <span class="inline-block px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider bg-white/20 text-white mb-2">
+            <span class="inline-block px-3 py-1 rounded-md text-xs font-black uppercase tracking-wider bg-white/20 text-white mb-2">
               MISSÃO URGENTE • PROF. SHEILA FRANCO & RONALDO
             </span>
-            <h3 class="text-xl font-extrabold text-white" id="bannerTitle">Recuperação Final: Química 1 & 2</h3>
-            <p class="text-xs text-blue-100 mt-1" id="bannerDesc">Livros: Estequiometria (Caps 1 a 4) e Ligações Químicas • Prova em 07/12</p>
+            <h3 class="text-2xl font-extrabold text-white" id="bannerTitle">Recuperação Final: Química 1 & 2</h3>
+            <p class="text-sm text-blue-100 mt-1" id="bannerDesc">Livros: Estequiometria (Caps 1 a 4) e Ligações Químicas • Prova em 07/12</p>
           </div>
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-4">
             <div class="text-right">
               <div class="text-xs uppercase font-bold text-blue-200">Meta do Pacto</div>
-              <div class="text-lg font-black text-white">+120 XP</div>
+              <div class="text-2xl font-black text-white">+120 XP</div>
             </div>
-            <button onclick="openStudyModal(2)" class="px-5 py-2.5 rounded-xl bg-white text-blue-700 font-extrabold text-xs shadow-md hover:bg-blue-50 transition">
+            <button onclick="openStudyModal(2)" class="px-6 py-3.5 rounded-xl bg-white text-blue-700 font-extrabold text-sm shadow-md hover:bg-blue-50 transition">
               Continuar Trilha ▶
             </button>
           </div>
@@ -176,11 +176,11 @@
       </div>
 
       <!-- O MAPA DA TRILHA ESTILO DUOLINGO -->
-      <div class="bg-white dark:bg-slate-900/80 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative">
-        <div class="text-center mb-8">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">Trilha de Aprendizagem</span>
-          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white" id="trilhaHeader">Módulo 1: Cálculos Químicos e Estequiometria</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Conclua cada estação para desbloquear o simulado final pré-prova</p>
+      <div class="bg-white dark:bg-slate-900/80 p-8 sm:p-10 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative">
+        <div class="text-center mb-10">
+          <span class="text-xs font-extrabold uppercase tracking-widest text-blue-600 dark:text-blue-400">Trilha de Aprendizagem</span>
+          <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1" id="trilhaHeader">Módulo 1: Cálculos Químicos e Estequiometria</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Toque na estação pulsante abaixo para começar</p>
         </div>
 
         <div class="duo-path" id="duoPathContainer">
@@ -188,49 +188,49 @@
           <!-- NÓ 1 (CONCLUÍDO) -->
           <div class="flex flex-col items-center">
             <div onclick="openNodeInfo(1, 'Cálculos Químicos (Cap. 1)', 'Concluído com 90% de acerto')" class="duo-node node-done" title="Capítulo 1 - Concluído">
-              <span class="text-xl">✓</span>
+              <span class="text-2xl">✓</span>
             </div>
-            <span class="text-[11px] font-bold mt-2 text-emerald-600 dark:text-emerald-400">Cap. 1 - Cálculos</span>
+            <span class="text-sm font-extrabold mt-2.5 text-emerald-600 dark:text-emerald-400">Cap. 1 - Cálculos</span>
           </div>
 
           <div class="connector-line connector-done"></div>
 
           <!-- NÓ 2 (EM ANDAMENTO - ATIVO) -->
-          <div class="flex flex-col items-center ml-12">
+          <div class="flex flex-col items-center ml-14">
             <div onclick="openStudyModal(2)" class="duo-node node-active" title="Capítulo 2 - Em Andamento">
-              <span class="text-xl">⭐</span>
+              <span class="text-2xl">⭐</span>
             </div>
-            <span class="text-[11px] font-extrabold mt-2 text-blue-600 dark:text-blue-400">Cap. 2 - Fórmulas</span>
+            <span class="text-sm font-extrabold mt-2.5 text-blue-600 dark:text-blue-400">Cap. 2 - Fórmulas (Clique aqui!)</span>
           </div>
 
           <div class="connector-line"></div>
 
           <!-- NÓ 3 (BLOQUEADO) -->
-          <div class="flex flex-col items-center -ml-12">
+          <div class="flex flex-col items-center -ml-14">
             <div onclick="openNodeLocked(3, 'Casos Gerais de Estequiometria')" class="duo-node node-locked" title="Capítulo 3 - Bloqueado">
-              <span class="text-lg">🔒</span>
+              <span class="text-xl">🔒</span>
             </div>
-            <span class="text-[11px] font-semibold mt-2 text-slate-500">Cap. 3 - Estequiometria</span>
+            <span class="text-sm font-bold mt-2.5 text-slate-500">Cap. 3 - Estequiometria</span>
           </div>
 
           <div class="connector-line"></div>
 
           <!-- NÓ 4 (BLOQUEADO) -->
-          <div class="flex flex-col items-center ml-8">
+          <div class="flex flex-col items-center ml-10">
             <div onclick="openNodeLocked(4, 'Casos Especiais (Rendimento e Pureza)')" class="duo-node node-locked" title="Capítulo 4 - Bloqueado">
-              <span class="text-lg">🔒</span>
+              <span class="text-xl">🔒</span>
             </div>
-            <span class="text-[11px] font-semibold mt-2 text-slate-500">Cap. 4 - Especiais</span>
+            <span class="text-sm font-bold mt-2.5 text-slate-500">Cap. 4 - Especiais</span>
           </div>
 
           <div class="connector-line"></div>
 
           <!-- NÓ 5: CHEFÃO / SIMULADO DO COLÉGIO MILITAR -->
           <div class="flex flex-col items-center">
-            <div onclick="openBossFight()" class="duo-node bg-amber-500 text-white shadow-[0_7px_0_0_#d97706]" style="width: 86px; height: 82px;" title="Chefe Final - Prova PR2S">
-              <span class="text-2xl">👑</span>
+            <div onclick="openBossFight()" class="duo-node bg-amber-500 text-white shadow-[0_8px_0_0_#d97706]" style="width: 92px; height: 88px;" title="Chefe Final - Prova PR2S">
+              <span class="text-3xl">👑</span>
             </div>
-            <span class="text-xs font-black mt-2 text-amber-600 dark:text-amber-400 uppercase tracking-wider">Simulado PR2S Oficial</span>
+            <span class="text-sm font-black mt-3 text-amber-600 dark:text-amber-400 uppercase tracking-wider">Simulado PR2S Oficial</span>
           </div>
 
         </div>
@@ -240,81 +240,81 @@
 
     <!-- ==================== ABA 2: RAIO-X E DIAGNÓSTICO DO SAS ==================== -->
     <section id="tabDiagnostico" class="space-y-6 hidden">
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <span class="text-xs uppercase font-extrabold text-blue-600 dark:text-blue-400 tracking-wider">Sincronizado com o Portal SAS</span>
-            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Diagnóstico de Desempenho Escolar</h2>
-            <p class="text-xs text-slate-600 dark:text-slate-400">Mapeamento em tempo real das matérias do Colégio Militar Tiradentes</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Diagnóstico de Desempenho Escolar</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Mapeamento em tempo real das matérias do Colégio Militar Tiradentes</p>
           </div>
-          <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 self-start sm:self-auto">
+          <span class="px-4 py-2 rounded-full text-sm font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 self-start sm:self-auto">
             Status: Quase Lá (46% Médio)
           </span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="p-5 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/40">
-            <div class="flex items-center space-x-2 text-red-600 dark:text-red-400 font-extrabold text-xs uppercase mb-3">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="p-6 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/40">
+            <div class="flex items-center space-x-2 text-red-600 dark:text-red-400 font-extrabold text-sm uppercase mb-4">
               <span>⚠️</span>
               <span>Precisa Estudar Mais</span>
             </div>
-            <div class="space-y-3">
+            <div class="space-y-4">
               <div>
-                <div class="font-bold text-sm text-slate-900 dark:text-white">1º Física</div>
-                <div class="text-[11px] text-slate-600 dark:text-slate-400">Leis de Newton, Trajetórias curvilíneas</div>
+                <div class="font-bold text-base text-slate-900 dark:text-white">1º Física</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Leis de Newton, Trajetórias curvilíneas</div>
               </div>
               <div>
-                <div class="font-bold text-sm text-slate-900 dark:text-white">2º Química 1 & 2</div>
-                <div class="text-[11px] text-slate-600 dark:text-slate-400">Estequiometria, Ligações Covalentes</div>
+                <div class="font-bold text-base text-slate-900 dark:text-white">2º Química 1 & 2</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Estequiometria, Ligações Covalentes</div>
               </div>
               <div>
-                <div class="font-bold text-sm text-slate-900 dark:text-white">3º Biologia</div>
-                <div class="text-[11px] text-slate-600 dark:text-slate-400">Organelas celulares, Metabolismo</div>
+                <div class="font-bold text-base text-slate-900 dark:text-white">3º Biologia</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Organelas celulares, Metabolismo</div>
               </div>
             </div>
           </div>
 
-          <div class="p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40">
-            <div class="flex items-center space-x-2 text-amber-700 dark:text-amber-400 font-extrabold text-xs uppercase mb-3">
+          <div class="p-6 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40">
+            <div class="flex items-center space-x-2 text-amber-700 dark:text-amber-400 font-extrabold text-sm uppercase mb-4">
               <span>🟡</span>
               <span>Quase Lá</span>
             </div>
-            <div class="space-y-3">
+            <div class="space-y-4">
               <div>
-                <div class="font-bold text-sm text-slate-900 dark:text-white">1º Matemática 1</div>
-                <div class="text-[11px] text-slate-600 dark:text-slate-400">Função Afim e Quadrática (UD 03/12)</div>
+                <div class="font-bold text-base text-slate-900 dark:text-white">1º Matemática 1</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Função Afim e Quadrática (UD 03/12)</div>
               </div>
               <div>
-                <div class="font-bold text-sm text-slate-900 dark:text-white">2º Geografia</div>
-                <div class="text-[11px] text-slate-600 dark:text-slate-400">Atmosfera e sua dinâmica costeira</div>
+                <div class="font-bold text-base text-slate-900 dark:text-white">2º Geografia</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Atmosfera e sua dinâmica costeira</div>
               </div>
               <div>
-                <div class="font-bold text-sm text-slate-900 dark:text-white">3º Língua Portuguesa</div>
-                <div class="text-[11px] text-slate-600 dark:text-slate-400">Figuras de linguagem e sintaxe</div>
+                <div class="font-bold text-base text-slate-900 dark:text-white">3º Língua Portuguesa</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Figuras de linguagem e sintaxe</div>
               </div>
             </div>
           </div>
 
-          <div class="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/40">
-            <div class="flex items-center space-x-2 text-emerald-700 dark:text-emerald-400 font-extrabold text-xs uppercase mb-3">
+          <div class="p-6 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/40">
+            <div class="flex items-center space-x-2 text-emerald-700 dark:text-emerald-400 font-extrabold text-sm uppercase mb-4">
               <span>🟢</span>
               <span>Mandou Bem</span>
             </div>
-            <div class="space-y-3">
+            <div class="space-y-4">
               <div>
-                <div class="font-bold text-sm text-slate-900 dark:text-white">1º Língua Inglesa</div>
-                <div class="text-[11px] text-slate-600 dark:text-slate-400">Verb Tenses, Reading Skills (85%)</div>
+                <div class="font-bold text-base text-slate-900 dark:text-white">1º Língua Inglesa</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Verb Tenses, Reading Skills (85%)</div>
               </div>
               <div>
-                <div class="font-bold text-sm text-slate-900 dark:text-white">2º História</div>
-                <div class="text-[11px] text-slate-600 dark:text-slate-400">Feudalismo e América Pré-Colombiana</div>
+                <div class="font-bold text-base text-slate-900 dark:text-white">2º História</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Feudalismo e América Pré-Colombiana</div>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 flex justify-end">
-          <button onclick="switchMainTab('trilha')" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold text-xs text-white shadow-md transition">
+        <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+          <button onclick="switchMainTab('trilha')" class="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold text-sm text-white shadow-md transition">
             Iniciar Estudo dos Tópicos Críticos na Trilha &rarr;
           </button>
         </div>
@@ -323,33 +323,33 @@
 
     <!-- ==================== ABA 3: PAINEL DOS PAIS & WHATSAPP ==================== -->
     <section id="tabPai" class="space-y-6 hidden">
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-emerald-200 dark:border-emerald-800/40 shadow-sm bg-gradient-to-br from-emerald-50/50 dark:from-emerald-950/30 to-white dark:to-slate-900">
+      <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-emerald-200 dark:border-emerald-800/40 shadow-sm bg-gradient-to-br from-emerald-50/50 dark:from-emerald-950/30 to-white dark:to-slate-900">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <span class="text-xs uppercase font-extrabold text-emerald-600 dark:text-emerald-400 tracking-wider">Acordo Familiar em Andamento</span>
-            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">Prêmio da Semana: Rodízio de Pizza + 2h Videogame 🍕🎮</h3>
+            <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Prêmio: Rodízio de Pizza + 2h Videogame 🍕🎮</h3>
           </div>
-          <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/50 self-start">
+          <span class="px-4 py-2 rounded-full text-sm font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/50 self-start">
             4 de 5 Missões Feitas
           </span>
         </div>
 
-        <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-3.5 mb-2 overflow-hidden">
-          <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-3.5 rounded-full" style="width: 80%"></div>
+        <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-4 mb-3 overflow-hidden">
+          <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-4 rounded-full" style="width: 80%"></div>
         </div>
-        <p class="text-xs text-slate-600 dark:text-slate-400">
+        <p class="text-sm text-slate-600 dark:text-slate-400">
           A Giulia precisa concluir apenas mais <strong>1 missão na trilha de Química ou Matemática</strong> para a IA homologar a pizza de sábado!
         </p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div class="flex items-center space-x-2 mb-4">
-          <span class="text-emerald-600 dark:text-emerald-500 text-lg">📲</span>
-          <h3 class="font-extrabold text-slate-900 dark:text-white text-base">Último Relatório enviado para o seu WhatsApp (Thiago)</h3>
+      <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center space-x-2.5 mb-5">
+          <span class="text-emerald-600 dark:text-emerald-500 text-2xl">📲</span>
+          <h3 class="font-extrabold text-slate-900 dark:text-white text-lg">Último Relatório enviado para o seu WhatsApp (Thiago)</h3>
         </div>
 
-        <div class="p-5 rounded-2xl bg-emerald-50 dark:bg-[#072419] border border-emerald-200 dark:border-emerald-800/50 text-slate-800 dark:text-emerald-100 text-xs sm:text-sm leading-relaxed space-y-3 font-sans shadow-sm">
-          <p class="font-bold text-emerald-700 dark:text-emerald-300">
+        <div class="p-6 rounded-2xl bg-emerald-50 dark:bg-[#072419] border border-emerald-200 dark:border-emerald-800/50 text-slate-800 dark:text-emerald-100 text-sm sm:text-base leading-relaxed space-y-4 font-sans shadow-sm">
+          <p class="font-extrabold text-emerald-700 dark:text-emerald-300 text-base">
             📊 Relatório AprendeJunto • Colégio Militar Tiradentes
           </p>
           <p>
@@ -360,7 +360,7 @@
             🎯 <strong>Desempenho no Quiz:</strong> 3 de 3 acertos (100%).<br>
             📅 <strong>Atenção ao Calendário:</strong> Prova de Matemática é dia 03/12 e Química é 07/12.
           </p>
-          <div class="p-3.5 rounded-xl bg-emerald-100 dark:bg-[#04160f] border border-emerald-300 dark:border-emerald-700/40 text-emerald-950 dark:text-emerald-200 text-xs">
+          <div class="p-4 rounded-xl bg-emerald-100 dark:bg-[#04160f] border border-emerald-300 dark:border-emerald-700/40 text-emerald-950 dark:text-emerald-200 text-sm">
             💡 <strong>Dica de Ouro para o Papo de Jantar hoje:</strong><br>
             Pergunte para ela de brincadeira: <em>"Filha, como é que balanceia uma equação química sem quebrar as moléculas?"</em>. Ela acabou de aprender e vai se sentir o máximo te ensinando!
           </div>
@@ -370,93 +370,96 @@
 
   </main>
 
-  <!-- ==================== MODAL DE ESTUDO DA SESSÃO (COM VÍDEOS E PROFESSOR) ==================== -->
-  <div id="studyModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 hidden">
-    <div class="bg-white dark:bg-slate-900 max-w-2xl w-full rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xl relative max-h-[92vh] flex flex-col justify-between overflow-hidden">
+  <!-- ==================== MODAL DE ESTUDO DA SESSÃO (FONTES MAIORES + SÓCRATES REAL) ==================== -->
+  <div id="studyModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 hidden">
+    <div class="bg-white dark:bg-slate-900 max-w-3xl w-full rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-2xl relative max-h-[94vh] flex flex-col justify-between overflow-hidden">
       
       <!-- Topo do Modal com Fechar -->
       <div>
-        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-3">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 mb-4">
           <div>
-            <span class="text-xs uppercase font-extrabold text-blue-600 dark:text-blue-400">Trilha • Estação 2</span>
-            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white" id="modalSubjectTitle">Fórmulas Químicas e Estequiometria</h3>
+            <span class="text-xs sm:text-sm uppercase font-extrabold text-blue-600 dark:text-blue-400">Trilha • Estação 2</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white" id="modalSubjectTitle">Fórmulas Químicas e Estequiometria</h3>
           </div>
-          <button onclick="closeStudyModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center font-bold">
+          <button onclick="closeStudyModal()" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center font-extrabold text-lg">
             ✕
           </button>
         </div>
 
         <!-- Seletor de Modo: IA vs Explicação do Professor vs Vídeo-Aula -->
-        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 mb-4 text-xs font-bold text-center">
-          <button id="btnTabIA" onclick="switchModalMode('ia')" class="py-2 rounded-lg bg-blue-600 text-white shadow transition">
+        <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 mb-5 text-xs sm:text-sm font-extrabold text-center">
+          <button id="btnTabIA" onclick="switchModalMode('ia')" class="py-2.5 rounded-xl bg-blue-600 text-white shadow transition">
             🤖 Ajuda da IA
           </button>
-          <button id="btnTabProf" onclick="switchModalMode('prof')" class="py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+          <button id="btnTabProf" onclick="switchModalMode('prof')" class="py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
             👨‍🏫 Resumo Prof.
           </button>
-          <button id="btnTabVideo" onclick="switchModalMode('video')" class="py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+          <button id="btnTabVideo" onclick="switchModalMode('video')" class="py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
             🎥 Vídeo-Aula
           </button>
         </div>
       </div>
 
       <!-- CORPO DO MODAL - ROLÁVEL -->
-      <div class="overflow-y-auto flex-grow pr-1 space-y-4 text-xs sm:text-sm">
+      <div class="overflow-y-auto flex-grow pr-1 space-y-5 text-base">
         
-        <!-- Enunciado da Questão do SAS (Fixo para referência) -->
-        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-          <div class="text-[10px] font-extrabold text-slate-500 uppercase mb-1">Questão da Prova / Lista de Revisão do SAS:</div>
-          <p class="font-semibold text-slate-900 dark:text-white italic">
+        <!-- Enunciado da Questão do SAS (Fonte Grande e Marcante) -->
+        <div class="p-5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+          <div class="text-xs font-extrabold text-blue-600 dark:text-blue-400 uppercase mb-1.5 tracking-wider">Questão da Prova / Lista de Revisão do SAS:</div>
+          <p class="font-bold text-slate-900 dark:text-white text-base sm:text-lg leading-relaxed">
             "Na reação de síntese da amônia: N₂ + 3 H₂ &rarr; 2 NH₃. Se utilizarmos 2 mols de gás nitrogênio (N₂), quantos mols de amônia (NH₃) serão produzidos?"
           </p>
         </div>
 
-        <!-- 1. MODO AJUDA DA IA (CHAT SOCRÁTICO) -->
-        <div id="modalModeIA" class="space-y-3">
-          <div id="modalChat" class="space-y-2.5 max-h-48 overflow-y-auto p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
-            <div class="flex items-start space-x-2.5">
-              <div class="w-6 h-6 rounded-md bg-blue-600 text-white font-extrabold flex items-center justify-center text-[10px] flex-shrink-0">IA</div>
-              <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 shadow-sm leading-relaxed">
-                Oi Giulia! Olhe a proporção da receita: para cada 1 pão (N₂), nós fazemos 2 sanduíches (NH₃). Se você tiver 2 pães (2 mols de N₂), quantos sanduíches vai conseguir montar?
+        <!-- 1. MODO AJUDA DA IA (CHAT SOCRÁTICO REAL) -->
+        <div id="modalModeIA" class="space-y-4">
+          <div id="modalChat" class="space-y-3.5 max-h-60 overflow-y-auto p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm sm:text-base">
+            <div class="flex items-start space-x-3">
+              <div class="w-8 h-8 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0 shadow">IA</div>
+              <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 shadow-sm leading-relaxed">
+                Oi Giulia! Olhe a proporção da receita: para cada <strong>1 pão (N₂)</strong>, nós fazemos <strong>2 sanduíches (NH₃)</strong>. Se você tiver <strong>2 pães</strong> (2 mols de N₂), quantos sanduíches vai conseguir montar?
               </div>
             </div>
           </div>
 
-          <div class="flex gap-2">
-            <input id="modalInput" type="text" placeholder="Digite sua resposta (ex: 4 mols)..." class="flex-grow px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
-            <button onclick="sendModalAnswer()" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-extrabold text-xs hover:bg-blue-500 transition shadow">
+          <div class="flex gap-2.5">
+            <input id="modalInput" onkeypress="if(event.key==='Enter') sendModalAnswer()" type="text" placeholder="Digite sua resposta ou se não entendeu..." class="flex-grow px-4 py-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm sm:text-base text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 font-medium">
+            <button onclick="sendModalAnswer()" class="px-6 py-3.5 rounded-xl bg-blue-600 text-white font-extrabold text-sm sm:text-base hover:bg-blue-500 transition shadow-md">
               Enviar
             </button>
           </div>
 
-          <div id="modalSuccess" class="hidden p-3.5 rounded-xl bg-emerald-100 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 text-xs font-semibold leading-relaxed">
-            🎉 Perfeito! A proporção é de 1 para 2, então 2 mols de N₂ geram exatamente 4 mols de NH₃. Estação concluída com sucesso! +100 XP somados ao seu Pacto!
+          <div id="modalSuccess" class="hidden p-4 rounded-2xl bg-emerald-100 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 text-sm sm:text-base font-bold leading-relaxed">
+            🎉 Sensacional! A proporção é de 1 para 2, então 2 mols de N₂ geram exatamente 4 mols de NH₃! Estação concluída com sucesso! +100 XP somados ao seu Pacto!
           </div>
         </div>
 
         <!-- 2. MODO EXPLICAÇÃO DO PROFESSOR (PASSO A PASSO DA MATÉRIA) -->
         <div id="modalModeProf" class="space-y-3 hidden">
-          <div class="p-4 rounded-xl bg-blue-50 dark:bg-slate-800/80 border border-blue-200 dark:border-blue-900/40 text-slate-800 dark:text-slate-200 text-xs leading-relaxed space-y-2.5">
-            <h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-sm">Passo a Passo de Estequiometria (Profª Sheila Franco)</h4>
-            <p><strong>1. Balanceamento:</strong> Certifique-se de que a quantidade de átomos antes e depois da flecha é igual. Na reação \( N_2 + 3 H_2 \rightarrow 2 NH_3 \), temos 2 nitrogênios e 6 hidrogênios de cada lado.</p>
-            <p><strong>2. Relação Molar:</strong> Os coeficientes da reação representam a proporção de mols: <br>
-            &bull; 1 mol de \( N_2 \) produz 2 mols de \( NH_3 \).</p>
+          <div class="p-5 rounded-2xl bg-blue-50 dark:bg-slate-800/80 border border-blue-200 dark:border-blue-900/40 text-slate-800 dark:text-slate-100 text-sm sm:text-base leading-relaxed space-y-3">
+            <h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Passo a Passo de Estequiometria (Profª Sheila Franco)</h4>
+            <p><strong>1. Balanceamento:</strong> Confira os números grandes na frente das moléculas. Na reação \( N_2 + 3 H_2 \rightarrow 2 NH_3 \), quando não tem número na frente do \( N_2 \), vale <strong>1</strong>.</p>
+            <p><strong>2. Relação Molar:</strong><br>
+            &bull; <strong>1 mol</strong> de \( N_2 \) produz <strong>2 mols</strong> de \( NH_3 \).</p>
             <p><strong>3. Regra de Três Simples:</strong><br>
-            1 mol de \( N_2 \) &rarr; 2 mols de \( NH_3 \)<br>
-            2 mols de \( N_2 \) &rarr; <strong>X</strong> mols de \( NH_3 \)<br>
-            Multiplicando cruzado: \( X = 2 \times 2 = \mathbf{4\ mols} \).</p>
+            Se 1 gera 2, quando dobramos o reagente para 2 mols de \( N_2 \), o produto também dobra!<br>
+            Multiplicando cruzado: \( 2 \times 2 = \mathbf{4\ mols} \).</p>
           </div>
         </div>
 
-        <!-- 3. MODO VÍDEO-AULA INCORPORADA -->
-        <div id="modalModeVideo" class="space-y-3 hidden">
+        <!-- 3. MODO VÍDEO-AULA INCORPORADA (COM LINK DIRETO DE BACKUP) -->
+        <div id="modalModeVideo" class="space-y-4 hidden">
           <div class="rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700 shadow-md aspect-video bg-black flex items-center justify-center">
-            <!-- Video Player incorporado de Estequiometria -->
-            <iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/8tqEeq_77z4" title="Videoaula Estequiometria Básica" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            <iframe class="w-full h-full" src="https://www.youtube.com/embed/9PH2whlpg4o" title="Estequiometria Rápido e Fácil - Prof. Gabriel Cabral" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">
-            🎥 Videoaula explicativa de 4 minutos sobre Proporção Molar e Estequiometria.
-          </p>
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-100 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium">
+              🎥 Aula: <strong>Estequiometria Rápido e Fácil (Prof. Gabriel Cabral)</strong>
+            </div>
+            <a href="https://www.youtube.com/watch?v=9PH2whlpg4o" target="_blank" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs sm:text-sm transition shadow">
+              ▶ Assistir no YouTube
+            </a>
+          </div>
         </div>
 
       </div>
@@ -500,19 +503,19 @@
       tabDiag.classList.add('hidden');
       tabPai.classList.add('hidden');
 
-      btnTrilha.className = 'px-3 py-1.5 rounded-lg text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
-      btnDiag.className = 'px-3 py-1.5 rounded-lg text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
-      btnPai.className = 'px-3 py-1.5 rounded-lg text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      btnTrilha.className = 'px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+      btnDiag.className = 'px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+      btnPai.className = 'px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
 
       if (tab === 'trilha') {
         tabTrilha.classList.remove('hidden');
-        btnTrilha.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white shadow font-bold transition';
+        btnTrilha.className = 'px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition';
       } else if (tab === 'diagnostico') {
         tabDiag.classList.remove('hidden');
-        btnDiag.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white shadow font-bold transition';
+        btnDiag.className = 'px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition';
       } else if (tab === 'pai') {
         tabPai.classList.remove('hidden');
-        btnPai.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white shadow font-bold transition';
+        btnPai.className = 'px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition';
       }
     }
 
@@ -526,22 +529,22 @@
       const btnMat = document.getElementById('btnSubMat');
       const btnFis = document.getElementById('btnSubFis');
 
-      btnQui.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
-      btnMat.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
-      btnFis.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      btnQui.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      btnMat.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      btnFis.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
 
       if (sub === 'qui') {
-        btnQui.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition';
+        btnQui.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white shadow-sm transition';
         bTitle.innerText = 'Recuperação Final: Química 1 & 2';
         bDesc.innerText = 'Livros: Estequiometria (Caps 1 a 4) e Ligações Químicas • Prova em 07/12';
         tHeader.innerText = 'Módulo 1: Cálculos Químicos e Estequiometria';
       } else if (sub === 'mat') {
-        btnMat.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition';
+        btnMat.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white shadow-sm transition';
         bTitle.innerText = 'Prova PR2S: Matemática 1 (Prof. Matheus)';
         bDesc.innerText = 'Livro 2SG: Função Afim e Função Quadrática (Caps 8 a 13) • Prova em 03/12';
         tHeader.innerText = 'Módulo 2: Função Afim, Gráficos e Parábolas';
       } else if (sub === 'fis') {
-        btnFis.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition';
+        btnFis.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white shadow-sm transition';
         bTitle.innerText = 'Reforço Urgente: Física 1';
         bDesc.innerText = 'Alerta SAS: Grandezas do Movimento e Leis de Newton (Abaixo de 50%)';
         tHeader.innerText = 'Módulo 3: Dinâmica e Leis de Newton';
@@ -579,39 +582,80 @@
       modeProf.classList.add('hidden');
       modeVideo.classList.add('hidden');
 
-      btnIA.className = 'py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
-      btnProf.className = 'py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
-      btnVideo.className = 'py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      btnIA.className = 'py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+      btnProf.className = 'py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+      btnVideo.className = 'py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
 
       if (mode === 'ia') {
         modeIA.classList.remove('hidden');
-        btnIA.className = 'py-2 rounded-lg bg-blue-600 text-white shadow transition';
+        btnIA.className = 'py-2.5 rounded-xl bg-blue-600 text-white shadow transition';
       } else if (mode === 'prof') {
         modeProf.classList.remove('hidden');
-        btnProf.className = 'py-2 rounded-lg bg-blue-600 text-white shadow transition';
+        btnProf.className = 'py-2.5 rounded-xl bg-blue-600 text-white shadow transition';
       } else if (mode === 'video') {
         modeVideo.classList.remove('hidden');
-        btnVideo.className = 'py-2 rounded-lg bg-blue-600 text-white shadow transition';
+        btnVideo.className = 'py-2.5 rounded-xl bg-blue-600 text-white shadow transition';
       }
     }
 
+    // Lógica Socrática Real (Não entrega a resposta pronta!)
     function sendModalAnswer() {
       const input = document.getElementById('modalInput');
-      const text = input.value.trim();
-      if (!text) return;
+      const rawText = input.value.trim();
+      if (!rawText) return;
 
+      const lower = rawText.toLowerCase();
       const chat = document.getElementById('modalChat');
+
+      // Balão do aluno
       chat.innerHTML += `
         <div class="flex items-start justify-end space-x-2">
-          <div class="p-2.5 rounded-xl bg-blue-600 text-white text-xs shadow-sm">${text}</div>
+          <div class="p-3 rounded-2xl bg-blue-600 text-white text-sm sm:text-base shadow-sm font-medium">${rawText}</div>
         </div>
       `;
       input.value = '';
+      chat.scrollTop = chat.scrollHeight;
 
       setTimeout(() => {
-        document.getElementById('modalSuccess').classList.remove('hidden');
+        // Caso 1: O aluno acertou (respondeu 4 ou quatro)
+        if (/\b4\b/.test(lower) || lower.includes('quatro')) {
+          chat.innerHTML += `
+            <div class="flex items-start space-x-3">
+              <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0 shadow">IA</div>
+              <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-500/40 text-slate-800 dark:text-slate-100 shadow-sm leading-relaxed">
+                <strong>Isso aí!! 🎯</strong> Você acertou em cheio! Como 1 mol de N₂ faz 2 mols de NH₃, com 2 mols de N₂ a gente dobra a receita!
+              </div>
+            </div>
+          `;
+          document.getElementById('modalSuccess').classList.remove('hidden');
+        }
+        // Caso 2: O aluno disse que não entendeu ou pediu ajuda
+        else if (lower.includes('nao entendi') || lower.includes('não entendi') || lower.includes('ajuda') || lower.includes('como') || lower.includes('?')) {
+          chat.innerHTML += `
+            <div class="flex items-start space-x-3">
+              <div class="w-8 h-8 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0 shadow">IA</div>
+              <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 shadow-sm leading-relaxed">
+                Sem problemas, vamos bem devagar! 😊<br>
+                Imagine que <strong>1 caixa de leite (1 N₂)</strong> dá para fazer <strong>2 bolos (2 NH₃)</strong>.<br>
+                Se você comprar <strong>2 caixas de leite</strong>, quantos bolos você consegue fazer?
+              </div>
+            </div>
+          `;
+        }
+        // Caso 3: O aluno chutou outro número ou tentou responder errado
+        else {
+          chat.innerHTML += `
+            <div class="flex items-start space-x-3">
+              <div class="w-8 h-8 rounded-xl bg-amber-500 text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0 shadow">IA</div>
+              <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-amber-500/40 text-slate-800 dark:text-slate-100 shadow-sm leading-relaxed">
+                Quase lá! Olhe bem para o número grande que está na frente do <strong>NH₃</strong> na equação: é o número <strong>2</strong>.<br>
+                Se 1 mol produz 2, quanto é o dobro disso (<strong>2 × 2</strong>)? Tenta aí!
+              </div>
+            </div>
+          `;
+        }
         chat.scrollTop = chat.scrollHeight;
-      }, 500);
+      }, 450);
     }
   </script>
 
