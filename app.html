@@ -578,6 +578,52 @@
         </p>
       </div>
 
+      <!-- Card do Boletim Escolar & Média de Aprovação -->
+      <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-extrabold uppercase tracking-wider">Boletim &amp; Meta da Escola</span>
+            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white mt-2">📊 Notas e Média para Aprovação</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Matérias abaixo da média da escola recebem prioridade automática na <strong>Agenda Inteligente</strong>.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 uppercase">Média p/ Passar</label>
+              <input id="passingAverageInput" type="number" step="0.5" min="1" max="100" value="7.0" onchange="updatePassingConfig()" class="w-24 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-extrabold text-slate-900 dark:text-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 uppercase">Etapas da Escola</label>
+              <select id="periodTypeInput" onchange="updatePassingConfig()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white">
+                <option value="bimestre">4 Bimestres</option>
+                <option value="trimestre">3 Trimestres / UDs</option>
+              </select>
+            </div>
+            <label class="cursor-pointer mt-4 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow transition flex items-center gap-1.5">
+              <span>📄 Importar Boletim (Foto/PDF) 👑</span>
+              <input type="file" id="boletimFileInput" accept=".pdf,.png,.jpg,.jpeg,.webp" class="hidden" onchange="handleBoletimUpload(event)">
+            </label>
+          </div>
+        </div>
+
+        <div id="boletimImportStatus" class="hidden p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs sm:text-sm text-blue-800 dark:text-blue-200 font-medium"></div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr id="boletimTableHead" class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase text-[11px]">
+                <!-- Preenchido via JS -->
+              </tr>
+            </thead>
+            <tbody id="boletimTableBody" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <!-- Preenchido via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Card do Relatório WhatsApp Dinâmico -->
       <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
@@ -859,6 +905,14 @@
           };
           localStorage.setItem('aj_agenda_state', JSON.stringify(agendaState));
         }
+        if (aluno.boletim_notas && typeof aluno.boletim_notas === 'object' && Object.keys(aluno.boletim_notas).length) {
+          gradesState = {
+            passingAverage: Number(aluno.boletim_notas.passingAverage) || 7.0,
+            periodType: aluno.boletim_notas.periodType || 'bimestre',
+            grades: aluno.boletim_notas.grades || {}
+          };
+          localStorage.setItem('aj_grades_state', JSON.stringify(gradesState));
+        }
         if (aluno.familias?.status_assinatura) {
           localStorage.setItem('aj_plan', aluno.familias.status_assinatura);
         }
@@ -877,6 +931,7 @@
         updatePactUI();
         updateWhatsappReportUI();
         renderAgenda();
+        renderBoletim();
       } catch (e) {
         console.warn('Leitura da nuvem falhou (usando cache local):', e);
       }
@@ -2210,6 +2265,7 @@ REGRAS OBRIGATÓRIAS:
         updatePactUI();
         updateWhatsappReportUI();
         renderAgenda();
+        renderBoletim();
       }
 
       const nextBtnText = activeModalStep < 5
@@ -2296,6 +2352,7 @@ REGRAS OBRIGATÓRIAS:
 
       closeEditSubjects();
       selectSubject(currentSubject);
+      if (typeof renderBoletim === 'function') renderBoletim();
     }
 
     function renderParentAlerts() {
@@ -2484,6 +2541,10 @@ REGRAS OBRIGATÓRIAS:
       const now = new Date();
       now.setHours(0, 0, 0, 0);
       let score = 10 - Math.min(5, subjectProgress[subjId] || 1);
+      const avgInfo = getSubjectAverage(subjId);
+      if (avgInfo.avg !== null && avgInfo.avg < (gradesState.passingAverage || 7.0)) {
+        score += 15;
+      }
       const relatedExams = (agendaState.exams || []).filter(e => e.subjectId === subjId && e.date);
       relatedExams.forEach(ex => {
         const d = new Date(ex.date + 'T00:00:00');
@@ -2951,6 +3012,179 @@ Se o ano não aparecer na data, use ${new Date().getFullYear()}.`;
       }
     }
 
+    // ==================== BOLETIM ESCOLAR & MÉDIA DE APROVAÇÃO ====================
+    let gradesState = JSON.parse(localStorage.getItem('aj_grades_state') || 'null') || {
+      passingAverage: 7.0,
+      periodType: 'bimestre',
+      grades: {}
+    };
+
+    function saveGradesState() {
+      localStorage.setItem('aj_grades_state', JSON.stringify(gradesState));
+      syncStudentToCloud({ boletim_notas: gradesState });
+      renderBoletim();
+      renderAgenda();
+    }
+
+    function updatePassingConfig() {
+      const avgVal = parseFloat(document.getElementById('passingAverageInput').value);
+      const pType = document.getElementById('periodTypeInput').value;
+      gradesState.passingAverage = (!isNaN(avgVal) && avgVal > 0) ? avgVal : 7.0;
+      gradesState.periodType = pType === 'trimestre' ? 'trimestre' : 'bimestre';
+      saveGradesState();
+    }
+
+    function updateSubjectGrade(subjId, idx, rawVal) {
+      if (!gradesState.grades[subjId]) gradesState.grades[subjId] = [];
+      const num = rawVal === '' ? null : parseFloat(rawVal);
+      gradesState.grades[subjId][idx] = (num !== null && !isNaN(num)) ? num : null;
+      saveGradesState();
+    }
+
+    function getSubjectAverage(subjId) {
+      const totalPeriods = gradesState.periodType === 'trimestre' ? 3 : 4;
+      const arr = (gradesState.grades && gradesState.grades[subjId]) || [];
+      const filled = arr.slice(0, totalPeriods).filter(v => typeof v === 'number' && !isNaN(v));
+      if (!filled.length) return { avg: null, filledCount: 0, totalPeriods, sum: 0 };
+      const sum = filled.reduce((a, b) => a + b, 0);
+      return { avg: sum / filled.length, filledCount: filled.length, totalPeriods, sum };
+    }
+
+    async function handleBoletimUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (getFamilyPlan() !== 'PRO') {
+        event.target.value = '';
+        if (confirm('👑 A leitura automática do boletim por Foto/PDF é exclusiva do Plano Família Pro! Deseja ativar agora para testar?')) {
+          toggleFamilyPlan();
+        }
+        return;
+      }
+
+      const statusBox = document.getElementById('boletimImportStatus');
+      statusBox.classList.remove('hidden');
+      statusBox.innerHTML = `⏳ Lendo boletim <strong>${file.name}</strong> com IA...`;
+
+      try {
+        const base64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result.split(',')[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        const prompt = `Leia este boletim escolar e extraia as notas por matéria.
+Retorne EXCLUSIVAMENTE um JSON válido no formato:
+[{"subject":"Nome da Matéria","grades":[nota1, nota2, nota3, nota4]}]
+Use null para etapas sem nota.`;
+
+        const res = await fetch(EDGE_GEMINI_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            systemPrompt: prompt,
+            userText: 'Extraia as matérias e notas deste boletim em JSON.',
+            photoBase64: base64,
+            photoMime: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg')
+          })
+        });
+        const data = await res.json();
+        const parsed = JSON.parse((data.reply || '').replace(/```json|```/g, '').trim());
+        if (!Array.isArray(parsed) || !parsed.length) {
+          statusBox.innerHTML = '⚠️ Não foi possível identificar notas claras no arquivo. Tente uma foto mais nítida ou preencha manualmente.';
+          return;
+        }
+        let count = 0;
+        parsed.forEach(row => {
+          const subjId = guessSubjectIdFromText(row.subject);
+          if (Array.isArray(row.grades)) {
+            gradesState.grades[subjId] = row.grades.map(g => (typeof g === 'number' && !isNaN(g)) ? g : null);
+            count++;
+          }
+        });
+        saveGradesState();
+        statusBox.innerHTML = `✅ Boletim importado! Notas de <strong>${count} matéria(s)</strong> preenchidas e sincronizadas na nuvem.`;
+      } catch (e) {
+        statusBox.innerHTML = `⚠️ Erro ao ler o boletim (${e.message}). Você pode lançar as notas manualmente na tabela abaixo.`;
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function renderBoletim() {
+      const avgInput = document.getElementById('passingAverageInput');
+      const periodInput = document.getElementById('periodTypeInput');
+      if (avgInput) avgInput.value = gradesState.passingAverage || 7.0;
+      if (periodInput) periodInput.value = gradesState.periodType || 'bimestre';
+
+      const head = document.getElementById('boletimTableHead');
+      const body = document.getElementById('boletimTableBody');
+      if (!head || !body) return;
+
+      const totalPeriods = gradesState.periodType === 'trimestre' ? 3 : 4;
+      const periodLabel = gradesState.periodType === 'trimestre' ? 'Tri/UD' : 'Bim';
+      const passingAvg = gradesState.passingAverage || 7.0;
+
+      let headHtml = '<th class="py-2.5 pr-3">Matéria</th>';
+      for (let i = 1; i <= totalPeriods; i++) {
+        headHtml += `<th class="py-2.5 px-2 text-center">${i}º ${periodLabel}</th>`;
+      }
+      headHtml += '<th class="py-2.5 px-2 text-center">Média Atual</th><th class="py-2.5 pl-2">Situação / Meta</th>';
+      head.innerHTML = headHtml;
+
+      const list = activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui'];
+      body.innerHTML = list.map(subjId => {
+        const meta = getSubjectMeta(subjId);
+        const arr = (gradesState.grades && gradesState.grades[subjId]) || [];
+        const info = getSubjectAverage(subjId);
+
+        let inputsHtml = '';
+        for (let i = 0; i < totalPeriods; i++) {
+          const val = (typeof arr[i] === 'number' && !isNaN(arr[i])) ? arr[i] : '';
+          inputsHtml += `
+            <td class="py-2 px-1.5 text-center">
+              <input type="number" step="0.1" min="0" max="100" value="${val}" placeholder="-"
+                onchange="updateSubjectGrade('${subjId}', ${i}, this.value)"
+                class="w-14 sm:w-16 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-center font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+            </td>
+          `;
+        }
+
+        const avgText = info.avg !== null ? info.avg.toFixed(1) : '--';
+        let statusHtml = '<span class="text-slate-400 text-xs">Lance uma nota</span>';
+        if (info.avg !== null) {
+          const remainingPeriods = totalPeriods - info.filledCount;
+          const neededTotal = passingAvg * totalPeriods - info.sum;
+          if (remainingPeriods === 0) {
+            statusHtml = info.avg >= passingAvg
+              ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">✅ Aprovado na Média</span>'
+              : '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300">🔴 Recuperação Final</span>';
+          } else {
+            const neededPerPeriod = Math.max(0, neededTotal / remainingPeriods);
+            if (neededTotal <= 0) {
+              statusHtml = '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">🟢 Já garantiu média!</span>';
+            } else if (info.avg < passingAvg) {
+              statusHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300">🔴 Abaixo • Precisa ${neededPerPeriod.toFixed(1)}</span>`;
+            } else {
+              statusHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">🔵 Na média • Falta ${neededPerPeriod.toFixed(1)}</span>`;
+            }
+          }
+        }
+
+        return `
+          <tr>
+            <td class="py-2.5 pr-3 font-extrabold text-slate-900 dark:text-white whitespace-nowrap">${meta.label}</td>
+            ${inputsHtml}
+            <td class="py-2.5 px-2 text-center font-black ${info.avg !== null && info.avg < passingAvg ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}">${avgText}</td>
+            <td class="py-2.5 pl-2">${statusHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     // Inicializa tudo ao carregar a página
     selectSubject(currentSubject);
     renderParentAlerts();
@@ -2958,6 +3192,7 @@ Se o ano não aparecer na data, use ${new Date().getFullYear()}.`;
     updatePlanAndQuotaUI();
     updatePactUI();
     updateWhatsappReportUI();
+    renderBoletim();
     renderAgenda();
     syncFromCloud();
     setInterval(syncFromCloud, 15000);
