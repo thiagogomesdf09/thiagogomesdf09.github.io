@@ -25,7 +25,7 @@ O AprendeJunto vai ser testado por famílias reais, e o que ele guarda são dado
 
 ### 2.1 Metas
 1. Cada família só consegue ler e alterar os próprios dados. Isso vale para pais e para o aparelho do filho, e é verificável por testes automatizados (seção 6).
-2. Pais se identificam com login real. **[Thiago]** Abordagem A: login dos pais + acesso restrito do aparelho do filho.
+2. Pais se identificam com login real (Google, no teste). **[Thiago]** Abordagem A: login dos pais + acesso restrito do aparelho do filho.
 3. O aparelho do filho entra com o código de 6 dígitos (como já previsto no design de produto) e passa a enxergar somente o próprio aluno.
 4. O plano de assinatura só pode ser alterado pelo servidor.
 5. A IA só responde a usuários autenticados, com limite de uso por aluno, e o prompt do tutor é montado no servidor.
@@ -36,6 +36,7 @@ O AprendeJunto vai ser testado por famílias reais, e o que ele guarda são dado
 - Pagamentos e cobrança (o plano PRO das famílias de teste é concedido manualmente pelo Thiago).
 - Envio real de WhatsApp e Web Push.
 - Migrar o front para Next.js/React. **[Claude]** O site estático funciona e o risco hoje está no banco e na função de IA, não no framework. Migrar agora atrasaria o teste sem reduzir o risco.
+- Login por link de e-mail e envio de e-mails (adiado até existir domínio próprio verificado; a conta no Resend já foi criada, mas não será usada neste escopo).
 - Mais de um responsável por família. **[Claude]** No teste, cada família tem um único responsável (`owner_id`). Suportar mãe e pai (ou avó) exigiria uma tabela de membros e reescrever políticas e testes; fica para depois do teste. Consequência aceita: quem entra uma vez com Google e outra com link por e-mail pode cair em contas separadas, a menos que o Supabase vincule as identidades pelo mesmo e-mail (o construtor deve ligar essa vinculação se estiver disponível).
 - Tornar o XP à prova de fraude. **[Claude]** O aparelho do filho continua podendo gravar o próprio progresso (XP, missões, trilha). Um filho esperto pode inflar o XP. Aceito para o teste, para endurecer depois.
 - Novas funcionalidades pedagógicas.
@@ -57,12 +58,12 @@ O AprendeJunto vai ser testado por famílias reais, e o que ele guarda são dado
 ## 4. Design
 
 ### 4.1 Identidades
-- **Responsável:** usuário do Supabase Auth, não anônimo. **[Claude]** Login com Google e com link/código por e-mail (sem senha). O botão do Google funciona assim que o Thiago criar o cliente OAuth (seção 7); o e-mail exige SMTP próprio, porque o envio padrão do Supabase tem limite muito baixo e não serve para um teste com várias famílias.
+- **Responsável:** usuário do Supabase Auth, não anônimo. **[Thiago]** No teste, login **somente com Google**. O botão do Google funciona assim que o Thiago criar o cliente OAuth (seção 7). O login por link de e-mail fica fora do teste: exigiria SMTP próprio com domínio verificado (o Resend sem domínio só envia para o dono da conta, e o envio padrão do Supabase tem limite baixo demais). Quando houver domínio, o e-mail entra como fase seguinte, sem mudar o modelo de dados.
 - **Aparelho do aluno:** usuário anônimo do Supabase Auth (`is_anonymous = true`), vinculado a exatamente um aluno por uma linha em `dispositivos_aluno`. Um usuário anônimo sem vínculo não enxerga nada. As políticas distinguem responsável (não anônimo) de aparelho (anônimo vinculado).
 
 ### 4.1.1 Aparelho compartilhado entre pai e filho **[Thiago]**
 O Thiago confirmou que pai e filho podem usar o mesmo aparelho (tablet da família, celular emprestado). O navegador guarda uma sessão por vez, então o design precisa impedir que o filho entre na área dos pais só porque o pai está logado. **[Claude]** Decisões:
-- Entrar na área dos pais (WhatsApp, plano, códigos de pareamento, apagar conta, revogar aparelhos) exige confirmação recente: o responsável refaz o login (link por e-mail ou Google) e a confirmação vale por pouco tempo (sugestão: 10 minutos, valor final com o construtor). O modo aluno nunca exige isso.
+- Entrar na área dos pais (WhatsApp, plano, códigos de pareamento, apagar conta, revogar aparelhos) exige confirmação recente: o responsável refaz o login com Google e a confirmação vale por pouco tempo (sugestão: 10 minutos, valor final com o construtor). O modo aluno nunca exige isso.
 - Um botão visível de "trocar de modo / sair" nos dois modos. Trocar de responsável para aluno encerra a sessão do responsável naquele aparelho.
 - O pai pode parear o filho em um aparelho diferente sem perder a própria sessão: o código é gerado no aparelho do pai e digitado no aparelho do filho, que abre uma sessão anônima própria.
 - Em aparelho compartilhado, uma sessão de aluno e uma de responsável não coexistem no mesmo navegador. Ao voltar para o modo aluno, o aparelho precisa continuar pareado sem o filho redigitar código (a sessão anônima do aluno é reaproveitada por um mecanismo a definir pelo construtor, por exemplo perfil de navegador separado ou reautenticação silenciosa).
@@ -122,7 +123,7 @@ Com a chave pública e sem login, toda leitura e escrita nas tabelas falha. Alé
 
 ## 7. O que só o Thiago pode fazer (pré-requisitos)
 - Criar um cliente OAuth do Google (Google Cloud Console) para o login com Google, com os endereços de retorno que informarei.
-- Para login por e-mail: escolher um serviço de envio (por exemplo Resend) e fornecer a chave de SMTP; idealmente com um domínio próprio de remetente.
+- ~~Login por e-mail (SMTP)~~ adiado, ver seção 2.2. Nenhuma chave do Resend é necessária agora.
 - Decidir entre liberar o site em `*.vercel.app` (desligando a proteção de produção) ou usar um domínio próprio.
 - Conceder PRO manualmente às famílias de teste que devem ter o plano.
 
