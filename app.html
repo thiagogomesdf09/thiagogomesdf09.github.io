@@ -204,19 +204,23 @@
 
       <!-- O MAPA DA TRILHA ESTILO DUOLINGO (RENDERIZADO DINAMICAMENTE) -->
       <div class="bg-white dark:bg-slate-900/80 p-8 sm:p-10 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative">
-        <div class="text-center mb-10">
+        <div class="text-center mb-8">
           <span class="text-xs font-extrabold uppercase tracking-widest text-blue-600 dark:text-blue-400">Trilha de Aprendizagem</span>
           <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1" id="trilhaHeader">Módulo 1: Cálculos Químicos e Estequiometria</h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Toque na estação pulsante abaixo para começar</p>
+          <div id="moduleSwitcherPills" class="flex items-center justify-center flex-wrap gap-2 mt-3"></div>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">Toque na estação pulsante abaixo para começar</p>
         </div>
 
         <div class="duo-path" id="duoPathContainer">
           <!-- Preenchido via JS por renderTrail() -->
         </div>
 
+        <!-- Banner de Conclusão e Avanço para Próximo Módulo -->
+        <div id="moduleAdvanceBanner" class="hidden mt-8 max-w-xl mx-auto p-5 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-blue-500/10 to-indigo-500/15 border-2 border-emerald-400/50 text-center space-y-3"></div>
+
         <div class="mt-8 text-center">
           <button onclick="resetProgress()" class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 underline transition">
-            ↺ Reiniciar progresso da trilha
+            ↺ Reiniciar esta matéria para a Estação 1
           </button>
         </div>
       </div>
@@ -1047,7 +1051,13 @@
           cfg.selectedSubjects = aluno.materias_ativas;
         }
         if (aluno.progresso_trilha && typeof aluno.progresso_trilha === 'object') {
-          subjectProgress = aluno.progresso_trilha;
+          const cloudProg = { ...aluno.progresso_trilha };
+          if (cloudProg._modules && typeof cloudProg._modules === 'object') {
+            subjectModulesState = cloudProg._modules;
+            localStorage.setItem('aj_subject_modules', JSON.stringify(subjectModulesState));
+            delete cloudProg._modules;
+          }
+          subjectProgress = cloudProg;
           localStorage.setItem('aj_progress', JSON.stringify(subjectProgress));
         }
         if (typeof aluno.missoes_concluidas === 'number') {
@@ -1130,7 +1140,7 @@
         badge: 'PROVA PR2S (03/12) • PROF. MATHEUS',
         bannerTitle: 'Matemática 1: Função Afim & Quadrática',
         bannerDesc: 'Livro 2SG Conjuntos e Funções (Caps 8 a 13) + Listas de Revisão • Prova em 03/12',
-        trilhaHeader: 'Módulo 2: Função Afim, Gráficos e Coeficientes',
+        trilhaHeader: 'Módulo 1: Função Afim, Gráficos e Coeficientes',
         nodes: ['Cap. 8 - Função Afim I', 'Cap. 9 - Gráficos & Lei (Clique aqui!)', 'Cap. 10 - Problemas Afim', 'Cap. 11 - Função Quadrática', 'Simulado PR2S (03/12)'],
         modalTitle: 'Função Afim: Coeficientes e Aplicações',
         question: '"Uma empresa de internet cobra uma taxa fixa de R$ 40,00 por mês mais R$ 2,50 por giga consumido. Qual o valor final da conta para quem usar 20 gigas?"',
@@ -1151,7 +1161,7 @@
         badge: 'ALERTA VERMELHO SAS • REFORÇO DE FÍSICA',
         bannerTitle: 'Reforço Urgente: Leis de Newton (Física 1)',
         bannerDesc: 'Diagnóstico SAS: Grandezas do Movimento e Forças • Meta: Subir acima de 70%',
-        trilhaHeader: 'Módulo 3: Dinâmica e Leis de Newton',
+        trilhaHeader: 'Módulo 1: Dinâmica e Leis de Newton',
         nodes: ['Mód. 1 - Inércia (1ª Lei)', 'Mód. 2 - F = m·a (Clique aqui!)', 'Mód. 3 - Ação e Reação', 'Mód. 4 - Trajetórias Curvas', 'Simulado Reforço Física'],
         modalTitle: '2ª Lei de Newton (Princípio Fundamental)',
         question: '"Um carrinho de compras com massa de 5 kg é empurrado com uma aceleração de 3 m/s². Usando a 2ª Lei de Newton (F = m · a), qual a força resultante em Newtons (N)?"',
@@ -1175,6 +1185,12 @@
 
     // Progresso salvo por matéria (inicia do zero na Estação 1!)
     let subjectProgress = JSON.parse(localStorage.getItem('aj_progress')) || {};
+    let subjectModulesState = JSON.parse(localStorage.getItem('aj_subject_modules') || 'null') || {};
+    let isGeneratingNextModule = false;
+
+    function buildProgressCloudPayload() {
+      return { ...subjectProgress, _modules: subjectModulesState };
+    }
 
     // Questões específicas para as Estações 2, 3, 4 e 5 de cada matéria
     const STATION_QUESTIONS = {
@@ -1377,12 +1393,287 @@
       }
     }
 
+    // ==================== SISTEMA DE MÓDULOS CONTÍNUOS (1, 2, 3...) ====================
+    function saveSubjectModulesState() {
+      localStorage.setItem('aj_subject_modules', JSON.stringify(subjectModulesState));
+    }
+
+    function ensureModule1Snapshot(subjId) {
+      if (!subjectModulesState[subjId]) {
+        subjectModulesState[subjId] = { currentModule: 1, viewingModule: 1, modules: {} };
+      }
+      const st = subjectModulesState[subjId];
+      if (!st.modules) st.modules = {};
+      if (!st.modules[1] && SUBJECT_DATA[subjId]) {
+        const base = SUBJECT_DATA[subjId];
+        st.modules[1] = {
+          trilhaHeader: base.trilhaHeader,
+          nodes: Array.isArray(base.nodes) ? base.nodes.slice() : [],
+          profHtml: base.profHtml || '',
+          videoId: base.videoId || null,
+          videoTitle: base.videoTitle || '',
+          completed: (subjectProgress[subjId] || 1) > 5 && (st.currentModule || 1) === 1
+        };
+        saveSubjectModulesState();
+      }
+      return st;
+    }
+
+    function getActiveModuleNumber(subjId) {
+      return (subjectModulesState[subjId] && subjectModulesState[subjId].currentModule) || 1;
+    }
+
+    function getViewingModuleNumber(subjId) {
+      const st = subjectModulesState[subjId];
+      if (!st) return 1;
+      return st.viewingModule || st.currentModule || 1;
+    }
+
+    function getStationBucketKey(subjId, modNum) {
+      const m = modNum || getViewingModuleNumber(subjId);
+      return m > 1 ? `${subjId}_m${m}` : subjId;
+    }
+
+    function getEffectiveSubjectData(subjId) {
+      const base = SUBJECT_DATA[subjId] || {};
+      const st = ensureModule1Snapshot(subjId);
+      const viewMod = st.viewingModule || st.currentModule || 1;
+      const modEntry = st.modules && st.modules[viewMod];
+      if (modEntry) {
+        return {
+          ...base,
+          trilhaHeader: modEntry.trilhaHeader || base.trilhaHeader,
+          nodes: Array.isArray(modEntry.nodes) && modEntry.nodes.length === 5 ? modEntry.nodes : base.nodes,
+          profHtml: modEntry.profHtml || base.profHtml,
+          videoId: viewMod === 1 ? (modEntry.videoId !== undefined ? modEntry.videoId : base.videoId) : null,
+          videoTitle: modEntry.videoTitle || base.videoTitle
+        };
+      }
+      return base;
+    }
+
+    function getEffectiveTrailLevel(subjId) {
+      const st = subjectModulesState[subjId];
+      const activeMod = (st && st.currentModule) || 1;
+      const viewMod = (st && (st.viewingModule || activeMod)) || 1;
+      if (viewMod < activeMod) return 6;
+      return subjectProgress[subjId] || 1;
+    }
+
+    function switchSubjectModule(modNum) {
+      const st = ensureModule1Snapshot(currentSubject);
+      if (!st.modules[modNum] && modNum !== st.currentModule) return;
+      st.viewingModule = modNum;
+      saveSubjectModulesState();
+      selectSubject(currentSubject);
+    }
+
+    function buildFallbackNextModule(subjId, nextModNum) {
+      const cleanName = (ALL_SUBJECTS_CATALOG.find(c => c.id === subjId)?.label || subjId).replace(/^[^\wÀ-ÿ]+\s*/, '');
+      const grade = familyConfig.childGrade || 'sua série';
+      const isFund = (typeof isFund2 !== 'undefined') && isFund2;
+
+      const bank = {
+        mat: isFund
+          ? [
+              { header: 'Equações, Razão e Proporção', caps: ['Cap. 1 - Linguagem Algébrica', 'Cap. 2 - Equações do 1º Grau', 'Cap. 3 - Razão e Proporção', 'Cap. 4 - Regra de Três', `Simulado Módulo ${nextModNum}`] },
+              { header: 'Geometria Plana, Áreas e Ângulos', caps: ['Cap. 1 - Ângulos e Retas', 'Cap. 2 - Triângulos e Polígonos', 'Cap. 3 - Áreas e Perímetros', 'Cap. 4 - Volume e Medidas', `Simulado Módulo ${nextModNum}`] }
+            ]
+          : [
+              { header: 'Função Quadrática, Vértice e Raízes', caps: ['Cap. 1 - Parábola e Concavidade', 'Cap. 2 - Bhaskara e Raízes', 'Cap. 3 - Vértice (Máx/Mín)', 'Cap. 4 - Problemas Quadráticos', `Simulado Módulo ${nextModNum}`] },
+              { header: 'Função Exponencial e Logaritmos', caps: ['Cap. 1 - Potenciação e Raízes', 'Cap. 2 - Crescimento Exponencial', 'Cap. 3 - Conceito de Logaritmo', 'Cap. 4 - Aplicações Reais', `Simulado Módulo ${nextModNum}`] }
+            ],
+        qui: [
+          { header: 'Ligações Químicas e Geometria Molecular', caps: ['Cap. 1 - Regra do Octeto e Íons', 'Cap. 2 - Ligação Iônica', 'Cap. 3 - Ligação Covalente', 'Cap. 4 - Polaridade e Forças', `Simulado Módulo ${nextModNum}`] },
+          { header: 'Funções Inorgânicas: Ácidos, Bases e Sais', caps: ['Cap. 1 - Ácidos de Arrhenius', 'Cap. 2 - Bases e pH', 'Cap. 3 - Neutralização e Sais', 'Cap. 4 - Óxidos no Cotidiano', `Simulado Módulo ${nextModNum}`] }
+        ],
+        fis: [
+          { header: 'Trabalho, Potência e Energia Mecânica', caps: ['Cap. 1 - Trabalho de uma Força', 'Cap. 2 - Energia Cinética', 'Cap. 3 - Energia Potencial', 'Cap. 4 - Conservação da Energia', `Simulado Módulo ${nextModNum}`] },
+          { header: 'Termologia, Calor e Mudanças de Estado', caps: ['Cap. 1 - Escalas Termométricas', 'Cap. 2 - Calor Sensível (Q = mcΔT)', 'Cap. 3 - Calor Latente', 'Cap. 4 - Propagação de Calor', `Simulado Módulo ${nextModNum}`] }
+        ],
+        bio: [
+          { header: 'Divisão Celular, Mitose, Meiose e Genética', caps: ['Cap. 1 - Ciclo Celular e Mitose', 'Cap. 2 - Meiose e Gametas', 'Cap. 3 - 1ª Lei de Mendel', 'Cap. 4 - Heredogramas', `Simulado Módulo ${nextModNum}`] },
+          { header: 'Ecologia, Cadeias Alimentares e Biomas', caps: ['Cap. 1 - Níveis Tróficos', 'Cap. 2 - Ciclos Biogeoquímicos', 'Cap. 3 - Relações Ecológicas', 'Cap. 4 - Impactos Ambientais', `Simulado Módulo ${nextModNum}`] }
+        ],
+        cie: [
+          { header: 'Corpo Humano, Energia e Ecossistemas', caps: ['Cap. 1 - Sistemas do Corpo', 'Cap. 2 - Nutrição e Saúde', 'Cap. 3 - Cadeia Alimentar', 'Cap. 4 - Sustentabilidade', `Simulado Módulo ${nextModNum}`] },
+          { header: 'Terra, Universo e Fontes de Energia', caps: ['Cap. 1 - Movimentos da Terra', 'Cap. 2 - Atmosfera e Clima', 'Cap. 3 - Energia Renovável', 'Cap. 4 - Tecnologia e Meio Ambiente', `Simulado Módulo ${nextModNum}`] }
+        ],
+        por: [
+          { header: 'Sintaxe, Concordância e Interpretação', caps: ['Cap. 1 - Sujeito e Predicado', 'Cap. 2 - Termos da Oração', 'Cap. 3 - Concordância Verbal', 'Cap. 4 - Coesão Textual', `Simulado Módulo ${nextModNum}`] },
+          { header: 'Semântica, Crase e Gêneros Textuais', caps: ['Cap. 1 - Denotação e Conotação', 'Cap. 2 - Regência e Crase', 'Cap. 3 - Pontuação Expressiva', 'Cap. 4 - Leitura Crítica', `Simulado Módulo ${nextModNum}`] }
+        ],
+        his: [
+          { header: 'Idade Moderna, Renascimento e Brasil Colônia', caps: ['Cap. 1 - Grandes Navegações', 'Cap. 2 - Renascimento Cultural', 'Cap. 3 - Economia Açucareira', 'Cap. 4 - Mineração e Inconfidência', `Simulado Módulo ${nextModNum}`] },
+          { header: 'Revoluções e Mundo Contemporâneo', caps: ['Cap. 1 - Iluminismo', 'Cap. 2 - Revolução Industrial', 'Cap. 3 - Independência do Brasil', 'Cap. 4 - República e Cidadania', `Simulado Módulo ${nextModNum}`] }
+        ],
+        geo: [
+          { header: 'População, Urbanização e Geopolítica', caps: ['Cap. 1 - Dinâmica Demográfica', 'Cap. 2 - Urbanização Brasileira', 'Cap. 3 - Agropecuária e Indústria', 'Cap. 4 - Globalização e Blocos', `Simulado Módulo ${nextModNum}`] },
+          { header: 'Biomas, Recursos Hídricos e Clima do Brasil', caps: ['Cap. 1 - Domínios Morfoclimáticos', 'Cap. 2 - Bacias Hidrográficas', 'Cap. 3 - Matriz Energética', 'Cap. 4 - Questão Ambiental', `Simulado Módulo ${nextModNum}`] }
+        ],
+        ing: [
+          { header: 'Tempos Compostos, Modais e Reading', caps: ['Cap. 1 - Future (Will & Going to)', 'Cap. 2 - Modal Verbs', 'Cap. 3 - Comparatives & Superlatives', 'Cap. 4 - Text Comprehension', `Simulado Módulo ${nextModNum}`] },
+          { header: 'Present Perfect, Conditionals & Vocabulary', caps: ['Cap. 1 - Present Perfect', 'Cap. 2 - First & Second Conditionals', 'Cap. 3 - Phrasal Verbs', 'Cap. 4 - Reading Strategies', `Simulado Módulo ${nextModNum}`] }
+        ],
+        red: [
+          { header: 'Argumentação, Repertório e Proposta', caps: ['Cap. 1 - Repertório Sociocultural', 'Cap. 2 - Desenvolvimento Argumentativo', 'Cap. 3 - Conectivos Estratégicos', 'Cap. 4 - Proposta de Intervenção', `Simulado Módulo ${nextModNum}`] },
+          { header: 'Coesão, Coerência e Temas Atuais', caps: ['Cap. 1 - Projeto de Texto', 'Cap. 2 - Evitando Clichês', 'Cap. 3 - Análise de Temas', 'Cap. 4 - Revisão Gramatical', `Simulado Módulo ${nextModNum}`] }
+        ]
+      };
+
+      const subjOptions = bank[subjId];
+      if (subjOptions && subjOptions.length) {
+        const chosen = subjOptions[(nextModNum - 2) % subjOptions.length];
+        return {
+          trilhaHeader: `Módulo ${nextModNum}: ${chosen.header}`,
+          nodes: chosen.caps,
+          profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: ${chosen.header} (${grade})</h4><p>Neste Módulo ${nextModNum} de ${cleanName}, você vai avançar por: <strong>${chosen.caps.slice(0, 4).join(' • ')}</strong>.</p><p>Use o Tutor IA em cada estação para praticar passo a passo!</p>`
+        };
+      }
+
+      return {
+        trilhaHeader: `Módulo ${nextModNum}: Aprofundamento em ${cleanName}`,
+        nodes: [
+          `Cap. ${((nextModNum - 1) * 4) + 1} - Novos Conceitos`,
+          `Cap. ${((nextModNum - 1) * 4) + 2} - Aplicações`,
+          `Cap. ${((nextModNum - 1) * 4) + 3} - Problemas Práticos`,
+          `Cap. ${((nextModNum - 1) * 4) + 4} - Revisão Guiada`,
+          `Simulado Módulo ${nextModNum}`
+        ],
+        profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: Módulo ${nextModNum} de ${cleanName} (${grade})</h4><p>Sequência avançada de ${cleanName} adaptada para ${grade}. Envie dúvidas ou fotos do seu livro em qualquer estação!</p>`
+      };
+    }
+
+    async function advanceToNextModule() {
+      if (isGeneratingNextModule) return;
+      const subjId = currentSubject;
+      const st = ensureModule1Snapshot(subjId);
+      const curMod = st.currentModule || 1;
+      const nextModNum = curMod + 1;
+
+      if (st.modules[nextModNum]) {
+        st.viewingModule = nextModNum;
+        saveSubjectModulesState();
+        selectSubject(subjId);
+        return;
+      }
+
+      isGeneratingNextModule = true;
+      const bannerEl = document.getElementById('moduleAdvanceBanner');
+      if (bannerEl) {
+        bannerEl.classList.remove('hidden');
+        bannerEl.innerHTML = `<div class="text-sm font-extrabold text-blue-700 dark:text-blue-300 animate-pulse">⏳ Montando o <strong>Módulo ${nextModNum}</strong> com novos capítulos da sequência de ${familyConfig.childGrade || 'sua série'}...</div>`;
+      }
+
+      const subjectLabel = (ALL_SUBJECTS_CATALOG.find(c => c.id === subjId)?.label || subjId).replace(/^[^\wÀ-ÿ]+\s*/, '');
+      const gradeLbl = familyConfig.childGrade || '1ª Série';
+      const materialLbl = familyConfig.material || 'BNCC';
+      const previousModulesSummary = Object.keys(st.modules).sort((a, b) => Number(a) - Number(b)).map(k => {
+        const m = st.modules[k];
+        return `Módulo ${k} (${m.trilhaHeader}): ${(m.nodes || []).join(', ')}`;
+      }).join(' | ');
+
+      let nextModuleData = null;
+      try {
+        const prompt = `Você é coordenador pedagógico de ${subjectLabel} para ${gradeLbl} (${materialLbl}).
+O aluno já concluiu: ${previousModulesSummary}.
+Crie o Módulo ${nextModNum} com os PRÓXIMOS 4 capítulos da sequência natural do ano escolar (sem repetir assuntos já estudados!) mais 1 Simulado final.
+Retorne EXCLUSIVAMENTE um JSON válido, sem markdown:
+{"trilhaHeader":"Módulo ${nextModNum}: Título Curto do Bloco","nodes":["Cap. X - Tema 1","Cap. Y - Tema 2","Cap. Z - Tema 3","Cap. W - Tema 4","Simulado Módulo ${nextModNum}"],"profHtml":"<h4 class='font-extrabold text-blue-700 dark:text-blue-400 text-lg'>Resumo do Módulo ${nextModNum}</h4><p>Explicação clara em 3 pontos dos novos capítulos.</p>"}`;
+
+        const res = await fetch(EDGE_GEMINI_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            systemPrompt: prompt,
+            userText: `Gere o Módulo ${nextModNum} de ${subjectLabel} para ${gradeLbl}.`,
+            jsonMode: true,
+            timeoutMs: 15000
+          })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json.reply) {
+          const parsed = JSON.parse(String(json.reply).replace(/```json|```/gi, '').trim());
+          if (parsed && parsed.trilhaHeader && Array.isArray(parsed.nodes) && parsed.nodes.length >= 4) {
+            const normalizedNodes = parsed.nodes.slice(0, 5).map(n => String(n));
+            while (normalizedNodes.length < 5) {
+              normalizedNodes.push(normalizedNodes.length === 4 ? `Simulado Módulo ${nextModNum}` : `Cap. Extra ${normalizedNodes.length + 1}`);
+            }
+            nextModuleData = {
+              trilhaHeader: String(parsed.trilhaHeader).startsWith('Módulo') ? parsed.trilhaHeader : `Módulo ${nextModNum}: ${parsed.trilhaHeader}`,
+              nodes: normalizedNodes,
+              profHtml: parsed.profHtml || `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">${parsed.trilhaHeader}</h4><p>Capítulos: ${normalizedNodes.slice(0, 4).join(' • ')}</p>`
+            };
+          }
+        }
+      } catch (e) {
+        console.warn('Fallback na geração de módulo contínuo:', e);
+      }
+
+      if (!nextModuleData) {
+        nextModuleData = buildFallbackNextModule(subjId, nextModNum);
+      }
+
+      if (st.modules[curMod]) st.modules[curMod].completed = true;
+      st.modules[nextModNum] = {
+        ...nextModuleData,
+        videoId: null,
+        videoTitle: `🎥 Aula Expressa: <strong>${nextModuleData.trilhaHeader}</strong>`,
+        completed: false
+      };
+      st.currentModule = nextModNum;
+      st.viewingModule = nextModNum;
+      subjectProgress[subjId] = 1;
+
+      saveSubjectModulesState();
+      localStorage.setItem('aj_progress', JSON.stringify(subjectProgress));
+      syncStudentToCloud({ progresso_trilha: buildProgressCloudPayload() });
+
+      isGeneratingNextModule = false;
+      selectSubject(subjId);
+    }
+
+    function renderModulePills(subjId) {
+      const container = document.getElementById('moduleSwitcherPills');
+      if (!container) return;
+      const st = ensureModule1Snapshot(subjId);
+      const activeMod = st.currentModule || 1;
+      const viewMod = st.viewingModule || activeMod;
+      const activeLevel = subjectProgress[subjId] || 1;
+
+      const modNumbers = Object.keys(st.modules).map(Number).filter(n => !isNaN(n)).sort((a, b) => a - b);
+      let html = modNumbers.map(num => {
+        const isCurrentView = num === viewMod;
+        const isDone = num < activeMod || (num === activeMod && activeLevel > 5);
+        const icon = isDone ? '🏆' : '⭐';
+        const cls = isCurrentView
+          ? 'px-3 py-1.5 rounded-full text-xs font-extrabold bg-blue-600 text-white shadow transition'
+          : 'px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 transition';
+        return `<button type="button" onclick="switchSubjectModule(${num})" class="${cls}">${icon} Módulo ${num}</button>`;
+      }).join('');
+
+      if (activeLevel > 5) {
+        html += `<button type="button" onclick="advanceToNextModule()" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition animate-pulse">+ 🚀 Módulo ${activeMod + 1}</button>`;
+      }
+      container.innerHTML = html;
+    }
+
     // Desenha a Trilha Duolingo conforme o progresso atual
     function renderTrail() {
-      const level = subjectProgress[currentSubject] || 1;
-      const names = SUBJECT_DATA[currentSubject].nodes;
+      const st = ensureModule1Snapshot(currentSubject);
+      const activeMod = st.currentModule || 1;
+      const viewMod = st.viewingModule || activeMod;
+      const level = getEffectiveTrailLevel(currentSubject);
+      const effectiveData = getEffectiveSubjectData(currentSubject);
+      const names = effectiveData.nodes || SUBJECT_DATA[currentSubject].nodes;
       const container = document.getElementById('duoPathContainer');
       const offsets = ['', 'ml-14', '-ml-14', 'ml-10', ''];
+
+      renderModulePills(currentSubject);
 
       let html = '';
       for (let i = 1; i <= 5; i++) {
@@ -1446,18 +1737,56 @@
         }
       }
       container.innerHTML = html;
+
+      const advanceBanner = document.getElementById('moduleAdvanceBanner');
+      if (advanceBanner) {
+        if (level > 5) {
+          const nextNum = viewMod + 1;
+          const alreadyHasNext = Boolean(st.modules[nextNum]);
+          advanceBanner.classList.remove('hidden');
+          advanceBanner.innerHTML = alreadyHasNext
+            ? `
+              <div class="text-base font-extrabold text-emerald-700 dark:text-emerald-300">🏆 Módulo ${viewMod} Concluído!</div>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Você já desbloqueou a continuação desta matéria. Clique abaixo para continuar evoluindo!</p>
+              <button type="button" onclick="switchSubjectModule(${nextNum})" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm shadow-lg transition">
+                Ir para o Módulo ${nextNum} &rarr;
+              </button>
+            `
+            : `
+              <div class="text-base font-extrabold text-emerald-700 dark:text-emerald-300">🏆 Parabéns! Você zerou o Módulo ${viewMod}!</div>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Quer continuar avançando? A IA prepara automaticamente os próximos 4 capítulos + Simulado da sua série!</p>
+              <button type="button" onclick="advanceToNextModule()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-blue-600 hover:from-emerald-500 hover:to-blue-500 text-white font-extrabold text-sm shadow-lg transition">
+                🚀 Desbloquear Módulo ${nextNum} (Novos Capítulos)
+              </button>
+            `;
+        } else {
+          advanceBanner.classList.add('hidden');
+        }
+      }
     }
 
     function openCurrentStation() {
+      const st = ensureModule1Snapshot(currentSubject);
+      st.viewingModule = st.currentModule || 1;
+      saveSubjectModulesState();
       const level = subjectProgress[currentSubject] || 1;
       const stepToOpen = level > 5 ? 5 : level;
+      selectSubject(currentSubject);
       openStudyModal(stepToOpen);
     }
 
     function resetProgress() {
-      subjectProgress = {};
+      const subjLabel = ALL_SUBJECTS_CATALOG.find(c => c.id === currentSubject)?.label || currentSubject;
+      const activeMod = getActiveModuleNumber(currentSubject);
+      if (!confirm(`Deseja reiniciar o Módulo ${activeMod} de ${subjLabel} para a Estação 1? (As demais matérias serão mantidas)`)) return;
+      const st = ensureModule1Snapshot(currentSubject);
+      st.viewingModule = activeMod;
+      if (st.modules[activeMod]) st.modules[activeMod].completed = false;
+      subjectProgress[currentSubject] = 1;
+      saveSubjectModulesState();
       localStorage.setItem('aj_progress', JSON.stringify(subjectProgress));
-      renderTrail();
+      syncStudentToCloud({ progresso_trilha: buildProgressCloudPayload() });
+      selectSubject(currentSubject);
     }
 
     // Catálogo completo de matérias possíveis na série
@@ -2087,7 +2416,7 @@
     // Alternar Disciplinas na Trilha (ATUALIZA TUDO!)
     function selectSubject(sub) {
       currentSubject = sub;
-      const data = SUBJECT_DATA[sub];
+      const data = getEffectiveSubjectData(sub);
 
       document.getElementById('bannerBadge').innerText = data.badge;
       document.getElementById('bannerTitle').innerText = data.bannerTitle;
@@ -2161,9 +2490,11 @@
     const inAppLessonCache = {};
 
     async function startVideo() {
-      const data = SUBJECT_DATA[currentSubject] || {};
+      const data = getEffectiveSubjectData(currentSubject);
+      const viewMod = getViewingModuleNumber(currentSubject);
+      const bucketKey = getStationBucketKey(currentSubject, viewMod);
       const chapterTitle = (data.nodes && data.nodes[activeModalStep - 1] ? data.nodes[activeModalStep - 1] : `Estação ${activeModalStep}`).replace(' (Clique aqui!)', '');
-      const stData = (STATION_QUESTIONS[currentSubject] && STATION_QUESTIONS[currentSubject][activeModalStep]) || { title: chapterTitle };
+      const stData = (STATION_QUESTIONS[bucketKey] && STATION_QUESTIONS[bucketKey][activeModalStep]) || { title: chapterTitle };
       const playerWrap = document.getElementById('youtubePlayerWrap');
       const player = document.getElementById('youtubePlayer');
       const fallback = document.getElementById('youtubeSearchFallback');
@@ -2185,7 +2516,7 @@
         const lessonTitle = `${subjectLabel}: ${stData.title || data.bannerTitle || 'Aula do Capítulo'}`;
         if (fbTitle) fbTitle.innerText = lessonTitle;
 
-        const cacheKey = `${currentSubject}_${activeModalStep}_${familyConfig.gradeCode || ''}`;
+        const cacheKey = `${currentSubject}_m${viewMod}_${activeModalStep}_${familyConfig.gradeCode || ''}`;
         if (inAppLessonCache[cacheKey]) {
           contentBox.innerHTML = inAppLessonCache[cacheKey];
           return;
@@ -2300,16 +2631,19 @@
       };
     }
 
-    async function ensureStationQuestion(subjId, step, chapterTitle) {
-      if (!STATION_QUESTIONS[subjId]) STATION_QUESTIONS[subjId] = {};
-      if (STATION_QUESTIONS[subjId][step]) return STATION_QUESTIONS[subjId][step];
+    async function ensureStationQuestion(subjId, step, chapterTitle, modNumOverride) {
+      const modNum = modNumOverride || getViewingModuleNumber(subjId);
+      const bucketKey = getStationBucketKey(subjId, modNum);
+      if (!STATION_QUESTIONS[bucketKey]) STATION_QUESTIONS[bucketKey] = {};
+      if (STATION_QUESTIONS[bucketKey][step]) return STATION_QUESTIONS[bucketKey][step];
 
       const cache = JSON.parse(localStorage.getItem('aj_generated_questions') || '{}');
-      const cacheKey = `${familyConfig.gradeCode || '1em'}_${subjId}_${step}`;
+      const modSuffix = modNum > 1 ? `_m${modNum}` : '';
+      const cacheKey = `${familyConfig.gradeCode || '1em'}_${subjId}${modSuffix}_${step}`;
       if (cache[cacheKey]) {
         const cached = cache[cacheKey];
         cached.regex = new RegExp(cached.keywordsPattern || '$^', 'i');
-        STATION_QUESTIONS[subjId][step] = cached;
+        STATION_QUESTIONS[bucketKey][step] = cached;
         return cached;
       }
 
@@ -2332,7 +2666,7 @@ Retorne APENAS um JSON válido sem markdown neste formato:
           },
           body: JSON.stringify({
             systemPrompt: prompt,
-            userText: `Gere a questão de ${subjectLabel} (${gradeLbl}) sobre ${chapterTitle}.`
+            userText: `Gere a questão de ${subjectLabel} (${gradeLbl}, Módulo ${modNum}) sobre ${chapterTitle}.`
           })
         });
         const json = await res.json();
@@ -2352,7 +2686,7 @@ Retorne APENAS um JSON válido sem markdown neste formato:
             praise: parsed.praise || `<strong>Excelente, ${firstName}!! 🎯</strong>`,
             msg: `🎉 ${chapterTitle} concluído com sucesso! +100 XP!`
           };
-          STATION_QUESTIONS[subjId][step] = stObj;
+          STATION_QUESTIONS[bucketKey][step] = stObj;
           cache[cacheKey] = { ...stObj, regex: undefined };
           localStorage.setItem('aj_generated_questions', JSON.stringify(cache));
           return stObj;
@@ -2362,7 +2696,7 @@ Retorne APENAS um JSON válido sem markdown neste formato:
       }
 
       const fb = buildStationFallback(subjId, step, chapterTitle);
-      STATION_QUESTIONS[subjId][step] = fb;
+      STATION_QUESTIONS[bucketKey][step] = fb;
       return fb;
     }
 
@@ -2401,12 +2735,14 @@ Retorne APENAS um JSON válido sem markdown neste formato:
     // Modal de Estudo (Carrega exatamente a matéria E a estação selecionada)
     async function openStudyModal(step) {
       activeModalStep = step;
-      const data = SUBJECT_DATA[currentSubject];
+      const viewMod = getViewingModuleNumber(currentSubject);
+      const bucketKey = getStationBucketKey(currentSubject, viewMod);
+      const data = getEffectiveSubjectData(currentSubject);
       const chapterTitle = (data.nodes && data.nodes[step - 1] ? data.nodes[step - 1] : `Estação ${step}`).replace(' (Clique aqui!)', '');
-      const hasStatic = Boolean(STATION_QUESTIONS[currentSubject] && STATION_QUESTIONS[currentSubject][step]);
+      const hasStatic = Boolean(STATION_QUESTIONS[bucketKey] && STATION_QUESTIONS[bucketKey][step]);
 
-      document.getElementById('modalSubtitle').innerText = `Trilha • Estação ${step} de 5`;
-      document.getElementById('modalSubjectTitle').innerText = hasStatic ? STATION_QUESTIONS[currentSubject][step].title : chapterTitle;
+      document.getElementById('modalSubtitle').innerText = `Módulo ${viewMod} • Estação ${step} de 5`;
+      document.getElementById('modalSubjectTitle').innerText = hasStatic ? STATION_QUESTIONS[bucketKey][step].title : chapterTitle;
       document.getElementById('modalProfContent').innerHTML = data.profHtml;
       document.getElementById('modalVideoTitle').innerHTML = data.videoTitle;
       const videoLinkEl = document.getElementById('modalVideoLink');
@@ -2434,7 +2770,7 @@ Retorne APENAS um JSON válido sem markdown neste formato:
       document.getElementById('studyModal').classList.remove('hidden');
       startFocusMonitor();
 
-      const stData = await ensureStationQuestion(currentSubject, step, chapterTitle);
+      const stData = await ensureStationQuestion(currentSubject, step, chapterTitle, viewMod);
       if (activeModalStep !== step) return;
       document.getElementById('modalSubjectTitle').innerText = stData.title;
       document.getElementById('modalQuestion').innerText = stData.q;
@@ -2462,7 +2798,8 @@ Retorne APENAS um JSON válido sem markdown neste formato:
     }
 
     function openNodeLocked(step) {
-      const title = SUBJECT_DATA[currentSubject].nodes[step - 1];
+      const data = getEffectiveSubjectData(currentSubject);
+      const title = (data.nodes && data.nodes[step - 1]) || `Estação ${step}`;
       alert(`🔒 Estação Bloqueada: ${title}\nAcerte a questão da estação ativa para desbloquear esta fase!`);
     }
 
@@ -2690,8 +3027,11 @@ REGRAS OBRIGATÓRIAS:
       }
 
       const chat = document.getElementById('modalChat');
-      const chapterTitle = (SUBJECT_DATA[currentSubject]?.nodes?.[activeModalStep - 1] || `Estação ${activeModalStep}`).replace(' (Clique aqui!)', '');
-      const stData = (STATION_QUESTIONS[currentSubject] && STATION_QUESTIONS[currentSubject][activeModalStep]) || buildStationFallback(currentSubject, activeModalStep, chapterTitle);
+      const viewMod = getViewingModuleNumber(currentSubject);
+      const bucketKey = getStationBucketKey(currentSubject, viewMod);
+      const dataEff = getEffectiveSubjectData(currentSubject);
+      const chapterTitle = (dataEff?.nodes?.[activeModalStep - 1] || `Estação ${activeModalStep}`).replace(' (Clique aqui!)', '');
+      const stData = (STATION_QUESTIONS[bucketKey] && STATION_QUESTIONS[bucketKey][activeModalStep]) || buildStationFallback(currentSubject, activeModalStep, chapterTitle);
 
       // Mostra balão do aluno (com foto se houver)
       let userBubbleHtml = '';
@@ -2819,8 +3159,16 @@ REGRAS OBRIGATÓRIAS:
     }
 
     function unlockNextStation(stData) {
-      if ((subjectProgress[currentSubject] || 1) === activeModalStep) {
+      const stMod = ensureModule1Snapshot(currentSubject);
+      const activeMod = stMod.currentModule || 1;
+      const viewMod = stMod.viewingModule || activeMod;
+
+      if (viewMod === activeMod && (subjectProgress[currentSubject] || 1) === activeModalStep) {
         subjectProgress[currentSubject] = activeModalStep + 1;
+        if (subjectProgress[currentSubject] > 5 && stMod.modules[activeMod]) {
+          stMod.modules[activeMod].completed = true;
+          saveSubjectModulesState();
+        }
         localStorage.setItem('aj_progress', JSON.stringify(subjectProgress));
         renderTrail();
 
@@ -2846,7 +3194,7 @@ REGRAS OBRIGATÓRIAS:
         }
 
         syncStudentToCloud({
-          progresso_trilha: subjectProgress,
+          progresso_trilha: buildProgressCloudPayload(),
           missoes_concluidas: missionsDone,
           ultimo_relatorio: reportPayload,
           cronograma_agenda: agendaState
@@ -2861,14 +3209,20 @@ REGRAS OBRIGATÓRIAS:
       const nextBtnText = activeModalStep < 5
         ? `🚀 Ver Estação ${activeModalStep + 1} Desbloqueada na Trilha →`
         : `🏆 Ver Trilha Zerada e Troféu! →`;
+      const advanceBtnHtml = (activeModalStep === 5 && viewMod === activeMod)
+        ? `<button onclick="closeStudyModal(); advanceToNextModule();" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs sm:text-sm shadow-md transition whitespace-nowrap">🚀 Avançar p/ Módulo ${activeMod + 1} →</button>`
+        : '';
 
       const successBox = document.getElementById('modalSuccess');
       successBox.innerHTML = `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span>${stData.msg}</span>
-          <button onclick="closeStudyModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-md transition whitespace-nowrap">
-            ${nextBtnText}
-          </button>
+          <div class="flex flex-wrap gap-2">
+            ${advanceBtnHtml}
+            <button onclick="closeStudyModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-md transition whitespace-nowrap">
+              ${nextBtnText}
+            </button>
+          </div>
         </div>
       `;
       successBox.classList.remove('hidden');
