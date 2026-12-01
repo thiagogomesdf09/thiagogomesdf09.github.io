@@ -394,9 +394,9 @@
           <button onclick="toggleAgendaPanel('formExamPanel')" class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow transition">
             + Cadastrar Prova / Meta
           </button>
-          <label class="cursor-pointer px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+          <label class="cursor-pointer px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5" title="Aceita cronograma do ano inteiro. Novos arquivos são somados aos atuais sem duplicar.">
             <span>📄 Carregar Cronograma (PDF/Foto/.ics)</span>
-            <input type="file" id="schoolScheduleFileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.ics,.txt,.csv" class="hidden" onchange="handleSchoolScheduleUpload(event)">
+            <input type="file" id="schoolScheduleFileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.ics,.txt,.csv" multiple class="hidden" onchange="handleSchoolScheduleUpload(event)">
           </label>
           <button onclick="toggleAgendaPanel('linkCalendarPanel')" class="px-3.5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-sm border border-slate-300 dark:border-slate-700 transition">
             🔗 Linkar Agenda da Escola
@@ -478,9 +478,15 @@
 
       <!-- Lista de Provas & Eventos Importados -->
       <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="font-extrabold text-base text-slate-900 dark:text-white">📌 Próximas Provas e Datas da Escola</h3>
-          <span class="text-xs text-slate-500 dark:text-slate-400">Sincronizado na nuvem entre Pai e Filho</span>
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">📌 Próximas Provas e Datas da Escola</h3>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Upload incremental (novos arquivos somam sem apagar os anteriores) • Sincronizado na nuvem</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div id="agendaExamsFilterPills" class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"></div>
+            <button id="btnClearAllExams" onclick="clearAllAgendaExams()" class="hidden px-2.5 py-1 rounded-lg text-xs font-bold text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition">🗑️ Limpar tudo</button>
+          </div>
         </div>
         <div id="agendaExamsList" class="space-y-2.5"></div>
       </div>
@@ -2833,7 +2839,7 @@ REGRAS OBRIGATÓRIAS:
         };
         localStorage.setItem('aj_last_report', JSON.stringify(reportPayload));
 
-        const todayIso = new Date().toISOString().slice(0, 10);
+        const todayIso = formatLocalISO(new Date());
         if (!agendaState.completedDays.includes(todayIso)) {
           agendaState.completedDays.push(todayIso);
           localStorage.setItem('aj_agenda_state', JSON.stringify(agendaState));
@@ -3092,7 +3098,25 @@ REGRAS OBRIGATÓRIAS:
     }
 
     // ==================== AGENDA & CRONOGRAMA INTELIGENTE ====================
+    function formatLocalISO(d) {
+      const dt = d instanceof Date ? d : new Date(d);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function escapeAgendaHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     let agendaView = 'hoje';
+    let selectedAgendaYear = new Date().getFullYear();
+    let selectedAgendaMonth = new Date().getMonth(); // 0..11
+    let selectedAgendaDayIso = formatLocalISO(new Date());
+    let agendaExamsFilterMode = 'all'; // 'all' | 'month'
+
     let agendaState = JSON.parse(localStorage.getItem('aj_agenda_state') || 'null') || {
       exams: [],
       schoolCalendarUrl: '',
@@ -3103,6 +3127,77 @@ REGRAS OBRIGATÓRIAS:
       localStorage.setItem('aj_agenda_state', JSON.stringify(agendaState));
       syncStudentToCloud({ cronograma_agenda: agendaState });
       renderAgenda();
+    }
+
+    function changeAgendaMonth(delta) {
+      const target = new Date(selectedAgendaYear, selectedAgendaMonth + delta, 1);
+      selectedAgendaYear = target.getFullYear();
+      selectedAgendaMonth = target.getMonth();
+      const now = new Date();
+      if (selectedAgendaYear === now.getFullYear() && selectedAgendaMonth === now.getMonth()) {
+        selectedAgendaDayIso = formatLocalISO(now);
+      } else {
+        selectedAgendaDayIso = `${selectedAgendaYear}-${String(selectedAgendaMonth + 1).padStart(2, '0')}-01`;
+      }
+      renderAgenda();
+    }
+
+    function setAgendaMonthYear(year, month) {
+      const y = parseInt(year, 10);
+      const m = parseInt(month, 10);
+      if (!isNaN(y)) selectedAgendaYear = y;
+      if (!isNaN(m) && m >= 0 && m <= 11) selectedAgendaMonth = m;
+      const now = new Date();
+      if (selectedAgendaYear === now.getFullYear() && selectedAgendaMonth === now.getMonth()) {
+        selectedAgendaDayIso = formatLocalISO(now);
+      } else {
+        selectedAgendaDayIso = `${selectedAgendaYear}-${String(selectedAgendaMonth + 1).padStart(2, '0')}-01`;
+      }
+      renderAgenda();
+    }
+
+    function goToCurrentAgendaMonth() {
+      const now = new Date();
+      selectedAgendaYear = now.getFullYear();
+      selectedAgendaMonth = now.getMonth();
+      selectedAgendaDayIso = formatLocalISO(now);
+      renderAgenda();
+    }
+
+    function selectAgendaDay(iso) {
+      selectedAgendaDayIso = iso;
+      renderAgenda();
+    }
+
+    function jumpToAgendaMonthByIso(iso) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) {
+        selectedAgendaYear = parseInt(iso.slice(0, 4), 10);
+        selectedAgendaMonth = parseInt(iso.slice(5, 7), 10) - 1;
+        selectedAgendaDayIso = iso;
+      }
+      switchAgendaView('mes');
+    }
+
+    function openExamModalForDate(iso) {
+      const panel = document.getElementById('formExamPanel');
+      const dateInput = document.getElementById('examDateInput');
+      if (panel) panel.classList.remove('hidden');
+      if (dateInput && iso) dateInput.value = iso;
+      const titleInput = document.getElementById('examTitleInput');
+      if (titleInput) titleInput.focus();
+    }
+
+    function setAgendaExamsFilterMode(mode) {
+      agendaExamsFilterMode = mode === 'month' ? 'month' : 'all';
+      renderAgenda();
+    }
+
+    function clearAllAgendaExams() {
+      const total = (agendaState.exams || []).length;
+      if (!total) return;
+      if (!confirm(`Tem certeza que deseja apagar todas as ${total} prova(s)/evento(s) da agenda?`)) return;
+      agendaState.exams = [];
+      saveAgendaState();
     }
 
     function toggleAgendaPanel(panelId) {
@@ -3167,7 +3262,7 @@ REGRAS OBRIGATÓRIAS:
       for (let i = 0; i < 7; i++) {
         const d = new Date(monday);
         d.setDate(monday.getDate() + i);
-        const iso = d.toISOString().slice(0, 10);
+        const iso = formatLocalISO(d);
 
         const dayExams = (agendaState.exams || []).filter(e => e.date === iso);
         // Revisão automática 1 ou 3 dias antes de prova
@@ -3190,7 +3285,7 @@ REGRAS OBRIGATÓRIAS:
           subjects: subjectsForDay,
           isRevision: revisionSubjects.length > 0,
           dayExams,
-          isToday: iso === new Date().toISOString().slice(0, 10),
+          isToday: iso === formatLocalISO(new Date()),
           isDone: (agendaState.completedDays || []).includes(iso)
         });
       }
@@ -3217,17 +3312,25 @@ REGRAS OBRIGATÓRIAS:
         return;
       }
 
-      agendaState.exams.push({
-        id: 'ex_' + Date.now(),
+      const mergeResult = mergeAgendaExamsIncremental([{
+        id: 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         subjectId,
         subjectLabel: getSubjectMeta(subjectId).label,
         title,
         date,
         urgency,
         source: 'manual'
-      });
+      }]);
       document.getElementById('examTitleInput').value = '';
       document.getElementById('formExamPanel').classList.add('hidden');
+      if (mergeResult.added === 0 && mergeResult.updated === 0) {
+        alert('ℹ️ Essa prova/meta já está cadastrada nesta data!');
+      }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        selectedAgendaYear = parseInt(date.slice(0, 4), 10);
+        selectedAgendaMonth = parseInt(date.slice(5, 7), 10) - 1;
+        selectedAgendaDayIso = date;
+      }
       saveAgendaState();
     }
 
@@ -3236,44 +3339,92 @@ REGRAS OBRIGATÓRIAS:
       saveAgendaState();
     }
 
+    function normalizeAgendaText(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^\w\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     function guessSubjectIdFromText(text) {
-      const t = (text || '').toLowerCase();
+      const t = normalizeAgendaText(text);
       for (const item of ALL_SUBJECTS_CATALOG) {
-        const clean = item.label.replace(/^[^\wÀ-ÿ]+\s*/, '').toLowerCase();
-        if (t.includes(clean) || t.includes(item.id)) return item.id;
+        const clean = normalizeAgendaText(item.label.replace(/^[^\wÀ-ÿ]+\s*/, ''));
+        if ((clean && t.includes(clean)) || (item.id && new RegExp(`\\b${item.id}\\b`).test(t))) {
+          return item.id;
+        }
       }
-      if (t.includes('matem')) return 'mat';
+      if (t.includes('matem') || t.includes('algebr') || t.includes('geometr')) return 'mat';
       if (t.includes('portug') || t.includes('gramat') || t.includes('literat')) return 'por';
       if (t.includes('quimi')) return 'qui';
       if (t.includes('fisic')) return 'fis';
-      if (t.includes('biolo') || t.includes('cienc')) return 'bio';
+      if (t.includes('biolo')) return 'bio';
+      if (t.includes('cienc')) return 'cie';
       if (t.includes('histo')) return 'his';
       if (t.includes('geogr')) return 'geo';
       if (t.includes('ingl')) return 'ing';
       if (t.includes('redac')) return 'red';
       if (t.includes('arte')) return 'art';
-      if (t.includes('sociol')) return 'soc';
+      if (t.includes('sociol') || t.includes('filosof')) return 'soc';
       return (activeSubjects && activeSubjects[0]) || 'mat';
     }
 
+    function normalizeScheduleDate(rawDate, fallbackYear) {
+      const s = String(rawDate || '').trim();
+      const yrFallback = fallbackYear || new Date().getFullYear();
+      let y, m, d;
+      let match = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (match) {
+        y = parseInt(match[1], 10);
+        m = parseInt(match[2], 10);
+        d = parseInt(match[3], 10);
+      } else {
+        match = s.match(/^(\d{1,2})[-/](\d{1,2})(?:[-/](\d{2,4}))?/);
+        if (!match) return null;
+        d = parseInt(match[1], 10);
+        m = parseInt(match[2], 10);
+        if (match[3]) {
+          y = parseInt(match[3], 10);
+          if (y < 100) y += 2000;
+        } else {
+          y = yrFallback;
+        }
+      }
+      if (m < 1 || m > 12 || d < 1 || d > 31 || y < 2000 || y > 2100) return null;
+      const dt = new Date(y, m - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
     function parseICSContent(icsText) {
+      const unfolded = String(icsText || '').replace(/\r?\n[ \t]/g, '');
       const events = [];
-      const blocks = icsText.split('BEGIN:VEVENT');
+      const blocks = unfolded.split('BEGIN:VEVENT');
       for (let i = 1; i < blocks.length; i++) {
         const b = blocks[i];
         const sumMatch = b.match(/SUMMARY[^:]*:([^\r\n]+)/i);
         const dtMatch = b.match(/DTSTART[^:]*:(\d{4})(\d{2})(\d{2})/i);
         if (sumMatch && dtMatch) {
-          const title = sumMatch[1].trim();
-          const date = `${dtMatch[1]}-${dtMatch[2]}-${dtMatch[3]}`;
+          const title = sumMatch[1]
+            .replace(/\\n/gi, ' ')
+            .replace(/\\,/g, ',')
+            .replace(/\\;/g, ';')
+            .replace(/\\\\/g, '\\')
+            .trim();
+          const date = normalizeScheduleDate(`${dtMatch[1]}-${dtMatch[2]}-${dtMatch[3]}`);
+          if (!date || !title) continue;
           const subjectId = guessSubjectIdFromText(title);
+          const normTitle = normalizeAgendaText(title);
           events.push({
-            id: 'ics_' + Date.now() + '_' + i,
+            id: 'ics_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) + '_' + i,
             subjectId,
             subjectLabel: getSubjectMeta(subjectId).label,
             title,
             date,
-            urgency: title.toLowerCase().includes('prova') || title.toLowerCase().includes('recuper') ? 'urgente' : 'atencao',
+            urgency: normTitle.includes('prova') || normTitle.includes('recuper') || normTitle.includes('simulado') ? 'urgente' : 'atencao',
             source: 'ics'
           });
         }
@@ -3281,87 +3432,233 @@ REGRAS OBRIGATÓRIAS:
       return events;
     }
 
+    function extractJsonArrayFromReply(rawReply) {
+      let cleaned = String(rawReply || '').replace(/```json|```/gi, '').trim();
+      const firstBracket = cleaned.indexOf('[');
+      if (firstBracket === -1) throw new Error('Resposta da IA sem lista JSON');
+      cleaned = cleaned.slice(firstBracket);
+      const lastBracket = cleaned.lastIndexOf(']');
+      if (lastBracket !== -1) {
+        const candidate = cleaned.slice(0, lastBracket + 1);
+        try {
+          const parsed = JSON.parse(candidate);
+          if (Array.isArray(parsed)) return parsed;
+        } catch (_) {}
+      }
+      // Recupera itens completos caso um cronograma anual gigante tenha cortado no último item
+      const lastObjEnd = cleaned.lastIndexOf('}');
+      if (lastObjEnd > 0) {
+        const recovered = cleaned.slice(0, lastObjEnd + 1).replace(/,\s*$/, '') + ']';
+        const parsed = JSON.parse(recovered);
+        if (Array.isArray(parsed)) return parsed;
+      }
+      throw new Error('JSON inválido retornado pela IA');
+    }
+
+    function mergeAgendaExamsIncremental(incomingExams) {
+      if (!Array.isArray(agendaState.exams)) agendaState.exams = [];
+      const urgencyRank = { normal: 1, atencao: 2, urgente: 3 };
+      const existingMap = new Map();
+
+      agendaState.exams.forEach(ex => {
+        const titleKey = normalizeAgendaText(ex.title);
+        const keyStrict = `${ex.date || ''}|${ex.subjectId || ''}|${titleKey}`;
+        const keyTitle = `${ex.date || ''}|${titleKey}`;
+        existingMap.set(keyStrict, ex);
+        existingMap.set(keyTitle, ex);
+      });
+
+      let added = 0;
+      let updated = 0;
+      let skippedDuplicates = 0;
+      const importedDates = [];
+
+      incomingExams.forEach((raw, idx) => {
+        const date = normalizeScheduleDate(raw.date);
+        if (!date) return;
+        const subjectId = raw.subjectId || guessSubjectIdFromText(`${raw.subject || ''} ${raw.title || ''}`);
+        const subjectLabel = raw.subjectLabel || getSubjectMeta(subjectId).label;
+        const rawTitle = String(raw.title || 'Avaliação').trim();
+        const subjClean = normalizeAgendaText(raw.subject || subjectLabel.replace(/^[^\wÀ-ÿ]+\s*/, ''));
+        const titleNorm = normalizeAgendaText(rawTitle);
+        const title = (raw.subject && subjClean && !titleNorm.includes(subjClean))
+          ? `${String(raw.subject).trim()}: ${rawTitle}`
+          : rawTitle;
+        const urgency = ['normal', 'atencao', 'urgente'].includes(raw.urgency) ? raw.urgency : 'atencao';
+
+        const finalNorm = normalizeAgendaText(title);
+        const keyStrict = `${date}|${subjectId}|${finalNorm}`;
+        const keyTitle = `${date}|${finalNorm}`;
+        const existing = existingMap.get(keyStrict) || existingMap.get(keyTitle);
+
+        if (existing) {
+          if ((urgencyRank[urgency] || 0) > (urgencyRank[existing.urgency] || 0)) {
+            existing.urgency = urgency;
+            updated++;
+          } else {
+            skippedDuplicates++;
+          }
+          return;
+        }
+
+        const entry = {
+          id: raw.id || ('ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) + '_' + idx),
+          subjectId,
+          subjectLabel,
+          title,
+          date,
+          urgency,
+          source: raw.source || 'arquivo-ia'
+        };
+        agendaState.exams.push(entry);
+        existingMap.set(keyStrict, entry);
+        existingMap.set(keyTitle, entry);
+        added++;
+        importedDates.push(date);
+      });
+
+      importedDates.sort();
+      return {
+        added,
+        updated,
+        skippedDuplicates,
+        total: agendaState.exams.length,
+        firstDate: importedDates[0] || null
+      };
+    }
+
+    async function extractScheduleWithAI(payload) {
+      const res = await fetch(EDGE_GEMINI_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify({
+          ...payload,
+          timeoutMs: 35000,
+          longOutput: true,
+          jsonMode: true
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) {
+        throw new Error(data.error || `Erro HTTP ${res.status}`);
+      }
+      return extractJsonArrayFromReply(data.reply);
+    }
+
     async function handleSchoolScheduleUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
       const statusBox = document.getElementById('agendaImportStatus');
       statusBox.classList.remove('hidden');
-      statusBox.innerHTML = `⏳ Lendo <strong>${file.name}</strong> e extraindo datas de provas e aulas...`;
+
+      let totalAdded = 0;
+      let totalUpdated = 0;
+      let totalSkipped = 0;
+      let firstImportedDate = null;
+      const errors = [];
+
+      const prompt = `Extraia TODAS as provas, simulados, trabalhos, entregas ou recuperações de TODOS OS MESES deste cronograma escolar (inclusive se o arquivo cobrir o ano letivo inteiro, de janeiro a dezembro).
+Não resuma nem omita datas. Retorne EXCLUSIVAMENTE um array JSON válido, sem markdown nem texto extra:
+[{"subject":"Nome da Matéria","title":"Descrição curta","date":"YYYY-MM-DD","urgency":"normal|atencao|urgente"}]
+Regras de data:
+- Use o formato exato YYYY-MM-DD.
+- Respeite o ano indicado no cabeçalho/tabela para cada mês (se não houver ano explícito, use ${new Date().getFullYear()}).
+- Se for um simulado geral ou evento sem matéria específica, inclua normalmente usando "Geral" no campo subject.
+- Para provas/avaliações/simulados/recuperações use urgency "urgente" ou "atencao"; para trabalhos/entregas use "normal" ou "atencao".`;
 
       try {
-        const lowerName = file.name.toLowerCase();
-        if (lowerName.endsWith('.ics')) {
-          const text = await file.text();
-          const imported = parseICSContent(text);
-          if (!imported.length) {
-            statusBox.innerHTML = '⚠️ Não encontramos eventos com data neste arquivo .ics.';
-            return;
+        for (let fIdx = 0; fIdx < files.length; fIdx++) {
+          const file = files[fIdx];
+          const lowerName = file.name.toLowerCase();
+          statusBox.innerHTML = `⏳ Lendo arquivo ${fIdx + 1}/${files.length}: <strong>${escapeAgendaHtml(file.name)}</strong> (modo incremental — mantendo seus dados atuais)...`;
+
+          try {
+            let incoming = [];
+
+            if (lowerName.endsWith('.ics')) {
+              const text = await file.text();
+              incoming = parseICSContent(text);
+            } else if (lowerName.endsWith('.txt') || lowerName.endsWith('.csv')) {
+              const txt = (await file.text()).slice(0, 100000);
+              const lines = txt.split(/\r?\n/);
+              const chunks = [];
+              let currentChunk = '';
+              for (const line of lines) {
+                if ((currentChunk + '\n' + line).length > 15000 && currentChunk) {
+                  chunks.push(currentChunk);
+                  currentChunk = line;
+                } else {
+                  currentChunk = currentChunk ? (currentChunk + '\n' + line) : line;
+                }
+              }
+              if (currentChunk) chunks.push(currentChunk);
+
+              for (let cIdx = 0; cIdx < chunks.length; cIdx++) {
+                if (chunks.length > 1) {
+                  statusBox.innerHTML = `⏳ Lendo <strong>${escapeAgendaHtml(file.name)}</strong> (parte ${cIdx + 1} de ${chunks.length} do cronograma anual)...`;
+                }
+                const parsedChunk = await extractScheduleWithAI({
+                  systemPrompt: prompt,
+                  userText: chunks[cIdx]
+                });
+                incoming.push(...parsedChunk.map(item => ({ ...item, source: 'arquivo-ia' })));
+              }
+            } else {
+              if (file.size > 15 * 1024 * 1024) {
+                throw new Error('Arquivo maior que 15 MB. Tente dividir o PDF ou enviar por etapas.');
+              }
+              const base64 = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+              });
+              const parsed = await extractScheduleWithAI({
+                systemPrompt: prompt,
+                userText: 'Extraia TODAS as datas de provas, simulados e entregas de todos os meses deste cronograma escolar em JSON.',
+                photoBase64: base64,
+                photoMime: file.type || (lowerName.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg')
+              });
+              incoming = parsed.map(item => ({ ...item, source: 'arquivo-ia' }));
+            }
+
+            if (!incoming.length) {
+              errors.push(`${file.name}: nenhuma data identificada`);
+              continue;
+            }
+
+            const mergeRes = mergeAgendaExamsIncremental(incoming);
+            totalAdded += mergeRes.added;
+            totalUpdated += mergeRes.updated;
+            totalSkipped += mergeRes.skippedDuplicates;
+            if (!firstImportedDate && mergeRes.firstDate) {
+              firstImportedDate = mergeRes.firstDate;
+            }
+          } catch (fileErr) {
+            errors.push(`${file.name}: ${fileErr.message}`);
           }
-          agendaState.exams.push(...imported);
-          saveAgendaState();
-          statusBox.innerHTML = `✅ <strong>${imported.length} evento(s)</strong> importado(s) do calendário .ics para a agenda!`;
-          return;
         }
-
-        let payload = {};
-        const prompt = `Extraia TODAS as provas, trabalhos, simulados ou metas de estudo deste cronograma escolar.
-Retorne EXCLUSIVAMENTE um JSON válido no formato de array, sem texto extra nem markdown:
-[{"subject":"Nome da Matéria","title":"Descrição curta","date":"YYYY-MM-DD","urgency":"normal|atencao|urgente"}]
-Se o ano não aparecer na data, use ${new Date().getFullYear()}.`;
-
-        if (lowerName.endsWith('.txt') || lowerName.endsWith('.csv')) {
-          const txt = await file.text();
-          payload = { systemPrompt: prompt, userText: txt.slice(0, 12000) };
-        } else {
-          const base64 = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result.split(',')[1]);
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-          });
-          payload = {
-            systemPrompt: prompt,
-            userText: 'Extraia o cronograma de provas e entregas deste arquivo da escola em JSON.',
-            photoBase64: base64,
-            photoMime: file.type || (lowerName.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg')
-          };
-        }
-
-        const res = await fetch(EDGE_GEMINI_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-          },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        const rawReply = (data.reply || '').replace(/```json|```/g, '').trim();
-        const parsed = JSON.parse(rawReply);
-
-        if (!Array.isArray(parsed) || !parsed.length) {
-          statusBox.innerHTML = '⚠️ A IA leu o arquivo, mas não identificou datas claras de provas. Tente outra foto/PDF ou cadastre manualmente.';
-          return;
-        }
-
-        parsed.forEach((item, idx) => {
-          const subjectId = guessSubjectIdFromText(item.subject || item.title);
-          agendaState.exams.push({
-            id: 'ai_' + Date.now() + '_' + idx,
-            subjectId,
-            subjectLabel: getSubjectMeta(subjectId).label,
-            title: `${item.subject ? item.subject + ': ' : ''}${item.title || 'Avaliação'}`,
-            date: item.date || new Date().toISOString().slice(0, 10),
-            urgency: ['normal', 'atencao', 'urgente'].includes(item.urgency) ? item.urgency : 'atencao',
-            source: 'arquivo-ia'
-          });
-        });
 
         saveAgendaState();
-        statusBox.innerHTML = `🎉 <strong>${parsed.length} data(s)</strong> extraída(s) automaticamente pela IA de <strong>${file.name}</strong> e sincronizada(s) na nuvem!`;
-      } catch (err) {
-        statusBox.innerHTML = `⚠️ Não foi possível processar o arquivo automaticamente (${err.message}). Você pode cadastrar manualmente ou usar um arquivo .ics.`;
+
+        const partsSummary = [];
+        partsSummary.push(`<strong>+${totalAdded}</strong> novo(s) evento(s) adicionado(s)`);
+        if (totalUpdated > 0) partsSummary.push(`<strong>${totalUpdated}</strong> atualizado(s)`);
+        if (totalSkipped > 0) partsSummary.push(`<strong>${totalSkipped}</strong> repetido(s) ignorado(s)`);
+        partsSummary.push(`Total na agenda: <strong>${(agendaState.exams || []).length}</strong>`);
+
+        const jumpBtn = firstImportedDate
+          ? ` <button onclick="jumpToAgendaMonthByIso('${firstImportedDate}')" class="ml-2 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold transition">📆 Ver ${firstImportedDate.slice(5, 7)}/${firstImportedDate.slice(0, 4)} no calendário</button>`
+          : '';
+        const errNotice = errors.length
+          ? `<div class="text-xs text-amber-700 dark:text-amber-300 mt-1">⚠️ Observações: ${errors.map(escapeAgendaHtml).join(' • ')}</div>`
+          : '';
+
+        statusBox.innerHTML = `🎉 Upload incremental concluído! ${partsSummary.join(' • ')}.${jumpBtn}${errNotice}`;
       } finally {
         event.target.value = '';
       }
@@ -3384,10 +3681,8 @@ Se o ano não aparecer na data, use ${new Date().getFullYear()}.`;
           const text = await res.text();
           const imported = parseICSContent(text);
           if (imported.length) {
-            const existingKeys = new Set(agendaState.exams.map(e => `${e.date}_${e.title}`));
-            const fresh = imported.filter(e => !existingKeys.has(`${e.date}_${e.title}`));
-            agendaState.exams.push(...fresh);
-            badge.innerText = `✅ Agenda linkada! ${fresh.length} novo(s) evento(s) sincronizado(s).`;
+            const mergeRes = mergeAgendaExamsIncremental(imported);
+            badge.innerText = `✅ Agenda linkada! +${mergeRes.added} novo(s) evento(s) sincronizado(s) (${mergeRes.skippedDuplicates} já existente(s)).`;
           } else {
             badge.innerText = '✅ Link salvo no perfil do aluno! (Nenhum evento .ics público encontrado nesse URL — use "Carregar Cronograma" se for página fechada).';
           }
@@ -3521,45 +3816,128 @@ Se o ano não aparecer na data, use ${new Date().getFullYear()}.`;
                       `).join('')}
                     </div>
                   </div>
-                  ${day.dayExams.length ? `<div class="text-[11px] font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 px-2 py-1 rounded-lg">📌 ${day.dayExams[0].title}</div>` : ''}
+                  ${day.dayExams.length ? `<div class="text-[11px] font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 px-2 py-1 rounded-lg">📌 ${escapeAgendaHtml(day.dayExams[0].title)}</div>` : ''}
                 </div>
               `).join('')}
             </div>
           `;
         } else {
-          // Visão Mensal
+          // Visão Mensal com Seletor de Mês/Ano e Detalhe do Dia
           const now = new Date();
-          const year = now.getFullYear();
-          const month = now.getMonth();
-          const monthName = now.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+          const curYear = now.getFullYear();
+          const curMonth = now.getMonth();
+          const year = selectedAgendaYear;
+          const month = selectedAgendaMonth;
+          const viewPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
           const firstDay = new Date(year, month, 1).getDay();
           const daysInMonth = new Date(year, month + 1, 0).getDate();
-          const todayIso = now.toISOString().slice(0, 10);
+          const todayIso = formatLocalISO(now);
+          const isCurrentMonthView = (year === curYear && month === curMonth);
+
+          const examYears = (agendaState.exams || [])
+            .map(e => parseInt((e.date || '').slice(0, 4), 10))
+            .filter(y => !isNaN(y));
+          const minYear = Math.min(curYear - 1, ...examYears);
+          const maxYear = Math.max(curYear + 2, ...examYears);
+
+          const monthNamesPt = [
+            'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+            'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+          ];
+
+          const monthOptionsHtml = monthNamesPt.map((name, idx) => {
+            const pfx = `${year}-${String(idx + 1).padStart(2, '0')}`;
+            const cnt = (agendaState.exams || []).filter(e => (e.date || '').startsWith(pfx)).length;
+            return `<option value="${idx}" ${idx === month ? 'selected' : ''}>${name}${cnt ? ` (${cnt})` : ''}</option>`;
+          }).join('');
+
+          let yearOptionsHtml = '';
+          for (let y = minYear; y <= maxYear; y++) {
+            const cntY = (agendaState.exams || []).filter(e => (e.date || '').startsWith(String(y))).length;
+            yearOptionsHtml += `<option value="${y}" ${y === year ? 'selected' : ''}>${y}${cntY ? ` (${cntY})` : ''}</option>`;
+          }
 
           let cells = '';
           for (let b = 0; b < firstDay; b++) cells += '<div></div>';
           for (let d = 1; d <= daysInMonth; d++) {
-            const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-            const hasExam = (agendaState.exams || []).some(e => e.date === iso);
+            const iso = `${viewPrefix}-${String(d).padStart(2, '0')}`;
+            const dayExams = (agendaState.exams || []).filter(e => e.date === iso);
+            const hasExam = dayExams.length > 0;
             const isDone = (agendaState.completedDays || []).includes(iso);
             const isToday = iso === todayIso;
-            let cls = 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
-            if (hasExam) cls = 'bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-200 border-red-400 font-black';
-            else if (isDone) cls = 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border-emerald-400 font-bold';
+            const isSelected = iso === selectedAgendaDayIso;
+
+            let cls = 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400';
+            if (hasExam) cls = 'bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-200 border-red-400 font-black hover:bg-red-200/70 dark:hover:bg-red-900/60';
+            else if (isDone) cls = 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border-emerald-400 font-bold hover:bg-emerald-200/60';
             if (isToday) cls += ' ring-2 ring-blue-500';
+            if (isSelected) cls += ' ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900';
+
+            const badgeTxt = hasExam
+              ? (dayExams.length > 1 ? `📝 ${dayExams.length} provas` : '📝 Prova')
+              : (isDone ? '✅' : '');
+
             cells += `
-              <div class="p-2 rounded-xl border ${cls} text-center text-xs min-h-[52px] flex flex-col items-center justify-center">
+              <button type="button" onclick="selectAgendaDay('${iso}')" class="p-2 rounded-xl border ${cls} text-center text-xs min-h-[54px] flex flex-col items-center justify-center transition cursor-pointer w-full">
                 <span>${d}</span>
-                <span class="text-[10px]">${hasExam ? '📝 Prova' : (isDone ? '✅' : '')}</span>
-              </div>
+                <span class="text-[10px] leading-tight truncate max-w-full">${badgeTxt}</span>
+              </button>
             `;
           }
 
+          const activeDayIso = (selectedAgendaDayIso && selectedAgendaDayIso.startsWith(viewPrefix))
+            ? selectedAgendaDayIso
+            : (isCurrentMonthView ? todayIso : `${viewPrefix}-01`);
+          const selectedDayExams = (agendaState.exams || []).filter(e => e.date === activeDayIso);
+          const selectedDayDone = (agendaState.completedDays || []).includes(activeDayIso);
+          const activeDayBr = activeDayIso.split('-').reverse().join('/');
+          const monthEventsCount = (agendaState.exams || []).filter(e => (e.date || '').startsWith(viewPrefix)).length;
+
+          const dayDetailHtml = `
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">📅 Dia ${activeDayBr}</span>
+                  ${selectedDayDone ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">✅ Estudo concluído</span>' : ''}
+                  ${activeDayIso === todayIso ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-[11px] font-bold">Hoje</span>' : ''}
+                </div>
+                <button type="button" onclick="openExamModalForDate('${activeDayIso}')" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
+                  + Adicionar nesta data
+                </button>
+              </div>
+              ${selectedDayExams.length
+                ? `<div class="space-y-2">${selectedDayExams.map(ex => `
+                    <div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 flex-wrap">
+                      <div class="text-xs sm:text-sm">
+                        <strong class="text-slate-900 dark:text-white">${escapeAgendaHtml(ex.subjectLabel || getSubjectMeta(ex.subjectId).label)}</strong>
+                        <span class="text-slate-600 dark:text-slate-300"> — ${escapeAgendaHtml(ex.title)}</span>
+                      </div>
+                      <button type="button" onclick="startStudyFromAgenda('${ex.subjectId}')" class="px-3 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold hover:bg-indigo-100 transition">
+                        Estudar matéria &rarr;
+                      </button>
+                    </div>
+                  `).join('')}</div>`
+                : '<div class="text-xs text-slate-500 dark:text-slate-400">Nenhuma prova ou entrega cadastrada neste dia.</div>'
+              }
+            </div>
+          `;
+
           container.innerHTML = `
             <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-              <div class="flex items-center justify-between flex-wrap gap-2">
-                <h3 class="font-extrabold text-lg capitalize text-slate-900 dark:text-white">📆 ${monthName}</h3>
-                <div class="flex items-center gap-3 text-xs font-bold">
+              <div class="flex items-center justify-between flex-wrap gap-3">
+                <div class="flex items-center flex-wrap gap-2">
+                  <button type="button" onclick="changeAgendaMonth(-1)" title="Mês anterior" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/40 border border-slate-300 dark:border-slate-700 font-extrabold text-slate-700 dark:text-slate-200 flex items-center justify-center transition">◀</button>
+                  <select aria-label="Selecionar mês" onchange="setAgendaMonthYear(${year}, this.value)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-extrabold text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+                    ${monthOptionsHtml}
+                  </select>
+                  <select aria-label="Selecionar ano" onchange="setAgendaMonthYear(this.value, ${month})" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-extrabold text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+                    ${yearOptionsHtml}
+                  </select>
+                  <button type="button" onclick="changeAgendaMonth(1)" title="Próximo mês" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/40 border border-slate-300 dark:border-slate-700 font-extrabold text-slate-700 dark:text-slate-200 flex items-center justify-center transition">▶</button>
+                  ${!isCurrentMonthView ? '<button type="button" onclick="goToCurrentAgendaMonth()" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-extrabold hover:bg-blue-100 transition">🎯 Ir para Hoje</button>' : ''}
+                </div>
+                <div class="flex items-center gap-3 text-xs font-bold flex-wrap">
+                  <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${monthEventsCount} prova(s) neste mês</span>
                   <span class="text-emerald-600 dark:text-emerald-400">✅ Estudado</span>
                   <span class="text-red-600 dark:text-red-400">📝 Prova / Entrega</span>
                 </div>
@@ -3568,16 +3946,36 @@ Se o ano não aparecer na data, use ${new Date().getFullYear()}.`;
                 <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
               </div>
               <div class="grid grid-cols-7 gap-2">${cells}</div>
+              ${dayDetailHtml}
             </div>
           `;
         }
       }
 
       const listEl = document.getElementById('agendaExamsList');
+      const filterPillsEl = document.getElementById('agendaExamsFilterPills');
+      const clearBtnEl = document.getElementById('btnClearAllExams');
+      const allExamsSorted = (agendaState.exams || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const viewPrefixList = `${selectedAgendaYear}-${String(selectedAgendaMonth + 1).padStart(2, '0')}`;
+      const monthExamsSorted = allExamsSorted.filter(e => (e.date || '').startsWith(viewPrefixList));
+      const monthShortLabel = new Date(selectedAgendaYear, selectedAgendaMonth, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+
+      if (filterPillsEl) {
+        filterPillsEl.innerHTML = `
+          <button type="button" onclick="setAgendaExamsFilterMode('all')" class="px-2.5 py-1 rounded-md transition ${agendaExamsFilterMode === 'all' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-300'}">Todos (${allExamsSorted.length})</button>
+          <button type="button" onclick="setAgendaExamsFilterMode('month')" class="px-2.5 py-1 rounded-md capitalize transition ${agendaExamsFilterMode === 'month' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-300'}">${monthShortLabel}/${selectedAgendaYear} (${monthExamsSorted.length})</button>
+        `;
+      }
+      if (clearBtnEl) {
+        clearBtnEl.classList.toggle('hidden', allExamsSorted.length === 0);
+      }
+
       if (listEl) {
-        const sorted = (agendaState.exams || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-        if (!sorted.length) {
+        const sorted = agendaExamsFilterMode === 'month' ? monthExamsSorted : allExamsSorted;
+        if (!allExamsSorted.length) {
           listEl.innerHTML = '<div class="text-sm text-slate-500 dark:text-slate-400">Nenhuma prova cadastrada ainda. Clique em <strong>"+ Cadastrar Prova / Meta"</strong> ou importe o arquivo da escola acima!</div>';
+        } else if (!sorted.length) {
+          listEl.innerHTML = `<div class="text-sm text-slate-500 dark:text-slate-400">Nenhuma prova cadastrada em <strong>${monthShortLabel}/${selectedAgendaYear}</strong>. Use o botão <strong>"Todos"</strong> acima para ver os outros meses.</div>`;
         } else {
           listEl.innerHTML = sorted.map(ex => {
             const urgBadge = ex.urgency === 'urgente'
@@ -3589,9 +3987,9 @@ Se o ano não aparecer na data, use ${new Date().getFullYear()}.`;
             return `
               <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div class="flex items-center gap-3 flex-wrap">
-                  <span class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-extrabold">${dateBr}</span>
-                  <span class="text-sm font-extrabold text-slate-900 dark:text-white">${ex.subjectLabel || getSubjectMeta(ex.subjectId).label}</span>
-                  <span class="text-sm text-slate-600 dark:text-slate-300">— ${ex.title}</span>
+                  <button type="button" onclick="jumpToAgendaMonthByIso('${ex.date || ''}')" title="Ver no calendário" class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-900/40 hover:bg-blue-200 dark:hover:bg-blue-800/60 text-blue-700 dark:text-blue-300 text-xs font-extrabold transition">${dateBr}</button>
+                  <span class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeAgendaHtml(ex.subjectLabel || getSubjectMeta(ex.subjectId).label)}</span>
+                  <span class="text-sm text-slate-600 dark:text-slate-300">— ${escapeAgendaHtml(ex.title)}</span>
                   ${urgBadge}
                 </div>
                 <button onclick="removeAgendaExam('${ex.id}')" class="text-xs font-bold text-red-500 hover:text-red-700 self-end sm:self-center">Remover</button>
