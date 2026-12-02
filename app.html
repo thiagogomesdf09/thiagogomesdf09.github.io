@@ -1019,9 +1019,8 @@
         </button>
       </div>
       <div id="mpCheckoutStatus" class="hidden text-xs font-bold text-center text-amber-600 dark:text-amber-400"></div>
-      <div class="pt-1 flex items-center justify-between text-[11px] text-slate-400">
-        <span>🔒 Pagamento 100% via Mercado Pago</span>
-        <button onclick="openWhatsappProFallback()" class="underline hover:text-slate-600 dark:hover:text-slate-200">Prefere pagar via WhatsApp?</button>
+      <div class="pt-1 flex items-center justify-center text-[11px] text-slate-400">
+        <span>🔒 Pagamento 100% seguro via Mercado Pago</span>
       </div>
     </div>
   </div>
@@ -3631,21 +3630,11 @@ Questão atual da estação: ${stData.q}`;
       if (stEl) stEl.classList.add('hidden');
       if (modal) {
         modal.classList.remove('hidden');
-      } else {
-        openWhatsappProFallback();
       }
     }
 
     function closeProCheckoutModal() {
       document.getElementById('mpCheckoutModal')?.classList.add('hidden');
-    }
-
-    function openWhatsappProFallback() {
-      const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
-      const code = cfg.pairingCode || 'sem-código';
-      const child = cfg.childName || 'meu filho';
-      const msg = `Olá! Quero assinar o Plano Família Pro (R$ 29,90/mês) do AprendeJunto para ${child} (Código: ${code}).`;
-      window.open(`https://wa.me/5561983497121?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     }
 
     async function startMpCheckout(planType, btnEl) {
@@ -3689,7 +3678,7 @@ Questão atual da estação: ${stData.q}`;
         }
         if (data.code === 'MP_NOT_CONFIGURED') {
           if (stEl) {
-            stEl.innerText = 'ℹ️ Checkout automático do Mercado Pago ainda aguardando ativação das chaves. Você pode assinar pelo WhatsApp abaixo!';
+            stEl.innerText = 'ℹ️ Pagamento temporariamente indisponível. Tente novamente em instantes.';
           }
           return;
         }
