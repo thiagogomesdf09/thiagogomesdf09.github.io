@@ -5226,14 +5226,33 @@ Questão atual da estação: ${stData.q}`;
     syncFromCloud().then(() => {
       const params = new URLSearchParams(window.location.search);
       const mpStatus = params.get('mp_status');
+      const checkoutPlan = params.get('checkout');
+      let urlChanged = false;
       if (mpStatus) {
         params.delete('mp_status');
+        urlChanged = true;
+      }
+      if (checkoutPlan) {
+        params.delete('checkout');
+        urlChanged = true;
+      }
+      if (urlChanged) {
         const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
         window.history.replaceState({}, '', cleanUrl);
+      }
+      if (mpStatus) {
         if (mpStatus === 'approved') {
           alert('🎉 Pagamento recebido! Seu Plano Família Pro está sincronizado.');
         } else if (mpStatus === 'pending') {
           alert('⏳ Pagamento pendente de compensação (ex.: Pix/boleto). Assim que confirmar, clique em "🔄 Verificar Pro" no Painel dos Pais.');
+        }
+      } else if (checkoutPlan === 'mensal' || checkoutPlan === 'anual') {
+        const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
+        if (getFamilyPlan() === 'PRO') {
+          alert('👑 Seu Plano Família Pro já está ativo!');
+        } else if (cfg.studentId) {
+          openProCheckout();
+          startMpCheckout(checkoutPlan);
         }
       }
     });

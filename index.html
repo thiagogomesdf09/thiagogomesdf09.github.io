@@ -287,9 +287,9 @@
             </ul>
           </div>
 
-          <a id="btnAssinarPro" href="https://wa.me/5561983497121?text=Ol%C3%A1%2C%20gostaria%20de%20assinar%20o%20Plano%20Fam%C3%ADlia%20Pro%20Mensal%20do%20AprendeJunto" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 rounded-xl text-center text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition shadow-lg shadow-blue-600/30 block">
+          <button id="btnAssinarPro" type="button" onclick="handleAssinarPro()" class="w-full py-3.5 rounded-xl text-center text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition shadow-lg shadow-blue-600/30 block">
             Garantir Acesso Família Pro
-          </a>
+          </button>
         </div>
       </div>
     </section>
@@ -354,24 +354,36 @@
       const icon = document.getElementById('themeToggleIcon');
       if (icon) icon.innerText = '🌙';
     }
+    let selectedBillingCycle = 'mensal';
+
     function setBillingCycle(cycle) {
+      selectedBillingCycle = cycle === 'anual' ? 'anual' : 'mensal';
       const btnM = document.getElementById('btnPlanMensal');
       const btnA = document.getElementById('btnPlanAnual');
       const priceEl = document.getElementById('proPriceDisplay');
       const subEl = document.getElementById('proPriceSub');
-      const ctaEl = document.getElementById('btnAssinarPro');
-      if (cycle === 'anual') {
+      if (selectedBillingCycle === 'anual') {
         btnA.className = 'px-2.5 py-1 rounded-md bg-blue-600 text-white transition';
         btnM.className = 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 transition';
         priceEl.innerHTML = 'R$ 24,90 <span class="text-sm font-normal text-slate-500">/ mês</span>';
         subEl.innerText = 'Cobrado R$ 299,00/ano • Economia de R$ 59,80 (2 meses grátis!)';
-        ctaEl.href = 'https://wa.me/5561983497121?text=Ol%C3%A1%2C%20gostaria%20de%20assinar%20o%20Plano%20Fam%C3%ADlia%20Pro%20Anual%20(R%24%20299%2Fano)%20do%20AprendeJunto';
       } else {
         btnM.className = 'px-2.5 py-1 rounded-md bg-blue-600 text-white transition';
         btnA.className = 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 transition';
         priceEl.innerHTML = 'R$ 29,90 <span class="text-sm font-normal text-slate-500">/ mês</span>';
         subEl.innerText = 'Ou R$ 299,00/ano no plano anual (2 meses grátis!)';
-        ctaEl.href = 'https://wa.me/5561983497121?text=Ol%C3%A1%2C%20gostaria%20de%20assinar%20o%20Plano%20Fam%C3%ADlia%20Pro%20Mensal%20do%20AprendeJunto';
+      }
+    }
+
+    function handleAssinarPro() {
+      let cfg = null;
+      try {
+        cfg = JSON.parse(localStorage.getItem('aj_family_config') || 'null');
+      } catch (_) {}
+      if (cfg && cfg.studentId) {
+        window.location.href = `app.html?checkout=${encodeURIComponent(selectedBillingCycle)}`;
+      } else {
+        window.location.href = `onboarding.html?checkout=${encodeURIComponent(selectedBillingCycle)}`;
       }
     }
 
