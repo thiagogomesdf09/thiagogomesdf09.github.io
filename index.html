@@ -354,6 +354,10 @@
       const icon = document.getElementById('themeToggleIcon');
       if (icon) icon.innerText = '🌙';
     }
+    const SUPABASE_URL = 'https://ojsgieozqwtsaygwmndr.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qc2dpZW96cXd0c2F5Z3dtbmRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDkxMTYsImV4cCI6MjExMTU4NTExNn0.fE0UEXSRiDRGA5OcyGNL8J9M8qV6cU0nbK7OM3h7b04';
+    const EDGE_MP_CHECKOUT_URL = `${SUPABASE_URL}/functions/v1/mp-checkout`;
+
     let selectedBillingCycle = 'mensal';
 
     function setBillingCycle(cycle) {
@@ -375,15 +379,59 @@
       }
     }
 
-    function handleAssinarPro() {
+    async function handleAssinarPro() {
       let cfg = null;
       try {
         cfg = JSON.parse(localStorage.getItem('aj_family_config') || 'null');
       } catch (_) {}
       if (cfg && cfg.studentId) {
         window.location.href = `app.html?checkout=${encodeURIComponent(selectedBillingCycle)}`;
-      } else {
-        window.location.href = `onboarding.html?checkout=${encodeURIComponent(selectedBillingCycle)}`;
+        return;
+      }
+
+      const btn = document.getElementById('btnAssinarPro');
+      const prevText = btn ? btn.innerText : 'Garantir Acesso Família Pro';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = '⏳ Abrindo pagamento seguro...';
+      }
+
+      try {
+        const res = await fetch(EDGE_MP_CHECKOUT_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            mode: 'guest',
+            planType: selectedBillingCycle,
+            returnOrigin: window.location.origin
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.checkoutUrl) {
+          if (data.checkoutToken) {
+            try {
+              localStorage.setItem('aj_pending_guest_checkout', JSON.stringify({
+                checkoutToken: data.checkoutToken,
+                planType: selectedBillingCycle,
+                ts: Date.now()
+              }));
+            } catch (_) {}
+          }
+          window.location.href = data.checkoutUrl;
+          return;
+        }
+        alert(data.error || 'Não foi possível abrir o checkout agora. Tente novamente.');
+      } catch (e) {
+        alert('Erro de conexão ao abrir o pagamento. Tente novamente em instantes.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = prevText;
+        }
       }
     }
 

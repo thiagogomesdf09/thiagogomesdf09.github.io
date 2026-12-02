@@ -54,8 +54,14 @@
   <!-- Main Wizard Container -->
   <main class="max-w-3xl mx-auto w-full px-4 sm:px-6 py-8 flex-grow">
 
+    <!-- Banner de Retorno de Pagamento (Fluxo Pagamento -> Raio-X) -->
+    <div id="guestPaymentBanner" class="hidden mb-6 p-4 sm:p-5 rounded-2xl border text-sm font-semibold space-y-3">
+      <div id="guestPaymentText"></div>
+      <div id="guestPaymentActions" class="flex flex-wrap gap-2 hidden"></div>
+    </div>
+
     <!-- Caixa Rápida: Conectar Celular com Código de Pareamento -->
-    <div class="mb-6 p-4 sm:p-5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div id="quickPairCodeBox" class="mb-6 p-4 sm:p-5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <div class="text-xs font-black uppercase text-indigo-600 dark:text-indigo-400">📱 Já tem código da família?</div>
         <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium">Digite o código de 6 dígitos gerado pelo responsável para sincronizar este aparelho:</div>
@@ -363,6 +369,7 @@
 
       <!-- Resumo da Configuração -->
       <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-left text-xs sm:text-sm space-y-2 max-w-lg mx-auto">
+        <div id="step4ProBadge" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-400/50 text-emerald-800 dark:text-emerald-300 font-extrabold text-xs text-center">👑 Plano Família Pro ATIVO! Todos os recursos desbloqueados.</div>
         <div>👨‍👧 <strong>Responsável:</strong> <span id="sumParent"></span> (<span id="sumWhatsapp"></span>)</div>
         <div>🎯 <strong>Pacto da Semana:</strong> <span id="sumPact"></span></div>
         <div>⏰ <strong>Lembrete Proativo:</strong> Todos os dias às <span id="sumTime"></span></div>
@@ -688,6 +695,206 @@
     const SUPABASE_URL = 'https://ojsgieozqwtsaygwmndr.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qc2dpZW96cXd0c2F5Z3dtbmRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDkxMTYsImV4cCI6MjExMTU4NTExNn0.fE0UEXSRiDRGA5OcyGNL8J9M8qV6cU0nbK7OM3h7b04';
     const EDGE_FAMILY_URL = `${SUPABASE_URL}/functions/v1/family-api`;
+    const EDGE_MP_CHECKOUT_URL = `${SUPABASE_URL}/functions/v1/mp-checkout`;
+
+    let verifiedGuestCheckout = null;
+    try {
+      const savedVerified = JSON.parse(sessionStorage.getItem('aj_verified_guest_checkout') || 'null');
+      if (savedVerified && savedVerified.checkoutToken) {
+        verifiedGuestCheckout = savedVerified;
+      }
+    } catch (_) {}
+
+    function setGuestBanner(style, message, buttons = []) {
+      const box = document.getElementById('guestPaymentBanner');
+      const textEl = document.getElementById('guestPaymentText');
+      const actionsEl = document.getElementById('guestPaymentActions');
+      if (!box || !textEl || !actionsEl) return;
+
+      const styles = {
+        loading: 'mb-6 p-4 sm:p-5 rounded-2xl border bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-200 text-sm font-semibold space-y-3',
+        success: 'mb-6 p-4 sm:p-5 rounded-2xl border bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 text-sm font-semibold space-y-3',
+        pending: 'mb-6 p-4 sm:p-5 rounded-2xl border bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-sm font-semibold space-y-3',
+        error: 'mb-6 p-4 sm:p-5 rounded-2xl border bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-200 text-sm font-semibold space-y-3'
+      };
+      box.className = styles[style] || styles.loading;
+      textEl.textContent = message;
+      actionsEl.innerHTML = '';
+      if (buttons.length > 0) {
+        buttons.forEach(cfg => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = cfg.className;
+          btn.textContent = cfg.label;
+          btn.onclick = cfg.onClick;
+          actionsEl.appendChild(btn);
+        });
+        actionsEl.classList.remove('hidden');
+      } else {
+        actionsEl.classList.add('hidden');
+      }
+      box.classList.remove('hidden');
+    }
+
+    async function retryGuestCheckout(planType) {
+      const plan = planType === 'anual' ? 'anual' : 'mensal';
+      setGuestBanner('loading', '⏳ Abrindo novo link seguro de pagamento no Mercado Pago...');
+      try {
+        const res = await fetch(EDGE_MP_CHECKOUT_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            mode: 'guest',
+            planType: plan,
+            returnOrigin: window.location.origin
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.checkoutUrl) {
+          if (data.checkoutToken) {
+            try {
+              localStorage.setItem('aj_pending_guest_checkout', JSON.stringify({
+                checkoutToken: data.checkoutToken,
+                planType: plan,
+                ts: Date.now()
+              }));
+            } catch (_) {}
+          }
+          window.location.href = data.checkoutUrl;
+          return;
+        }
+        setGuestBanner('error', `⚠️ ${data.error || 'Não foi possível abrir o Mercado Pago agora.'}`);
+      } catch (e) {
+        setGuestBanner('error', '⚠️ Erro de conexão ao tentar abrir o pagamento novamente.');
+      }
+    }
+
+    async function verifyGuestPaymentReturn(tokenOverride, paymentIdOverride, mpStatusOverride) {
+      const checkoutToken = String(tokenOverride || verifiedGuestCheckout?.checkoutToken || '').trim();
+      const paymentId = String(paymentIdOverride || verifiedGuestCheckout?.paymentId || '').trim();
+      if (!/^[0-9a-f]{24,64}$/i.test(checkoutToken)) return;
+
+      if (mpStatusOverride === 'failure') {
+        let retryPlan = 'mensal';
+        try {
+          const pend = JSON.parse(localStorage.getItem('aj_pending_guest_checkout') || 'null');
+          if (pend?.planType === 'anual') retryPlan = 'anual';
+        } catch (_) {}
+        setGuestBanner(
+          'error',
+          '⚠️ O pagamento não foi concluído no Mercado Pago. Nenhum cadastro foi criado — tente pagar novamente ou teste a versão gratuita.',
+          [
+            {
+              label: '💳 Tentar Pagar Novamente',
+              className: 'px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow transition',
+              onClick: () => retryGuestCheckout(retryPlan)
+            }
+          ]
+        );
+        return;
+      }
+
+      setGuestBanner('loading', '⏳ Confirmando seu pagamento com o Mercado Pago...');
+      try {
+        const res = await fetch(EDGE_MP_CHECKOUT_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            action: 'verify_guest_payment',
+            checkoutToken,
+            paymentId
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.verified) {
+          const planLabel = data.planType === 'anual' ? 'Anual' : 'Mensal';
+          verifiedGuestCheckout = {
+            checkoutToken,
+            paymentId: data.mpPaymentId || paymentId || '',
+            planType: data.planType || 'mensal',
+            verified: true
+          };
+          try {
+            sessionStorage.setItem('aj_verified_guest_checkout', JSON.stringify(verifiedGuestCheckout));
+          } catch (_) {}
+          document.getElementById('quickPairCodeBox')?.classList.add('hidden');
+          setGuestBanner(
+            'success',
+            `👑 Pagamento do Plano Família Pro (${planLabel}) confirmado! Preencha o Raio-X abaixo para criar e liberar o acesso do aluno imediatamente.`
+          );
+          return;
+        }
+
+        if (res.ok && data.claimed) {
+          verifiedGuestCheckout = null;
+          try { sessionStorage.removeItem('aj_verified_guest_checkout'); } catch (_) {}
+          setGuestBanner(
+            'pending',
+            'ℹ️ Este pagamento já foi utilizado para criar uma conta da família. Se estiver conectando outro aparelho, use o código de pareamento abaixo.'
+          );
+          return;
+        }
+
+        if (res.ok && data.pending) {
+          verifiedGuestCheckout = { checkoutToken, paymentId: data.mpPaymentId || paymentId || '', planType: data.planType || 'mensal', verified: false };
+          setGuestBanner(
+            'pending',
+            '⏳ Pagamento aguardando confirmação (ex.: Pix ou Boleto). Assim que finalizar o pagamento, clique no botão abaixo para confirmar e seguir com o Raio-X Pro:',
+            [
+              {
+                label: '🔄 Já paguei — Verificar Agora',
+                className: 'px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold shadow transition',
+                onClick: () => verifyGuestPaymentReturn(checkoutToken, data.mpPaymentId || paymentId, '')
+              }
+            ]
+          );
+          return;
+        }
+
+        let retryPlan = 'mensal';
+        try {
+          const pend = JSON.parse(localStorage.getItem('aj_pending_guest_checkout') || 'null');
+          if (pend?.planType === 'anual') retryPlan = 'anual';
+        } catch (_) {}
+        setGuestBanner(
+          'error',
+          '⚠️ Ainda não identificamos um pagamento aprovado para esta tentativa. Se você já pagou via Pix agora há pouco, clique em "Verificar Agora" ou tente pagar novamente.',
+          [
+            {
+              label: '🔄 Verificar Agora',
+              className: 'px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-extrabold shadow transition',
+              onClick: () => verifyGuestPaymentReturn(checkoutToken, paymentId, '')
+            },
+            {
+              label: '💳 Tentar Pagar Novamente',
+              className: 'px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow transition',
+              onClick: () => retryGuestCheckout(retryPlan)
+            }
+          ]
+        );
+      } catch (e) {
+        setGuestBanner(
+          'error',
+          '⚠️ Falha de conexão ao verificar o pagamento. Clique abaixo para tentar novamente.',
+          [
+            {
+              label: '🔄 Verificar Novamente',
+              className: 'px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow transition',
+              onClick: () => verifyGuestPaymentReturn(checkoutToken, paymentId, '')
+            }
+          ]
+        );
+      }
+    }
 
     async function pairWithCode() {
       const rawCode = document.getElementById('quickPairCodeInput').value.trim();
@@ -817,7 +1024,8 @@
         pairingCode: fullCode
       };
 
-      // Salva na nuvem via Edge Function family-api (força plano FREE e gera deviceToken seguro)
+      let createdPlan = 'FREE';
+      // Salva na nuvem via Edge Function family-api (cria FREE ou já PRO se houver checkoutToken aprovado)
       try {
         const res = await fetch(EDGE_FAMILY_URL, {
           method: 'POST',
@@ -840,7 +1048,9 @@
             selectedSubjects: selectedSubjects,
             customSubjects: customSubjectsAdded,
             pactGoal: familyData.pactGoal,
-            pactReward: familyData.pactReward
+            pactReward: familyData.pactReward,
+            checkoutToken: verifiedGuestCheckout?.checkoutToken || '',
+            paymentId: verifiedGuestCheckout?.paymentId || ''
           })
         });
         const data = await res.json().catch(() => ({}));
@@ -850,7 +1060,17 @@
           familyData.deviceToken = data.deviceToken;
           familyData.pairingCode = data.pairingCode || fullCode;
           familyData.pairingExpiresAt = data.pairingExpiresAt || null;
+          familyData.proExpiresAt = data.proExpiraEm || null;
+          createdPlan = data.statusAssinatura === 'PRO' ? 'PRO' : 'FREE';
           fullCode = familyData.pairingCode;
+
+          if (createdPlan === 'PRO') {
+            try {
+              sessionStorage.removeItem('aj_verified_guest_checkout');
+              localStorage.removeItem('aj_pending_guest_checkout');
+            } catch (_) {}
+            verifiedGuestCheckout = null;
+          }
         } else {
           console.warn('Onboarding salvo localmente:', data.error);
         }
@@ -862,7 +1082,19 @@
       localStorage.setItem('aj_progress', JSON.stringify({}));
       localStorage.setItem('aj_subject_modules', JSON.stringify({}));
       localStorage.setItem('aj_missions_done', '0');
-      localStorage.setItem('aj_plan', 'FREE');
+      localStorage.setItem('aj_plan', createdPlan);
+
+      const proBadge = document.getElementById('step4ProBadge');
+      const goBtn = document.getElementById('btnFinishGoApp');
+      if (createdPlan === 'PRO') {
+        proBadge?.classList.remove('hidden');
+        if (goBtn) {
+          goBtn.href = 'app.html';
+          goBtn.innerText = '👑 Abrir AprendeJunto Família Pro →';
+        }
+      } else {
+        proBadge?.classList.add('hidden');
+      }
 
       document.getElementById('pairingCodeDisplay').innerText = fullCode;
       document.getElementById('summaryChildName').innerText = familyData.childName;
@@ -882,6 +1114,30 @@
 
     // Inicializa os chips e matérias condizentes com a série ao abrir a tela
     onGradeChange();
+
+    // Verifica se retornou do checkout do Mercado Pago
+    (function initGuestCheckoutReturn() {
+      const q = new URLSearchParams(window.location.search);
+      const paidCheckout = q.get('paid_checkout') || verifiedGuestCheckout?.checkoutToken || '';
+      const paymentId = q.get('payment_id') || q.get('collection_id') || verifiedGuestCheckout?.paymentId || '';
+      const mpStatus = q.get('mp_status') || q.get('status') || '';
+
+      if (paidCheckout) {
+        const cleanParams = ['paid_checkout', 'mp_status', 'payment_id', 'collection_id', 'collection_status', 'status', 'external_reference', 'payment_type', 'merchant_order_id', 'preference_id', 'site_id', 'processing_mode', 'merchant_account_id'];
+        let cleaned = false;
+        cleanParams.forEach(k => {
+          if (q.has(k)) {
+            q.delete(k);
+            cleaned = true;
+          }
+        });
+        if (cleaned) {
+          const cleanUrl = window.location.pathname + (q.toString() ? '?' + q.toString() : '');
+          window.history.replaceState({}, '', cleanUrl);
+        }
+        verifyGuestPaymentReturn(paidCheckout, paymentId, mpStatus);
+      }
+    })();
   </script>
 
 </body>
