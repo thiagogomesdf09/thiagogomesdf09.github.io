@@ -999,23 +999,32 @@
       <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
         Escolha seu plano abaixo para pagar via <strong>Pix</strong> ou <strong>Cartão de Crédito</strong> no ambiente seguro do <strong>Mercado Pago</strong> (liberação automática):
       </p>
+      <div id="mpFounderNotice" class="px-3.5 py-2 rounded-xl bg-amber-100/90 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-300 text-xs font-extrabold text-center">
+        🏅 Lote Fundador: 33% OFF vitalício + Selo Família Fundadora!
+      </div>
       <div class="space-y-3">
         <button onclick="startMpCheckout('mensal', this)" class="w-full p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-blue-500 bg-slate-50 dark:bg-slate-800/70 text-left flex items-center justify-between gap-3 transition">
           <div>
             <div class="font-extrabold text-sm text-slate-900 dark:text-white">📅 Plano Mensal (31 dias)</div>
             <div class="text-xs text-slate-500 dark:text-slate-400">Pix ou Cartão • Acesso total sem compromisso</div>
           </div>
-          <span class="font-black text-blue-600 dark:text-blue-400 text-base whitespace-nowrap">R$ 29,90</span>
+          <div class="text-right whitespace-nowrap">
+            <div id="mpMonthlyOrig" class="text-[11px] text-slate-400 line-through font-bold">R$ 29,90</div>
+            <span id="mpMonthlyPrice" class="font-black text-blue-600 dark:text-blue-400 text-base">R$ 19,90</span>
+          </div>
         </button>
         <button onclick="startMpCheckout('anual', this)" class="w-full p-4 rounded-2xl border-2 border-blue-500 bg-blue-50/70 dark:bg-blue-950/30 hover:bg-blue-100/70 dark:hover:bg-blue-900/40 text-left flex items-center justify-between gap-3 transition">
           <div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
               <span class="font-extrabold text-sm text-slate-900 dark:text-white">🏆 Plano Anual (12 meses)</span>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-black">2 MESES GRÁTIS</span>
+              <span id="mpAnnualTag" class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-black">33% OFF VITALÍCIO</span>
             </div>
-            <div class="text-xs text-slate-600 dark:text-slate-300">Equivalente a R$ 24,90/mês • Pix ou Cartão</div>
+            <div id="mpAnnualSub" class="text-xs text-slate-600 dark:text-slate-300">Equivalente a R$ 16,58/mês • Pix ou Cartão</div>
           </div>
-          <span class="font-black text-emerald-600 dark:text-emerald-400 text-base whitespace-nowrap">R$ 299,00</span>
+          <div class="text-right whitespace-nowrap">
+            <div id="mpAnnualOrig" class="text-[11px] text-slate-400 line-through font-bold">R$ 299,00</div>
+            <span id="mpAnnualPrice" class="font-black text-emerald-600 dark:text-emerald-400 text-base">R$ 199,00</span>
+          </div>
         </button>
       </div>
       <div id="mpCheckoutStatus" class="hidden text-xs font-bold text-center text-amber-600 dark:text-amber-400"></div>
@@ -1248,6 +1257,9 @@
           const isExpiredPro = serverPlan === 'PRO' && proExpMs > 0 && proExpMs <= Date.now();
           localStorage.setItem('aj_plan', isExpiredPro ? 'FREE' : serverPlan);
           cfg.proExpiresAt = aluno.familias.pro_expira_em || null;
+          cfg.isFundador = Boolean(aluno.familias.is_fundador);
+          cfg.fundadorNumero = aluno.familias.fundador_numero || null;
+          cfg.precoTravado = aluno.familias.preco_travado || null;
         }
         if (aluno.codigo_pareamento) {
           cfg.pairingCode = aluno.codigo_pareamento;
@@ -3624,10 +3636,70 @@ Questão atual da estação: ${stData.q}`;
       return true;
     }
 
+    let appFounderOfferActive = true;
+    let appFounderRemaining = 100;
+
+    function applyModalFounderPricing() {
+      const eligible = Boolean(familyConfig?.isFundador) || appFounderOfferActive;
+      const notice = document.getElementById('mpFounderNotice');
+      const mOrig = document.getElementById('mpMonthlyOrig');
+      const mPrice = document.getElementById('mpMonthlyPrice');
+      const aOrig = document.getElementById('mpAnnualOrig');
+      const aPrice = document.getElementById('mpAnnualPrice');
+      const aTag = document.getElementById('mpAnnualTag');
+      const aSub = document.getElementById('mpAnnualSub');
+
+      if (eligible) {
+        if (notice) {
+          notice.classList.remove('hidden');
+          notice.innerText = familyConfig?.isFundador
+            ? '🏅 Seu preço vitalício de Família Fundadora (33% OFF) está garantido!'
+            : `🏅 Lote Fundador: Restam ${appFounderRemaining} de 100 vagas com 33% OFF vitalício!`;
+        }
+        mOrig?.classList.remove('hidden');
+        aOrig?.classList.remove('hidden');
+        if (mPrice) mPrice.innerText = 'R$ 19,90';
+        if (aPrice) aPrice.innerText = 'R$ 199,00';
+        if (aTag) aTag.innerText = '33% OFF VITALÍCIO';
+        if (aSub) aSub.innerText = 'Equivalente a R$ 16,58/mês • Pix ou Cartão';
+      } else {
+        notice?.classList.add('hidden');
+        mOrig?.classList.add('hidden');
+        aOrig?.classList.add('hidden');
+        if (mPrice) mPrice.innerText = 'R$ 29,90';
+        if (aPrice) aPrice.innerText = 'R$ 299,00';
+        if (aTag) aTag.innerText = '2 MESES GRÁTIS';
+        if (aSub) aSub.innerText = 'Equivalente a R$ 24,90/mês • Pix ou Cartão';
+      }
+    }
+
+    async function refreshFounderOfferState() {
+      try {
+        const res = await fetch(EDGE_FAMILY_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({ action: 'get_founder_stats' })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && typeof data.remaining === 'number') {
+          appFounderOfferActive = Boolean(data.active);
+          appFounderRemaining = data.remaining;
+          applyModalFounderPricing();
+          updatePlanAndQuotaUI();
+        }
+      } catch (_) {}
+    }
+
     function openProCheckout() {
       const modal = document.getElementById('mpCheckoutModal');
       const stEl = document.getElementById('mpCheckoutStatus');
       if (stEl) stEl.classList.add('hidden');
+      applyModalFounderPricing();
+      refreshFounderOfferState();
       if (modal) {
         modal.classList.remove('hidden');
       }
@@ -3726,21 +3798,36 @@ Questão atual da estação: ${stData.q}`;
       const modalBanner = document.getElementById('quotaModalBanner');
 
       if (plan === 'PRO') {
+        const isFounder = Boolean(familyConfig.isFundador);
+        const founderTag = isFounder && familyConfig.fundadorNumero
+          ? ` #${String(familyConfig.fundadorNumero).padStart(3, '0')}/100`
+          : '';
         if (badge) {
-          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300';
-          badge.innerText = '👑 Plano Família Pro (Ilimitado)';
+          if (isFounder) {
+            badge.className = 'px-3 py-0.5 rounded-full text-[11px] font-black bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 shadow-sm';
+            badge.innerText = `🏅 Família Fundadora Pro${founderTag}`;
+          } else {
+            badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300';
+            badge.innerText = '👑 Plano Família Pro (Ilimitado)';
+          }
         }
         if (desc) {
           const expStr = familyConfig.proExpiresAt
             ? ` (válido até ${new Date(familyConfig.proExpiresAt).toLocaleDateString('pt-BR')})`
             : '';
-          desc.innerText = `Acesso total liberado${expStr}: IA 24h com foto, Agenda Inteligente, Boletim Escolar e relatórios no WhatsApp.`;
+          desc.innerText = isFounder
+            ? `Selo Família Fundadora Pro ativo${expStr} • Preço vitalício congelado (33% OFF) + IA 24h, Agenda e Boletim liberados!`
+            : `Acesso total liberado${expStr}: IA 24h com foto, Agenda Inteligente, Boletim Escolar e relatórios no WhatsApp.`;
         }
         if (btn) {
-          btn.innerText = '👑 Plano Família Pro Ativo';
+          btn.innerText = isFounder ? `🏅 Fundadora Pro${founderTag}` : '👑 Plano Família Pro Ativo';
           btn.onclick = () => refreshProStatus(btn);
         }
-        if (modalBanner) modalBanner.innerText = '👑 Plano Família Pro: Ajudas Ilimitadas 24h';
+        if (modalBanner) {
+          modalBanner.innerText = isFounder
+            ? `🏅 Família Fundadora Pro${founderTag}: Ajudas Ilimitadas 24h`
+            : '👑 Plano Família Pro: Ajudas Ilimitadas 24h';
+        }
         document.getElementById('agendaTrilhaTeaser')?.classList.add('hidden');
         document.getElementById('agendaCrownBadge')?.classList.add('hidden');
       } else {
@@ -3748,9 +3835,13 @@ Questão atual da estação: ${stData.q}`;
           badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
           badge.innerText = 'Plano Gratuito (3 ajudas/dia)';
         }
-        if (desc) desc.innerText = `Hoje foram usadas ${quota.used} de ${DAILY_FREE_LIMIT} ajudas gratuitas. Assine o Família Pro (R$ 29,90/mês) para liberar IA ilimitada e a Agenda Inteligente!`;
+        const offerEligible = Boolean(familyConfig.isFundador) || appFounderOfferActive;
+        const priceTxt = offerEligible ? 'R$ 19,90/mês (Lote Fundador 33% OFF)' : 'R$ 29,90/mês';
+        if (desc) desc.innerText = `Hoje foram usadas ${quota.used} de ${DAILY_FREE_LIMIT} ajudas gratuitas. Assine o Família Pro (${priceTxt}) para liberar IA ilimitada e a Agenda Inteligente!`;
         if (btn) {
-          btn.innerText = '👑 Assinar Família Pro (R$ 29,90/mês)';
+          btn.innerText = offerEligible
+            ? '🏅 Assinar Fundador Pro (R$ 19,90/mês)'
+            : '👑 Assinar Família Pro (R$ 29,90/mês)';
           btn.onclick = () => openProCheckout();
         }
         if (modalBanner) modalBanner.innerText = `🎁 Plano Gratuito: ${remaining} de ${DAILY_FREE_LIMIT} ajudas disponíveis hoje`;
@@ -5208,6 +5299,7 @@ Questão atual da estação: ${stData.q}`;
     renderParentAlerts();
     updateGeminiStatus();
     updatePlanAndQuotaUI();
+    refreshFounderOfferState();
     updatePactUI();
     updateWhatsappReportUI();
     renderBoletim();

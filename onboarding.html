@@ -817,10 +817,12 @@
 
         if (res.ok && data.verified) {
           const planLabel = data.planType === 'anual' ? 'Anual' : 'Mensal';
+          const tierLabel = data.ofertaTier === 'fundador' ? ' • Lote Fundador 33% OFF Vitalício' : '';
           verifiedGuestCheckout = {
             checkoutToken,
             paymentId: data.mpPaymentId || paymentId || '',
             planType: data.planType || 'mensal',
+            ofertaTier: data.ofertaTier || 'padrao',
             verified: true
           };
           try {
@@ -829,7 +831,7 @@
           document.getElementById('quickPairCodeBox')?.classList.add('hidden');
           setGuestBanner(
             'success',
-            `👑 Pagamento do Plano Família Pro (${planLabel}) confirmado! Preencha o Raio-X abaixo para criar e liberar o acesso do aluno imediatamente.`
+            `🏅 Pagamento do Plano Família Pro (${planLabel}${tierLabel}) confirmado! Preencha o Raio-X abaixo para criar e liberar o acesso do aluno imediatamente.`
           );
           return;
         }
@@ -946,7 +948,11 @@
           selectedSubjects: aluno.materias_ativas || [],
           customSubjects: aluno.materias_personalizadas || [],
           pairingCode: aluno.codigo_pareamento,
-          pairingExpiresAt: data.pairingExpiresAt || aluno.codigo_pareamento_expira_em || null
+          pairingExpiresAt: data.pairingExpiresAt || aluno.codigo_pareamento_expira_em || null,
+          proExpiresAt: fam.pro_expira_em || null,
+          isFundador: Boolean(fam.is_fundador),
+          fundadorNumero: fam.fundador_numero || null,
+          precoTravado: fam.preco_travado || null
         };
 
         const prog = { ...(aluno.progresso_trilha || {}) };
@@ -1061,6 +1067,9 @@
           familyData.pairingCode = data.pairingCode || fullCode;
           familyData.pairingExpiresAt = data.pairingExpiresAt || null;
           familyData.proExpiresAt = data.proExpiraEm || null;
+          familyData.isFundador = Boolean(data.isFundador);
+          familyData.fundadorNumero = data.fundadorNumero || null;
+          familyData.precoTravado = data.precoTravado || null;
           createdPlan = data.statusAssinatura === 'PRO' ? 'PRO' : 'FREE';
           fullCode = familyData.pairingCode;
 
@@ -1087,10 +1096,22 @@
       const proBadge = document.getElementById('step4ProBadge');
       const goBtn = document.getElementById('btnFinishGoApp');
       if (createdPlan === 'PRO') {
-        proBadge?.classList.remove('hidden');
+        if (proBadge) {
+          if (familyData.isFundador) {
+            const numTxt = familyData.fundadorNumero ? ` #${String(familyData.fundadorNumero).padStart(3, '0')}/100` : '';
+            proBadge.className = 'mb-2 px-3 py-2 rounded-xl bg-amber-100 dark:bg-amber-950/60 border border-amber-400/60 text-amber-900 dark:text-amber-200 font-extrabold text-xs text-center';
+            proBadge.innerText = `🏅 Selo Família Fundadora Pro${numTxt} ATIVO! Preço vitalício garantido.`;
+          } else {
+            proBadge.className = 'mb-2 px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-400/50 text-emerald-800 dark:text-emerald-300 font-extrabold text-xs text-center';
+            proBadge.innerText = '👑 Plano Família Pro ATIVO! Todos os recursos desbloqueados.';
+          }
+          proBadge.classList.remove('hidden');
+        }
         if (goBtn) {
           goBtn.href = 'app.html';
-          goBtn.innerText = '👑 Abrir AprendeJunto Família Pro →';
+          goBtn.innerText = familyData.isFundador
+            ? '🏅 Abrir AprendeJunto Família Fundadora Pro →'
+            : '👑 Abrir AprendeJunto Família Pro →';
         }
       } else {
         proBadge?.classList.add('hidden');
