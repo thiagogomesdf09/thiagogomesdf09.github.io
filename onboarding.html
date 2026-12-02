@@ -663,6 +663,7 @@
 
     const SUPABASE_URL = 'https://ojsgieozqwtsaygwmndr.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qc2dpZW96cXd0c2F5Z3dtbmRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDkxMTYsImV4cCI6MjExMTU4NTExNn0.fE0UEXSRiDRGA5OcyGNL8J9M8qV6cU0nbK7OM3h7b04';
+    const EDGE_FAMILY_URL = `${SUPABASE_URL}/functions/v1/family-api`;
 
     async function pairWithCode() {
       const rawCode = document.getElementById('quickPairCodeInput').value.trim();
@@ -672,30 +673,34 @@
       }
 
       const digits = rawCode.replace(/\D/g, '');
-      const formatted = digits.length === 6 ? `${digits.slice(0, 3)}-${digits.slice(3, 6)}` : rawCode;
-      const filterQuery = digits.length === 6
-        ? `or=(codigo_pareamento.eq.${encodeURIComponent(formatted)},codigo_pareamento.eq.${encodeURIComponent(digits)})`
-        : `codigo_pareamento=eq.${encodeURIComponent(rawCode)}`;
+      if (digits.length !== 6) {
+        alert('Digite os 6 números do código de pareamento (ex: 123-456).');
+        return;
+      }
 
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/alunos?${filterQuery}&select=*,familias(*)`, {
+        const res = await fetch(EDGE_FAMILY_URL, {
+          method: 'POST',
           headers: {
+            'Content-Type': 'application/json',
             'apikey': SUPABASE_ANON_KEY,
             'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-          }
+          },
+          body: JSON.stringify({ action: 'pair_by_code', code: rawCode })
         });
-        const rows = await res.json();
-        if (!rows || rows.length === 0) {
-          alert('Código não encontrado na nuvem! Verifique os números e tente novamente.');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.aluno) {
+          alert(data.error || 'Código não encontrado na nuvem! Verifique os números e tente novamente.');
           return;
         }
 
-        const aluno = rows[0];
+        const aluno = data.aluno;
         const fam = aluno.familias || {};
 
         const syncedConfig = {
           studentId: aluno.id,
           familyId: aluno.familia_id,
+          deviceToken: data.deviceToken,
           parentName: fam.nome_responsavel || 'Responsável',
           parentWhatsapp: fam.whatsapp_responsavel || '',
           pactGoal: aluno.meta_pacto || 5,
@@ -712,10 +717,21 @@
           pairingCode: aluno.codigo_pareamento
         };
 
+        const prog = { ...(aluno.progresso_trilha || {}) };
+        if (prog._modules && typeof prog._modules === 'object') {
+          localStorage.setItem('aj_subject_modules', JSON.stringify(prog._modules));
+          delete prog._modules;
+        }
         localStorage.setItem('aj_family_config', JSON.stringify(syncedConfig));
-        localStorage.setItem('aj_progress', JSON.stringify(aluno.progresso_trilha || {}));
+        localStorage.setItem('aj_progress', JSON.stringify(prog));
         localStorage.setItem('aj_missions_done', String(aluno.missoes_concluidas || 0));
         localStorage.setItem('aj_plan', fam.status_assinatura || 'FREE');
+        if (aluno.cronograma_agenda && typeof aluno.cronograma_agenda === 'object') {
+          localStorage.setItem('aj_agenda_state', JSON.stringify(aluno.cronograma_agenda));
+        }
+        if (aluno.boletim_notas && typeof aluno.boletim_notas === 'object') {
+          localStorage.setItem('aj_grades_state', JSON.stringify(aluno.boletim_notas));
+        }
         if (aluno.ultimo_alerta_pai) localStorage.setItem('aj_parent_alert', aluno.ultimo_alerta_pai);
         if (aluno.ultimo_relatorio) localStorage.setItem('aj_last_report', JSON.stringify(aluno.ultimo_relatorio));
 
@@ -726,7 +742,7 @@
       }
     }
 
-    // Finaliza Onboarding, salva no Supabase e gera código de 6 dígitos
+    // Finaliza Onboarding, salva na Edge Function segura e recebe código + deviceToken
     async function finishOnboarding() {
       const selectedSubjects = Array.from(document.querySelectorAll('#subjectCheckboxes input[type="checkbox"]:checked'))
         .map(el => el.value);
@@ -745,17 +761,17 @@
         localStorage.setItem('aj_custom_schools', JSON.stringify(custom));
       }
 
-      const codePart1 = Math.floor(100 + Math.random() * 900);
-      const codePart2 = Math.floor(100 + Math.random() * 900);
-      const fullCode = `${codePart1}-${codePart2}`;
+      const fallbackBytes = new Uint32Array(2);
+      if (window.crypto?.getRandomValues) window.crypto.getRandomValues(fallbackBytes);
+      let fullCode = `${100 + (fallbackBytes[0] % 900)}-${100 + (fallbackBytes[1] % 900)}`;
 
       const gradeSelect = document.getElementById('childGrade');
       const familyData = {
-        parentName: document.getElementById('parentName').value,
-        parentWhatsapp: document.getElementById('parentWhatsapp').value,
+        parentName: document.getElementById('parentName').value.trim(),
+        parentWhatsapp: document.getElementById('parentWhatsapp').value.trim(),
         pactGoal: document.getElementById('pactGoal').value,
-        pactReward: document.getElementById('pactReward').value,
-        childName: document.getElementById('childName').value,
+        pactReward: document.getElementById('pactReward').value.trim(),
+        childName: document.getElementById('childName').value.trim(),
         childAge: document.getElementById('childAge').value,
         gradeCode: gradeSelect.value,
         childGrade: gradeSelect.options[gradeSelect.selectedIndex].text,
@@ -768,55 +784,41 @@
         pairingCode: fullCode
       };
 
-      // Salva na nuvem (Supabase) em tempo real!
+      // Salva na nuvem via Edge Function family-api (força plano FREE e gera deviceToken seguro)
       try {
-        const famRes = await fetch(`${SUPABASE_URL}/rest/v1/familias`, {
+        const res = await fetch(EDGE_FAMILY_URL, {
           method: 'POST',
           headers: {
             'apikey': SUPABASE_ANON_KEY,
             'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-            'Content-Type': 'application/json',
-            'Prefer': 'return=representation'
+            'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            nome_responsavel: familyData.parentName,
-            whatsapp_responsavel: familyData.parentWhatsapp,
-            status_assinatura: 'FREE'
+            action: 'create_onboarding',
+            parentName: familyData.parentName,
+            parentWhatsapp: familyData.parentWhatsapp,
+            childName: familyData.childName,
+            childAge: familyData.childAge,
+            gradeCode: familyData.gradeCode,
+            childGrade: familyData.childGrade,
+            schoolName: schoolName,
+            materialName: materialName,
+            studyTime: familyData.studyTime,
+            selectedSubjects: selectedSubjects,
+            customSubjects: customSubjectsAdded,
+            pactGoal: familyData.pactGoal,
+            pactReward: familyData.pactReward
           })
         });
-        const famRows = await famRes.json();
-        if (famRows && famRows[0]?.id) {
-          familyData.familyId = famRows[0].id;
-
-          const alunoRes = await fetch(`${SUPABASE_URL}/rest/v1/alunos`, {
-            method: 'POST',
-            headers: {
-              'apikey': SUPABASE_ANON_KEY,
-              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-              'Content-Type': 'application/json',
-              'Prefer': 'return=representation'
-            },
-            body: JSON.stringify({
-              familia_id: familyData.familyId,
-              nome: familyData.childName,
-              idade: parseInt(familyData.childAge || '12', 10),
-              serie_codigo: familyData.gradeCode,
-              serie_nome: familyData.childGrade,
-              escola: schoolName,
-              material_didatico: materialName,
-              horario_estudo: familyData.studyTime,
-              materias_ativas: selectedSubjects,
-              materias_personalizadas: customSubjectsAdded,
-              progresso_trilha: {},
-              codigo_pareamento: fullCode,
-              meta_pacto: parseInt(familyData.pactGoal || '5', 10),
-              premio_pacto: familyData.pactReward
-            })
-          });
-          const alunoRows = await alunoRes.json();
-          if (alunoRows && alunoRows[0]?.id) {
-            familyData.studentId = alunoRows[0].id;
-          }
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.studentId && data.deviceToken) {
+          familyData.familyId = data.familyId;
+          familyData.studentId = data.studentId;
+          familyData.deviceToken = data.deviceToken;
+          familyData.pairingCode = data.pairingCode || fullCode;
+          fullCode = familyData.pairingCode;
+        } else {
+          console.warn('Onboarding salvo localmente:', data.error);
         }
       } catch (e) {
         console.warn('Falha na nuvem, salvo localmente:', e);
@@ -824,7 +826,9 @@
 
       localStorage.setItem('aj_family_config', JSON.stringify(familyData));
       localStorage.setItem('aj_progress', JSON.stringify({}));
+      localStorage.setItem('aj_subject_modules', JSON.stringify({}));
       localStorage.setItem('aj_missions_done', '0');
+      localStorage.setItem('aj_plan', 'FREE');
 
       document.getElementById('pairingCodeDisplay').innerText = fullCode;
       document.getElementById('summaryChildName').innerText = familyData.childName;

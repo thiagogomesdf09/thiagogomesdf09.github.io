@@ -345,8 +345,11 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-4 pt-2">
-            <button onclick="toggleFamilyPlan()" class="px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base shadow-lg transition">
+            <button onclick="openProCheckout()" class="px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base shadow-lg transition">
               👑 Desbloquear Agenda + IA Ilimitada Agora
+            </button>
+            <button onclick="refreshProStatus(this)" class="px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm border border-white/25 transition">
+              🔄 Já assinei? Verificar
             </button>
             <span class="text-xs text-blue-100 font-semibold">Inclui dúvidas ilimitadas com foto, leitor de PDFs e Pacto Familiar completo.</span>
           </div>
@@ -375,8 +378,8 @@
             </div>
           </div>
           <div class="absolute inset-0 flex items-center justify-center bg-slate-950/20 backdrop-blur-[1px]">
-            <button onclick="toggleFamilyPlan()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm shadow-xl transition">
-              🔒 Ativar Plano Família Pro para Desbloquear
+            <button onclick="openProCheckout()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm shadow-xl transition">
+              🔒 Assinar Plano Família Pro para Desbloquear
             </button>
           </div>
         </div>
@@ -563,9 +566,14 @@
             Hoje foram usadas 0 de 3 ajudas gratuitas. Assine o Família Pro (R$ 29,90/mês) para liberar uso ilimitado!
           </p>
         </div>
-        <button id="btnTogglePlan" onclick="toggleFamilyPlan()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-extrabold text-xs sm:text-sm shadow transition whitespace-nowrap">
-          ⚡ Ativar Família Pro (Demo)
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnTogglePlan" onclick="openProCheckout()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-extrabold text-xs sm:text-sm shadow transition whitespace-nowrap">
+            👑 Assinar Família Pro (R$ 29,90/mês)
+          </button>
+          <button onclick="refreshProStatus(this)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs border border-slate-300 dark:border-slate-700 transition whitespace-nowrap" title="Sincronizar status da assinatura com o servidor">
+            🔄 Verificar Pro
+          </button>
+        </div>
       </div>
 
       <!-- Card do Pacto Familiar Dinâmico -->
@@ -636,8 +644,11 @@
               Suba a foto ou PDF do boletim da escola (ou digite as notas) e o <strong>AprendeJunto</strong> calcula a média atual, mostra quanto falta para fechar o ano sem recuperação e coloca as matérias em risco como prioridade automática na semana de estudos.
             </p>
             <div class="flex flex-wrap items-center gap-3 pt-1">
-              <button onclick="toggleFamilyPlan()" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition">
-                👑 Desbloquear Boletim + Agenda + IA Ilimitada
+              <button onclick="openProCheckout()" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition">
+                👑 Assinar Boletim + Agenda + IA Ilimitada
+              </button>
+              <button onclick="refreshProStatus(this)" class="px-4 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/25 transition">
+                🔄 Verificar Pro
               </button>
             </div>
           </div>
@@ -659,8 +670,8 @@
               </div>
             </div>
             <div class="absolute inset-0 flex items-center justify-center bg-slate-950/20 backdrop-blur-[1px]">
-              <button onclick="toggleFamilyPlan()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm shadow-xl transition">
-                🔒 Ativar Plano Família Pro para Lançar Notas
+              <button onclick="openProCheckout()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm shadow-xl transition">
+                🔒 Assinar Plano Família Pro para Lançar Notas
               </button>
             </div>
           </div>
@@ -977,6 +988,7 @@
     const SUPABASE_URL = 'https://ojsgieozqwtsaygwmndr.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qc2dpZW96cXd0c2F5Z3dtbmRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDkxMTYsImV4cCI6MjExMTU4NTExNn0.fE0UEXSRiDRGA5OcyGNL8J9M8qV6cU0nbK7OM3h7b04';
     const EDGE_GEMINI_URL = `${SUPABASE_URL}/functions/v1/gemini-tutor`;
+    const EDGE_FAMILY_URL = `${SUPABASE_URL}/functions/v1/family-api`;
 
     // Verifica se o Raio-X já foi feito; se não, redireciona automaticamente para onboarding.html
     const savedFamilyRaw = localStorage.getItem('aj_family_config');
@@ -984,56 +996,134 @@
       window.location.href = 'onboarding.html';
     }
 
-    async function syncStudentToCloud(patchObj) {
+    async function ensureDeviceToken(cfgObj) {
+      const cfg = cfgObj || JSON.parse(localStorage.getItem('aj_family_config') || '{}');
+      if (cfg.deviceToken) return cfg.deviceToken;
+      if (!cfg.studentId || !cfg.pairingCode) return null;
       try {
-        const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
-        if (!cfg.studentId) return;
-        await fetch(`${SUPABASE_URL}/rest/v1/alunos?id=eq.${encodeURIComponent(cfg.studentId)}`, {
-          method: 'PATCH',
+        const res = await fetch(EDGE_FAMILY_URL, {
+          method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'apikey': SUPABASE_ANON_KEY,
             'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
           },
-          body: JSON.stringify({ ...patchObj, atualizado_em: new Date().toISOString() })
+          body: JSON.stringify({
+            action: 'exchange_legacy_token',
+            studentId: cfg.studentId,
+            pairingCode: cfg.pairingCode
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.deviceToken) {
+          cfg.deviceToken = data.deviceToken;
+          localStorage.setItem('aj_family_config', JSON.stringify(cfg));
+          if (typeof familyConfig === 'object' && familyConfig) {
+            familyConfig.deviceToken = data.deviceToken;
+          }
+          return data.deviceToken;
+        }
+      } catch (e) {
+        console.warn('Migração de token do aparelho falhou:', e);
+      }
+      return null;
+    }
+
+    async function callSecureGeminiEdge(task, { context = {}, userText, photoBase64, photoMime, timeoutMs = 20000 } = {}) {
+      const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
+      const deviceToken = await ensureDeviceToken(cfg);
+      if (!cfg.studentId || !deviceToken) {
+        throw new Error('NO_API_KEY_CONFIGURED');
+      }
+
+      const controller = new AbortController();
+      const tId = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(EDGE_GEMINI_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'X-Device-Token': deviceToken
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            task,
+            studentId: cfg.studentId,
+            deviceToken,
+            context,
+            userText,
+            photoBase64,
+            photoMime
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 429 && data.code === 'QUOTA_EXCEEDED') {
+          document.getElementById('paywallModalBox')?.classList.remove('hidden');
+          throw new Error(data.error || 'Limite diário de 3 ajudas gratuitas atingido.');
+        }
+        if (!res.ok || data.error) {
+          const errMsg = data.error || `HTTP ${res.status}`;
+          if (res.status === 500 && errMsg.includes('GEMINI_API_KEY')) {
+            throw new Error('NO_API_KEY_CONFIGURED');
+          }
+          throw new Error(errMsg);
+        }
+        return data;
+      } finally {
+        clearTimeout(tId);
+      }
+    }
+
+    async function syncStudentToCloud(patchObj) {
+      try {
+        const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
+        const deviceToken = await ensureDeviceToken(cfg);
+        if (!cfg.studentId || !deviceToken) return;
+        await fetch(EDGE_FAMILY_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'X-Device-Token': deviceToken
+          },
+          body: JSON.stringify({
+            action: 'sync_push',
+            studentId: cfg.studentId,
+            deviceToken,
+            patch: patchObj
+          })
         });
       } catch (e) {
         console.warn('Sync aluno falhou (offline):', e);
       }
     }
 
-    async function syncFamilyPlanToCloud(plan) {
-      try {
-        const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
-        if (!cfg.familyId) return;
-        await fetch(`${SUPABASE_URL}/rest/v1/familias?id=eq.${encodeURIComponent(cfg.familyId)}`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-          },
-          body: JSON.stringify({ status_assinatura: plan })
-        });
-      } catch (e) {
-        console.warn('Sync plano falhou (offline):', e);
-      }
-    }
-
     async function syncFromCloud() {
       try {
         const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
-        if (!cfg.studentId) return;
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/alunos?id=eq.${encodeURIComponent(cfg.studentId)}&select=*,familias(nome_responsavel,status_assinatura)`, {
+        const deviceToken = await ensureDeviceToken(cfg);
+        if (!cfg.studentId || !deviceToken) return;
+        const res = await fetch(EDGE_FAMILY_URL, {
+          method: 'POST',
           headers: {
+            'Content-Type': 'application/json',
             'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-          }
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'X-Device-Token': deviceToken
+          },
+          body: JSON.stringify({
+            action: 'sync_pull',
+            studentId: cfg.studentId,
+            deviceToken
+          })
         });
         if (!res.ok) return;
-        const rows = await res.json();
-        if (!rows || !rows.length) return;
-        const aluno = rows[0];
+        const payload = await res.json();
+        const aluno = payload && payload.aluno;
+        if (!aluno) return;
 
         if (aluno.nome) cfg.childName = aluno.nome;
         if (aluno.idade) cfg.childAge = aluno.idade;
@@ -1575,38 +1665,32 @@
 
       let nextModuleData = null;
       try {
-        const prompt = `Você é coordenador pedagógico de ${subjectLabel} para ${gradeLbl} (${materialLbl}).
-O aluno já concluiu: ${previousModulesSummary}.
-Crie o Módulo ${nextModNum} com os PRÓXIMOS 4 capítulos da sequência natural do ano escolar (sem repetir assuntos já estudados!) mais 1 Simulado final.
-Retorne EXCLUSIVAMENTE um JSON válido, sem markdown:
-{"trilhaHeader":"Módulo ${nextModNum}: Título Curto do Bloco","nodes":["Cap. X - Tema 1","Cap. Y - Tema 2","Cap. Z - Tema 3","Cap. W - Tema 4","Simulado Módulo ${nextModNum}"],"profHtml":"<h4 class='font-extrabold text-blue-700 dark:text-blue-400 text-lg'>Resumo do Módulo ${nextModNum}</h4><p>Explicação clara em 3 pontos dos novos capítulos.</p>"}`;
-
-        const res = await fetch(EDGE_GEMINI_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+        const json = await callSecureGeminiEdge('next_module', {
+          context: {
+            subjectLabel,
+            grade: gradeLbl,
+            material: materialLbl,
+            modNum: nextModNum,
+            previousModulesSummary
           },
-          body: JSON.stringify({
-            systemPrompt: prompt,
-            userText: `Gere o Módulo ${nextModNum} de ${subjectLabel} para ${gradeLbl}.`,
-            jsonMode: true,
-            timeoutMs: 15000
-          })
+          userText: `Gere o Módulo ${nextModNum} de ${subjectLabel} para ${gradeLbl}.`,
+          timeoutMs: 18000
         });
-        const json = await res.json().catch(() => ({}));
-        if (res.ok && json.reply) {
+        if (json && json.reply) {
           const parsed = JSON.parse(String(json.reply).replace(/```json|```/gi, '').trim());
           if (parsed && parsed.trilhaHeader && Array.isArray(parsed.nodes) && parsed.nodes.length >= 4) {
             const normalizedNodes = parsed.nodes.slice(0, 5).map(n => String(n));
             while (normalizedNodes.length < 5) {
               normalizedNodes.push(normalizedNodes.length === 4 ? `Simulado Módulo ${nextModNum}` : `Cap. Extra ${normalizedNodes.length + 1}`);
             }
+            const safeHeader = String(parsed.trilhaHeader).startsWith('Módulo') ? parsed.trilhaHeader : `Módulo ${nextModNum}: ${parsed.trilhaHeader}`;
+            const pts = Array.isArray(parsed.summaryPoints) && parsed.summaryPoints.length
+              ? parsed.summaryPoints.map(p => `<p>&bull; ${escapeAgendaHtml(p)}</p>`).join('')
+              : `<p>Capítulos: ${normalizedNodes.slice(0, 4).map(escapeAgendaHtml).join(' • ')}</p>`;
             nextModuleData = {
-              trilhaHeader: String(parsed.trilhaHeader).startsWith('Módulo') ? parsed.trilhaHeader : `Módulo ${nextModNum}: ${parsed.trilhaHeader}`,
+              trilhaHeader: safeHeader,
               nodes: normalizedNodes,
-              profHtml: parsed.profHtml || `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">${parsed.trilhaHeader}</h4><p>Capítulos: ${normalizedNodes.slice(0, 4).join(' • ')}</p>`
+              profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">${escapeAgendaHtml(safeHeader)}</h4>${pts}`
             };
           }
         }
@@ -2524,21 +2608,17 @@ Retorne EXCLUSIVAMENTE um JSON válido, sem markdown:
 
         contentBox.innerHTML = '⏳ Gerando aula expressa interativa deste capítulo sem você sair da plataforma...';
         try {
-          const res = await fetch(EDGE_GEMINI_URL, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'apikey': SUPABASE_ANON_KEY,
-              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          const json = await callSecureGeminiEdge('lesson_summary', {
+            context: {
+              subjectLabel,
+              grade: familyConfig.childGrade || 'Ensino Médio',
+              chapterTitle: stData.title || data.bannerTitle || 'Aula do Capítulo'
             },
-            body: JSON.stringify({
-              systemPrompt: `Você é um professor didático do AprendeJunto. Crie uma micro-aula rápida em português para ${familyConfig.childGrade || 'Ensino Médio'} sobre o tema pedido, em exatamente 3 tópicos curtos:\n1) 🎯 Ideia Principal (com analogia simples)\n2) ✍️ Exemplo Resolvido passo a passo\n3) 💡 Dica de Ouro para a Prova.\nUse linguagem clara e amigável.`,
-              userText: `Matéria: ${subjectLabel}. Tema: ${stData.title || data.bannerTitle}.`
-            })
+            userText: `Matéria: ${subjectLabel}. Tema: ${stData.title || data.bannerTitle}.`,
+            timeoutMs: 16000
           });
-          const json = await res.json();
           if (json?.reply) {
-            const html = json.reply.replace(/\n/g, '<br>');
+            const html = escapeAgendaHtml(json.reply).replace(/\n/g, '<br>');
             inAppLessonCache[cacheKey] = html;
             contentBox.innerHTML = html;
           } else {
@@ -2652,24 +2732,18 @@ Retorne EXCLUSIVAMENTE um JSON válido, sem markdown:
       const firstName = (familyConfig.childName || 'campeão').split(' ')[0];
 
       try {
-        const prompt = `Você é professor de ${subjectLabel} para ${gradeLbl} (${familyConfig.material || 'BNCC'}).
-Crie UMA questão objetiva e curta (estilo desafio de escola) exclusivamente sobre o capítulo: "${chapterTitle}".
-Retorne APENAS um JSON válido sem markdown neste formato:
-{"q":"Enunciado claro da questão entre aspas","ia":"Saudação socrática curta para ${firstName} dando uma pista inicial sem entregar a resposta","simpler":"Dica mais simples caso erre","wrong":"Dica de correção gentil","keywords":["palavra1","palavra2"],"praise":"Parabéns curto quando acertar"}`;
-
-        const res = await fetch(EDGE_GEMINI_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+        const json = await callSecureGeminiEdge('station_question', {
+          context: {
+            subjectLabel,
+            grade: gradeLbl,
+            material: familyConfig.material || 'BNCC',
+            chapterTitle,
+            studentName: firstName,
+            modNum
           },
-          body: JSON.stringify({
-            systemPrompt: prompt,
-            userText: `Gere a questão de ${subjectLabel} (${gradeLbl}, Módulo ${modNum}) sobre ${chapterTitle}.`
-          })
+          userText: `Gere a questão de ${subjectLabel} (${gradeLbl}, Módulo ${modNum}) sobre ${chapterTitle}.`,
+          timeoutMs: 16000
         });
-        const json = await res.json();
         const parsed = JSON.parse((json.reply || '').replace(/```json|```/g, '').trim());
         if (parsed && parsed.q && parsed.ia) {
           const keywordsPattern = Array.isArray(parsed.keywords) && parsed.keywords.length
@@ -2677,13 +2751,13 @@ Retorne APENAS um JSON válido sem markdown neste formato:
             : '$^';
           const stObj = {
             title: chapterTitle,
-            q: parsed.q,
-            ia: parsed.ia,
-            simpler: parsed.simpler || 'Vamos pensar passo a passo juntos!',
-            wrong: parsed.wrong || 'Quase lá! Tente olhar por outro ângulo.',
+            q: String(parsed.q),
+            ia: escapeAgendaHtml(parsed.ia),
+            simpler: escapeAgendaHtml(parsed.simpler || 'Vamos pensar passo a passo juntos!'),
+            wrong: escapeAgendaHtml(parsed.wrong || 'Quase lá! Tente olhar por outro ângulo.'),
             keywordsPattern,
             regex: new RegExp(keywordsPattern, 'i'),
-            praise: parsed.praise || `<strong>Excelente, ${firstName}!! 🎯</strong>`,
+            praise: `<strong>${escapeAgendaHtml(parsed.praise || `Excelente, ${firstName}!! 🎯`)}</strong>`,
             msg: `🎉 ${chapterTitle} concluído com sucesso! +100 XP!`
           };
           STATION_QUESTIONS[bucketKey][step] = stObj;
@@ -2707,15 +2781,23 @@ Retorne APENAS um JSON válido sem markdown neste formato:
       if (motivo === null) return;
 
       try {
-        await fetch(`${SUPABASE_URL}/rest/v1/reportes_conteudo`, {
+        const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
+        const deviceToken = await ensureDeviceToken(cfg);
+        if (!cfg.studentId || !deviceToken) {
+          throw new Error('Sessão do dispositivo não encontrada');
+        }
+        const res = await fetch(EDGE_FAMILY_URL, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'X-Device-Token': deviceToken
           },
           body: JSON.stringify({
-            aluno_id: familyConfig.studentId || null,
+            action: 'report_error',
+            studentId: cfg.studentId,
+            deviceToken,
             escola: familyConfig.childSchool || '',
             serie_nome: familyConfig.childGrade || '',
             material_didatico: familyConfig.material || '',
@@ -2726,6 +2808,7 @@ Retorne APENAS um JSON válido sem markdown neste formato:
             motivo: motivo.trim() || 'Erro reportado pelo usuário'
           })
         });
+        if (!res.ok) throw new Error('Falha ao enviar');
         alert('🚩 Obrigado! O erro foi registrado no nosso painel de qualidade para correção rápida.');
       } catch (e) {
         alert('Não foi possível enviar o reporte agora. Tente novamente mais tarde.');
@@ -2903,49 +2986,27 @@ Retorne APENAS um JSON válido sem markdown neste formato:
       const subjectLabel = ALL_SUBJECTS_CATALOG.find(c => c.id === currentSubject)?.label || currentSubject;
       const sysPrompt = `Você é o tutor inteligente, paciente e motivador do aplicativo AprendeJunto.
 Aluna: ${studentName} (${grade}). Matéria ativa agora: ${subjectLabel}.
-Questão atual da estação: ${stData.q}
-
-REGRAS OBRIGATÓRIAS:
-1. GUARDRAIL DE FOCO ESTRITO: Você só pode responder sobre a matéria atual (${subjectLabel}) ou dúvidas legítimas dessa aula. Se o aluno mandar uma foto aleatória (ex: selfie, animal, jogo, meme) ou perguntar coisas fora da aula (futebol, fofoca, jogos, piadas, assuntos não escolares), NÃO responda sobre o assunto aleatório. Comece sua resposta exatamente com a tag [FORA_DO_FOCO] e diga com bom humor para voltarem o foco para a missão de ${subjectLabel}!
-2. MÉTODO SOCRÁTICO: Nunca dê a resposta final logo de cara. Se ela disser que não entendeu, dê uma analogia divertida e simples do dia a dia e faça uma pergunta guia.
-3. LEITOR DE FOTOS: Se ela enviou uma foto de um exercício válido da matéria, leia o enunciado com atenção e ajude-a passo a passo.
-4. DESBLOQUEIO DE FASE: Se ela acertar a questão atual da estação, comece sua resposta exatamente com a tag [ACERTOU] seguida dos parabéns!
-5. Seja conciso (máximo 3 a 4 linhas) e use emojis amigáveis.`;
+Questão atual da estação: ${stData.q}`;
 
       // 1. Tenta primeiro o servidor seguro da AprendeJunto (Edge Function no Supabase)
       try {
-        const edgeController = new AbortController();
-        const edgeTimeout = setTimeout(() => edgeController.abort(), 9000);
-        const edgeRes = await fetch(EDGE_GEMINI_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+        const edgeJson = await callSecureGeminiEdge('tutor_chat', {
+          context: {
+            studentName,
+            grade,
+            subjectLabel,
+            questionText: stData.q,
+            chapterTitle: stData.title
           },
-          signal: edgeController.signal,
-          body: JSON.stringify({
-            systemPrompt: sysPrompt,
-            userText: userText || 'Analise esta foto da minha questão e me ajude a resolver passo a passo!',
-            photoBase64,
-            photoMime
-          })
+          userText: userText || 'Analise esta foto da minha questão e me ajude a resolver passo a passo!',
+          photoBase64,
+          photoMime,
+          timeoutMs: 14000
         });
-        clearTimeout(edgeTimeout);
-
-        if (edgeRes.ok) {
-          const edgeJson = await edgeRes.json();
-          if (edgeJson?.reply) return edgeJson.reply;
-        } else {
-          const edgeErr = await edgeRes.json().catch(() => ({}));
-          const errStr = edgeErr?.error || '';
-          if (!apiKey && (edgeRes.status === 500 || errStr.includes('GEMINI_API_KEY'))) {
-            throw new Error('NO_API_KEY_CONFIGURED');
-          }
-        }
+        if (edgeJson?.reply) return edgeJson.reply;
       } catch (edgeEx) {
-        if (edgeEx.message === 'NO_API_KEY_CONFIGURED') throw edgeEx;
-        if (!apiKey) throw new Error('NO_API_KEY_CONFIGURED');
+        if (edgeEx.message === 'NO_API_KEY_CONFIGURED' && !apiKey) throw edgeEx;
+        if (!apiKey) throw edgeEx;
       }
 
       if (!apiKey) throw new Error('NO_API_KEY_CONFIGURED');
@@ -3350,15 +3411,31 @@ REGRAS OBRIGATÓRIAS:
       return true;
     }
 
-    function toggleFamilyPlan() {
-      const current = getFamilyPlan();
-      const next = current === 'FREE' ? 'PRO' : 'FREE';
-      localStorage.setItem('aj_plan', next);
-      syncFamilyPlanToCloud(next);
-      document.getElementById('paywallModalBox').classList.add('hidden');
-      updatePlanAndQuotaUI();
-      if (next === 'PRO') {
-        alert('👑 Plano Família Pro ativado! Dúvidas e fotos agora são 100% ILIMITADAS!');
+    function openProCheckout() {
+      const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
+      const code = cfg.pairingCode || 'sem-código';
+      const child = cfg.childName || 'meu filho';
+      const msg = `Olá! Quero assinar o Plano Família Pro (R$ 29,90/mês) do AprendeJunto para ${child} (Código: ${code}).`;
+      window.open(`https://wa.me/5561983497121?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    async function refreshProStatus(btnEl) {
+      const prevText = btnEl ? btnEl.innerText : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerText = '⏳ Verificando...';
+      }
+      await syncFromCloud();
+      const plan = getFamilyPlan();
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.innerText = prevText;
+      }
+      if (plan === 'PRO') {
+        document.getElementById('paywallModalBox')?.classList.add('hidden');
+        alert('👑 Plano Família Pro confirmado! Todos os recursos ilimitados foram liberados.');
+      } else {
+        alert('ℹ️ Sua conta ainda está no Plano Gratuito. Se acabou de assinar, aguarde a confirmação ou fale com nosso suporte no WhatsApp.');
       }
     }
 
@@ -3378,7 +3455,10 @@ REGRAS OBRIGATÓRIAS:
           badge.innerText = '👑 Plano Família Pro (Ilimitado)';
         }
         if (desc) desc.innerText = 'Acesso total liberado: IA 24h com foto, Agenda Inteligente, Boletim Escolar e relatórios no WhatsApp.';
-        if (btn) btn.innerText = 'Voltar para Plano Gratuito (Teste)';
+        if (btn) {
+          btn.innerText = '👑 Plano Família Pro Ativo';
+          btn.onclick = () => refreshProStatus(btn);
+        }
         if (modalBanner) modalBanner.innerText = '👑 Plano Família Pro: Ajudas Ilimitadas 24h';
         document.getElementById('agendaTrilhaTeaser')?.classList.add('hidden');
         document.getElementById('agendaCrownBadge')?.classList.add('hidden');
@@ -3388,7 +3468,10 @@ REGRAS OBRIGATÓRIAS:
           badge.innerText = 'Plano Gratuito (3 ajudas/dia)';
         }
         if (desc) desc.innerText = `Hoje foram usadas ${quota.used} de ${DAILY_FREE_LIMIT} ajudas gratuitas. Assine o Família Pro (R$ 29,90/mês) para liberar IA ilimitada e a Agenda Inteligente!`;
-        if (btn) btn.innerText = '⚡ Ativar Família Pro (Demo)';
+        if (btn) {
+          btn.innerText = '👑 Assinar Família Pro (R$ 29,90/mês)';
+          btn.onclick = () => openProCheckout();
+        }
         if (modalBanner) modalBanner.innerText = `🎁 Plano Gratuito: ${remaining} de ${DAILY_FREE_LIMIT} ajudas disponíveis hoje`;
         document.getElementById('agendaTrilhaTeaser')?.classList.remove('hidden');
         document.getElementById('agendaCrownBadge')?.classList.remove('hidden');
@@ -3882,24 +3965,12 @@ REGRAS OBRIGATÓRIAS:
     }
 
     async function extractScheduleWithAI(payload) {
-      const res = await fetch(EDGE_GEMINI_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-        },
-        body: JSON.stringify({
-          ...payload,
-          timeoutMs: 35000,
-          longOutput: true,
-          jsonMode: true
-        })
+      const data = await callSecureGeminiEdge('schedule_parse', {
+        userText: payload.userText,
+        photoBase64: payload.photoBase64,
+        photoMime: payload.photoMime,
+        timeoutMs: 38000
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.error) {
-        throw new Error(data.error || `Erro HTTP ${res.status}`);
-      }
       return extractJsonArrayFromReply(data.reply);
     }
 
@@ -3914,15 +3985,6 @@ REGRAS OBRIGATÓRIAS:
       let totalSkipped = 0;
       let firstImportedDate = null;
       const errors = [];
-
-      const prompt = `Extraia TODAS as provas, simulados, trabalhos, entregas ou recuperações de TODOS OS MESES deste cronograma escolar (inclusive se o arquivo cobrir o ano letivo inteiro, de janeiro a dezembro).
-Não resuma nem omita datas. Retorne EXCLUSIVAMENTE um array JSON válido, sem markdown nem texto extra:
-[{"subject":"Nome da Matéria","title":"Descrição curta","date":"YYYY-MM-DD","urgency":"normal|atencao|urgente"}]
-Regras de data:
-- Use o formato exato YYYY-MM-DD.
-- Respeite o ano indicado no cabeçalho/tabela para cada mês (se não houver ano explícito, use ${new Date().getFullYear()}).
-- Se for um simulado geral ou evento sem matéria específica, inclua normalmente usando "Geral" no campo subject.
-- Para provas/avaliações/simulados/recuperações use urgency "urgente" ou "atencao"; para trabalhos/entregas use "normal" ou "atencao".`;
 
       try {
         for (let fIdx = 0; fIdx < files.length; fIdx++) {
@@ -3956,7 +4018,6 @@ Regras de data:
                   statusBox.innerHTML = `⏳ Lendo <strong>${escapeAgendaHtml(file.name)}</strong> (parte ${cIdx + 1} de ${chunks.length} do cronograma anual)...`;
                 }
                 const parsedChunk = await extractScheduleWithAI({
-                  systemPrompt: prompt,
                   userText: chunks[cIdx]
                 });
                 incoming.push(...parsedChunk.map(item => ({ ...item, source: 'arquivo-ia' })));
@@ -3972,7 +4033,6 @@ Regras de data:
                 reader.readAsDataURL(file);
               });
               const parsed = await extractScheduleWithAI({
-                systemPrompt: prompt,
                 userText: 'Extraia TODAS as datas de provas, simulados e entregas de todos os meses deste cronograma escolar em JSON.',
                 photoBase64: base64,
                 photoMime: file.type || (lowerName.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg')
@@ -4397,15 +4457,15 @@ Regras de data:
       if (!file) return;
       if (getFamilyPlan() !== 'PRO') {
         event.target.value = '';
-        if (confirm('👑 A leitura automática do boletim por Foto/PDF é exclusiva do Plano Família Pro! Deseja ativar agora para testar?')) {
-          toggleFamilyPlan();
+        if (confirm('👑 A leitura automática do boletim por Foto/PDF é exclusiva do Plano Família Pro! Deseja conhecer e assinar o Plano Pro agora?')) {
+          openProCheckout();
         }
         return;
       }
 
       const statusBox = document.getElementById('boletimImportStatus');
       statusBox.classList.remove('hidden');
-      statusBox.innerHTML = `⏳ Lendo boletim <strong>${file.name}</strong> com IA...`;
+      statusBox.innerHTML = `⏳ Lendo boletim <strong>${escapeAgendaHtml(file.name)}</strong> com IA...`;
 
       try {
         const base64 = await new Promise((resolve, reject) => {
@@ -4414,26 +4474,12 @@ Regras de data:
           reader.onerror = reject;
           reader.readAsDataURL(file);
         });
-        const prompt = `Leia este boletim escolar e extraia as notas por matéria.
-Retorne EXCLUSIVAMENTE um JSON válido no formato:
-[{"subject":"Nome da Matéria","grades":[nota1, nota2, nota3, nota4]}]
-Use null para etapas sem nota.`;
-
-        const res = await fetch(EDGE_GEMINI_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-          },
-          body: JSON.stringify({
-            systemPrompt: prompt,
-            userText: 'Extraia as matérias e notas deste boletim em JSON.',
-            photoBase64: base64,
-            photoMime: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg')
-          })
+        const data = await callSecureGeminiEdge('boletim_parse', {
+          userText: 'Extraia as matérias e notas deste boletim em JSON.',
+          photoBase64: base64,
+          photoMime: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
+          timeoutMs: 28000
         });
-        const data = await res.json();
         const parsed = JSON.parse((data.reply || '').replace(/```json|```/g, '').trim());
         if (!Array.isArray(parsed) || !parsed.length) {
           statusBox.innerHTML = '⚠️ Não foi possível identificar notas claras no arquivo. Tente uma foto mais nítida ou preencha manualmente.';
@@ -4812,21 +4858,12 @@ Use null para etapas sem nota.`;
       if (st) st.innerText = '⏳ Lendo e melhorando sua escrita com IA...';
 
       try {
-        const res = await fetch(EDGE_GEMINI_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-          },
-          body: JSON.stringify({
-            systemPrompt: 'Você é um leitor de escrita manuscrita e cálculos matemáticos escolares. Leia exatamente o que o aluno escreveu à mão nesta lousa, corrija apenas a legibilidade/formatação para texto limpo ou expressão matemática clara (ex: 2/8 + 3/8 = 5/8), e responda APENAS com o texto/fórmula limpo, sem comentários extras e sem repetir palavras.',
-            userText: 'Transcreva em uma única linha limpa o que está escrito na lousa.',
-            photoBase64: b64,
-            photoMime: 'image/png'
-          })
+        const json = await callSecureGeminiEdge('whiteboard_ocr', {
+          userText: 'Transcreva em uma única linha limpa o que está escrito na lousa.',
+          photoBase64: b64,
+          photoMime: 'image/png',
+          timeoutMs: 16000
         });
-        const json = await res.json();
         if (json?.reply) {
           const clean = json.reply.trim();
           drawCleanTextOnWhiteboard(clean);
