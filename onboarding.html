@@ -727,7 +727,8 @@
           studyTime: aluno.horario_estudo,
           selectedSubjects: aluno.materias_ativas || [],
           customSubjects: aluno.materias_personalizadas || [],
-          pairingCode: aluno.codigo_pareamento
+          pairingCode: aluno.codigo_pareamento,
+          pairingExpiresAt: data.pairingExpiresAt || aluno.codigo_pareamento_expira_em || null
         };
 
         const prog = { ...(aluno.progresso_trilha || {}) };
@@ -837,6 +838,7 @@
           familyData.studentId = data.studentId;
           familyData.deviceToken = data.deviceToken;
           familyData.pairingCode = data.pairingCode || fullCode;
+          familyData.pairingExpiresAt = data.pairingExpiresAt || null;
           fullCode = familyData.pairingCode;
         } else {
           console.warn('Onboarding salvo localmente:', data.error);

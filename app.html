@@ -514,13 +514,18 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-          <div class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 flex items-center gap-2">
+          <div class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 flex items-center flex-wrap gap-2">
             <span class="text-xs font-bold text-slate-500">Código do Filho:</span>
             <span id="parentPairingCodeDisplay" class="font-mono font-black text-sm text-blue-600 dark:text-blue-400 tracking-widest">------</span>
+            <span id="parentPairingExpiryBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300"></span>
             <button onclick="copyPairingCode()" class="px-2 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition">Copiar</button>
+            <button onclick="regeneratePairingCode(this)" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition" title="Gerar um novo código válido por 15 minutos">🔄 Novo Código</button>
           </div>
           <button id="btnParentPinConfig" onclick="openPinSetupModal()" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">
             🔒 Definir PIN (4 dígitos)
+          </button>
+          <button onclick="revokeOtherDevices(this)" class="px-3.5 py-2.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs font-bold text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/50 transition" title="Desconecta todos os outros aparelhos do aluno imediatamente">
+            🛡️ Revogar Aparelhos
           </button>
           <button onclick="switchStudentProfile()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
             🔄 Trocar Aluno / Sair
@@ -1110,6 +1115,16 @@
       }
     }
 
+    let isDeviceRevokedRedirecting = false;
+
+    function handleDeviceRevokedSession() {
+      if (isDeviceRevokedRedirecting) return;
+      isDeviceRevokedRedirecting = true;
+      localStorage.removeItem('aj_family_config');
+      alert('🛡️ Este aparelho foi desconectado ou revogado pelo responsável. Solicite um novo código de pareamento para reconectar.');
+      window.location.href = 'onboarding.html';
+    }
+
     async function syncFromCloud() {
       try {
         const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
@@ -1129,6 +1144,10 @@
             deviceToken
           })
         });
+        if (res.status === 401) {
+          handleDeviceRevokedSession();
+          return;
+        }
         if (!res.ok) return;
         const payload = await res.json();
         const aluno = payload && payload.aluno;
@@ -1191,6 +1210,9 @@
         }
         if (aluno.codigo_pareamento) {
           cfg.pairingCode = aluno.codigo_pareamento;
+        }
+        if (aluno.codigo_pareamento_expira_em !== undefined) {
+          cfg.pairingExpiresAt = aluno.codigo_pareamento_expira_em;
         }
         localStorage.setItem('aj_family_config', JSON.stringify(cfg));
         familyConfig = cfg;
@@ -2190,10 +2212,27 @@
       const parentStu = document.getElementById('parentStudentSummary');
       const parentMat = document.getElementById('parentMaterialSummary');
       const codeEl = document.getElementById('parentPairingCodeDisplay');
+      const expEl = document.getElementById('parentPairingExpiryBadge');
       if (parentProf) parentProf.innerText = `Responsável: ${familyConfig.parentName || 'Família'}`;
       if (parentStu) parentStu.innerText = `${name} • ${grade} • ${school}`;
       if (parentMat) parentMat.innerText = `Material: ${material} • Horário combinado: ${studyTime}`;
       if (codeEl) codeEl.innerText = familyConfig.pairingCode || 'LOCAL';
+      if (expEl) {
+        const expMs = familyConfig.pairingExpiresAt ? new Date(familyConfig.pairingExpiresAt).getTime() : 0;
+        if (!expMs) {
+          expEl.innerText = '⌛ Expirado';
+          expEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300';
+        } else {
+          const diffMin = Math.ceil((expMs - Date.now()) / 60000);
+          if (diffMin > 0) {
+            expEl.innerText = `⏳ ${diffMin} min`;
+            expEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300';
+          } else {
+            expEl.innerText = '⌛ Expirado';
+            expEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300';
+          }
+        }
+      }
 
       // Personaliza textos internos das trilhas/questões para o nome, escola e material do aluno
       const firstName = name.split(' ')[0] || 'campeão(ã)';
@@ -2232,11 +2271,113 @@
         alert('Este perfil ainda está apenas local. Refaça o Raio-X para gerar um código na nuvem!');
         return;
       }
+      const expMs = familyConfig.pairingExpiresAt ? new Date(familyConfig.pairingExpiresAt).getTime() : 0;
+      if (!expMs || expMs <= Date.now()) {
+        if (confirm(`⏰ O código ${code} já expirou! Deseja gerar um novo código válido por 15 minutos agora?`)) {
+          regeneratePairingCode();
+        }
+        return;
+      }
       navigator.clipboard?.writeText(code).then(() => {
-        alert(`Código ${code} copiado! No celular do seu filho, abra o app e digite esse código para conectar.`);
+        alert(`Código ${code} copiado! Válido por 15 minutos no celular do aluno.`);
       }).catch(() => {
         alert(`Código do Filho: ${code}`);
       });
+    }
+
+    async function regeneratePairingCode(btnEl) {
+      const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
+      const deviceToken = await ensureDeviceToken(cfg);
+      if (!cfg.studentId || !deviceToken) {
+        alert('Este perfil ainda não está sincronizado na nuvem.');
+        return;
+      }
+      const prev = btnEl ? btnEl.innerText : '';
+      if (btnEl) { btnEl.disabled = true; btnEl.innerText = '⏳...'; }
+      try {
+        const res = await fetch(EDGE_FAMILY_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'X-Device-Token': deviceToken
+          },
+          body: JSON.stringify({
+            action: 'regenerate_pairing_code',
+            studentId: cfg.studentId,
+            deviceToken
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          handleDeviceRevokedSession();
+          return;
+        }
+        if (!res.ok || !data.pairingCode) {
+          alert(data.error || 'Não foi possível gerar um novo código.');
+          return;
+        }
+        cfg.pairingCode = data.pairingCode;
+        cfg.pairingExpiresAt = data.pairingExpiresAt;
+        familyConfig = cfg;
+        localStorage.setItem('aj_family_config', JSON.stringify(cfg));
+        applyProfileHeaderUI();
+        alert(`✅ Novo código gerado: ${data.pairingCode}\n⏳ Válido pelos próximos 15 minutos!`);
+      } catch (e) {
+        alert('Erro de conexão ao gerar novo código.');
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.innerText = prev; }
+      }
+    }
+
+    async function revokeOtherDevices(btnEl) {
+      if (!confirm('🛡️ Tem certeza que deseja desconectar TODOS os outros aparelhos vinculados a este aluno?\n\nQualquer outro celular ou navegador perderá o acesso na hora (este aparelho atual continuará conectado).')) {
+        return;
+      }
+      const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
+      const deviceToken = await ensureDeviceToken(cfg);
+      if (!cfg.studentId || !deviceToken) {
+        alert('Este perfil ainda não está sincronizado na nuvem.');
+        return;
+      }
+      const prev = btnEl ? btnEl.innerText : '';
+      if (btnEl) { btnEl.disabled = true; btnEl.innerText = '⏳ Revogando...'; }
+      try {
+        const res = await fetch(EDGE_FAMILY_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'X-Device-Token': deviceToken
+          },
+          body: JSON.stringify({
+            action: 'revoke_other_devices',
+            studentId: cfg.studentId,
+            deviceToken
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          handleDeviceRevokedSession();
+          return;
+        }
+        if (!res.ok || !data.deviceToken) {
+          alert(data.error || 'Não foi possível revogar os aparelhos.');
+          return;
+        }
+        cfg.deviceToken = data.deviceToken;
+        cfg.pairingExpiresAt = data.pairingExpiresAt || new Date().toISOString();
+        familyConfig = cfg;
+        localStorage.setItem('aj_family_config', JSON.stringify(cfg));
+        applyProfileHeaderUI();
+        alert('🛡️ Pronto! Todos os outros aparelhos foram desconectados e qualquer código pendente foi invalidado. Se precisar conectar um novo celular depois, clique em "🔄 Novo Código".');
+      } catch (e) {
+        alert('Erro de conexão ao revogar aparelhos.');
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.innerText = prev; }
+      }
     }
 
     function switchStudentProfile() {
