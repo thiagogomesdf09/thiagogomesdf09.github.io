@@ -1000,7 +1000,7 @@
         Escolha seu plano abaixo para pagar via <strong>Pix</strong> ou <strong>Cartão de Crédito</strong> no ambiente seguro do <strong>Mercado Pago</strong> (liberação automática):
       </p>
       <div id="mpFounderNotice" class="px-3.5 py-2 rounded-xl bg-amber-100/90 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-300 text-xs font-extrabold text-center">
-        🏅 Lote Fundador: 33% OFF vitalício + Selo Família Fundadora!
+        🏅 Lote Fundador: 33% OFF garantido nas renovações + Selo Família Fundadora!
       </div>
       <div class="space-y-3">
         <button onclick="startMpCheckout('mensal', this)" class="w-full p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-blue-500 bg-slate-50 dark:bg-slate-800/70 text-left flex items-center justify-between gap-3 transition">
@@ -1017,7 +1017,7 @@
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="font-extrabold text-sm text-slate-900 dark:text-white">🏆 Plano Anual (12 meses)</span>
-              <span id="mpAnnualTag" class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-black">33% OFF VITALÍCIO</span>
+              <span id="mpAnnualTag" class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-black">33% OFF ANUAL</span>
             </div>
             <div id="mpAnnualSub" class="text-xs text-slate-600 dark:text-slate-300">Equivalente a R$ 16,58/mês • Pix ou Cartão</div>
           </div>
@@ -3653,14 +3653,14 @@ Questão atual da estação: ${stData.q}`;
         if (notice) {
           notice.classList.remove('hidden');
           notice.innerText = familyConfig?.isFundador
-            ? '🏅 Seu preço vitalício de Família Fundadora (33% OFF) está garantido!'
-            : `🏅 Lote Fundador: Restam ${appFounderRemaining} de 100 vagas com 33% OFF vitalício!`;
+            ? '🏅 Seu desconto de Família Fundadora (33% OFF) está garantido nas renovações!'
+            : `🏅 Lote Fundador: Restam ${appFounderRemaining} de 100 vagas (33% OFF nas renovações)!`;
         }
         mOrig?.classList.remove('hidden');
         aOrig?.classList.remove('hidden');
         if (mPrice) mPrice.innerText = 'R$ 19,90';
         if (aPrice) aPrice.innerText = 'R$ 199,00';
-        if (aTag) aTag.innerText = '33% OFF VITALÍCIO';
+        if (aTag) aTag.innerText = '33% OFF ANUAL';
         if (aSub) aSub.innerText = 'Equivalente a R$ 16,58/mês • Pix ou Cartão';
       } else {
         notice?.classList.add('hidden');
@@ -3816,7 +3816,7 @@ Questão atual da estação: ${stData.q}`;
             ? ` (válido até ${new Date(familyConfig.proExpiresAt).toLocaleDateString('pt-BR')})`
             : '';
           desc.innerText = isFounder
-            ? `Selo Família Fundadora Pro ativo${expStr} • Preço vitalício congelado (33% OFF) + IA 24h, Agenda e Boletim liberados!`
+            ? `Selo Família Fundadora Pro ativo${expStr} • 33% OFF garantido nas renovações + IA 24h, Agenda e Boletim liberados!`
             : `Acesso total liberado${expStr}: IA 24h com foto, Agenda Inteligente, Boletim Escolar e relatórios no WhatsApp.`;
         }
         if (btn) {
