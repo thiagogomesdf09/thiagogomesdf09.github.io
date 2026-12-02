@@ -48,12 +48,12 @@ if (fakeVideoHits > 2) {
   ok(`app.html: videoIds curados sem reutilização indevida (${fakeVideoHits} usos exclusivos de EM)`);
 }
 
-// 4. Verifica se onboarding.html não tem valores fixos de aluno/escola nos inputs
+// 4. Verifica se onboarding.html não tem valores fixos de aluno/escola/pais nos inputs
 const onbHtml = fs.readFileSync('onboarding.html', 'utf8');
-if (/id="childName"[^>]*value="/.test(onbHtml) || /id="childSchool"[^>]*value="/.test(onbHtml)) {
-  fail('onboarding.html: input childName ou childSchool ainda possui value fixo');
+if (/id="(childName|childSchool|parentName|parentWhatsapp)"[^>]*value="/.test(onbHtml)) {
+  fail('onboarding.html: input de aluno, escola ou responsável ainda possui value fixo');
 } else {
-  ok('onboarding.html: inputs childName e childSchool limpos');
+  ok('onboarding.html: inputs de aluno, escola e responsável limpos');
 }
 
 if (errors > 0) {

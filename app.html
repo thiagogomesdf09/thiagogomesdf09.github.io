@@ -731,7 +731,7 @@
             <span class="text-emerald-600 dark:text-emerald-500 text-2xl">📲</span>
             <h3 class="font-extrabold text-slate-900 dark:text-white text-lg">Último Relatório para o seu WhatsApp</h3>
           </div>
-          <a id="btnSendWhatsappNow" href="#" target="_blank" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow transition text-center">
+          <a id="btnSendWhatsappNow" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow transition text-center">
             📲 Enviar Este Relatório no Meu WhatsApp
           </a>
         </div>
@@ -895,7 +895,7 @@
           </div>
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-100 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
             <div id="modalVideoTitle" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium"></div>
-            <a id="modalVideoLink" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs sm:text-sm transition shadow">
+            <a id="modalVideoLink" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs sm:text-sm transition shadow">
               ▶ Assistir no YouTube
             </a>
           </div>
@@ -989,6 +989,15 @@
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qc2dpZW96cXd0c2F5Z3dtbmRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDkxMTYsImV4cCI6MjExMTU4NTExNn0.fE0UEXSRiDRGA5OcyGNL8J9M8qV6cU0nbK7OM3h7b04';
     const EDGE_GEMINI_URL = `${SUPABASE_URL}/functions/v1/gemini-tutor`;
     const EDGE_FAMILY_URL = `${SUPABASE_URL}/functions/v1/family-api`;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     // Verifica se o Raio-X já foi feito; se não, redireciona automaticamente para onboarding.html
     const savedFamilyRaw = localStorage.getItem('aj_family_config');
@@ -1652,7 +1661,7 @@
       const bannerEl = document.getElementById('moduleAdvanceBanner');
       if (bannerEl) {
         bannerEl.classList.remove('hidden');
-        bannerEl.innerHTML = `<div class="text-sm font-extrabold text-blue-700 dark:text-blue-300 animate-pulse">⏳ Montando o <strong>Módulo ${nextModNum}</strong> com novos capítulos da sequência de ${familyConfig.childGrade || 'sua série'}...</div>`;
+        bannerEl.innerHTML = `<div class="text-sm font-extrabold text-blue-700 dark:text-blue-300 animate-pulse">⏳ Montando o <strong>Módulo ${nextModNum}</strong> com novos capítulos da sequência de ${escapeHtml(familyConfig.childGrade || 'sua série')}...</div>`;
       }
 
       const subjectLabel = (ALL_SUBJECTS_CATALOG.find(c => c.id === subjId)?.label || subjId).replace(/^[^\wÀ-ÿ]+\s*/, '');
@@ -2188,23 +2197,30 @@
 
       // Personaliza textos internos das trilhas/questões para o nome, escola e material do aluno
       const firstName = name.split(' ')[0] || 'campeão(ã)';
-      const personalizeStr = (s) => typeof s === 'string'
-        ? s.replace(/\bGiulia\b/g, firstName)
-           .replace(/Colégio Militar Tiradentes|Colégio Militar/g, school)
-           .replace(/\bSAS Educação\b|\bSAS\b/g, material)
+      const safeNameHtml = escapeHtml(firstName);
+      const safeSchoolHtml = escapeHtml(school);
+      const safeMaterialHtml = escapeHtml(material);
+      const personalizeStr = (s, htmlSafe) => typeof s === 'string'
+        ? s.replace(/\bGiulia\b/g, htmlSafe ? safeNameHtml : firstName)
+           .replace(/Colégio Militar Tiradentes|Colégio Militar/g, htmlSafe ? safeSchoolHtml : school)
+           .replace(/\bSAS Educação\b|\bSAS\b/g, htmlSafe ? safeMaterialHtml : material)
         : s;
       Object.values(SUBJECT_DATA).forEach(subj => {
-        ['badge', 'bannerDesc', 'initialIA', 'profHtml'].forEach(k => {
-          if (subj[k]) subj[k] = personalizeStr(subj[k]);
+        ['badge', 'bannerDesc'].forEach(k => {
+          if (subj[k]) subj[k] = personalizeStr(subj[k], false);
+        });
+        ['initialIA', 'profHtml'].forEach(k => {
+          if (subj[k]) subj[k] = personalizeStr(subj[k], true);
         });
         if (Array.isArray(subj.nodes)) {
-          subj.nodes = subj.nodes.map(n => personalizeStr(n));
+          subj.nodes = subj.nodes.map(n => personalizeStr(n, false));
         }
       });
       Object.values(STATION_QUESTIONS).forEach(steps => {
         Object.values(steps).forEach(st => {
-          ['q', 'ia', 'praise', 'msg'].forEach(k => {
-            if (st[k]) st[k] = personalizeStr(st[k]);
+          if (st.q) st.q = personalizeStr(st.q, false);
+          ['ia', 'praise', 'msg'].forEach(k => {
+            if (st[k]) st[k] = personalizeStr(st[k], true);
           });
         });
       });
@@ -2445,26 +2461,27 @@
           ALL_SUBJECTS_CATALOG.push(c);
         }
         const cleanName = c.label.replace(/^[^\s]+\s/, '');
+        const safeCleanName = escapeHtml(cleanName);
         SUBJECT_DATA[c.id] = {
           badge: `MATÉRIA DA ESCOLA • ${cleanName.toUpperCase()}`,
           bannerTitle: `${cleanName}: Trilha Personalizada`,
           bannerDesc: `Material personalizado de ${familyConfig.childSchool || 'sua escola'} • Estude com a IA`,
           trilhaHeader: `Módulo 1: Fundamentos de ${cleanName}`,
           nodes: ['Cap. 1 - Conceitos Iniciais', 'Cap. 2 - Prática Guiada', 'Cap. 3 - Exercícios', 'Cap. 4 - Revisão', `Simulado de ${cleanName}`],
-          profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: ${cleanName}</h4><p>Envie fotos da apostila ou faça perguntas para a IA guiar seus estudos de ${cleanName} passo a passo!</p>`,
+          profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: ${safeCleanName}</h4><p>Envie fotos da apostila ou faça perguntas para a IA guiar seus estudos de ${safeCleanName} passo a passo!</p>`,
           videoId: null,
-          videoTitle: `🎥 Aula de Apoio: <strong>${cleanName}</strong>`
+          videoTitle: `🎥 Aula de Apoio: <strong>${safeCleanName}</strong>`
         };
         STATION_QUESTIONS[c.id] = {
           1: {
             title: `Cap. 1 - Estudo de ${cleanName}`,
             q: `"Você está na trilha de ${cleanName}! Envie uma foto do seu livro/caderno ou digite sua dúvida abaixo para começar."`,
-            ia: `Oi! Estou pronto para te ajudar em <strong>${cleanName}</strong>! Pode mandar a foto da página ou me contar o que você está estudando hoje.`,
-            simpler: `Sem problemas! Me diga qual assunto de ${cleanName} o professor passou hoje.`,
+            ia: `Oi! Estou pronto para te ajudar em <strong>${safeCleanName}</strong>! Pode mandar a foto da página ou me contar o que você está estudando hoje.`,
+            simpler: `Sem problemas! Me diga qual assunto de ${safeCleanName} o professor passou hoje.`,
             wrong: `Pode mandar uma foto do seu exercício ou digitar "ok" se quiser marcar a introdução como concluída!`,
             regex: /ok|concluido|concluído|pronto/,
-            praise: `<strong>Excelente!! 🎯</strong> Ótimo começo em ${cleanName}!`,
-            msg: `🎉 Estação 1 de ${cleanName} concluída! +100 XP!`
+            praise: `<strong>Excelente!! 🎯</strong> Ótimo começo em ${safeCleanName}!`,
+            msg: `🎉 Estação 1 de ${safeCleanName} concluída! +100 XP!`
           }
         };
       });
@@ -2493,7 +2510,7 @@
         const cls = isActive
           ? 'px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white shadow-sm transition'
           : 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
-        return `<button onclick="selectSubject('${subId}')" class="${cls}">${item.label}</button>`;
+        return `<button onclick="selectSubject('${escapeHtml(subId)}')" class="${cls}">${escapeHtml(item.label)}</button>`;
       }).join('');
     }
 
@@ -2560,7 +2577,7 @@
       }
       container.innerHTML = files.map(f => `
         <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs">
-          <span class="font-bold text-emerald-800 dark:text-emerald-200 truncate">✅ ${f.name}</span>
+          <span class="font-bold text-emerald-800 dark:text-emerald-200 truncate">✅ ${escapeHtml(f.name)}</span>
           <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Lido pela IA</span>
         </div>
       `).join('');
@@ -2957,10 +2974,23 @@
       }
     }
 
+    const SAFE_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+
     function handleChatPhoto(event) {
       const file = event.target.files[0];
       if (!file) return;
-      pendingPhotoMime = file.type || 'image/jpeg';
+      if (file.size > 10 * 1024 * 1024) {
+        alert('A foto deve ter no máximo 10 MB.');
+        event.target.value = '';
+        return;
+      }
+      const mime = file.type || 'image/jpeg';
+      if (!SAFE_IMAGE_MIMES.has(mime)) {
+        alert('Formato de imagem não suportado. Envie JPG, PNG ou WEBP.');
+        event.target.value = '';
+        return;
+      }
+      pendingPhotoMime = mime;
       const reader = new FileReader();
       reader.onload = function(e) {
         const fullDataUrl = e.target.result;
@@ -2980,7 +3010,7 @@
 
     async function callGeminiRealAPI(userText, photoBase64, photoMime, stData) {
       const apiKey = localStorage.getItem('aj_gemini_api_key');
-      const studentName = familyConfig.childName || 'Giulia';
+      const studentName = familyConfig.childName || 'Estudante';
       const grade = familyConfig.childGrade || '1ª Série';
 
       const subjectLabel = ALL_SUBJECTS_CATALOG.find(c => c.id === currentSubject)?.label || currentSubject;
@@ -3097,10 +3127,11 @@ Questão atual da estação: ${stData.q}`;
       // Mostra balão do aluno (com foto se houver)
       let userBubbleHtml = '';
       if (pendingPhotoBase64) {
-        userBubbleHtml += `<img src="data:${pendingPhotoMime};base64,${pendingPhotoBase64}" class="max-h-36 rounded-xl mb-2 border border-blue-400">`;
+        const safeImgMime = SAFE_IMAGE_MIMES.has(pendingPhotoMime) ? pendingPhotoMime : 'image/png';
+        userBubbleHtml += `<img src="data:${safeImgMime};base64,${pendingPhotoBase64}" class="max-h-36 rounded-xl mb-2 border border-blue-400">`;
       }
       if (rawText) {
-        userBubbleHtml += `<div>${rawText}</div>`;
+        userBubbleHtml += `<div>${escapeHtml(rawText)}</div>`;
       }
 
       chat.innerHTML += `
@@ -3139,7 +3170,7 @@ Questão atual da estação: ${stData.q}`;
         if (isOffTopic) {
           distractionCount++;
           if (distractionCount >= 2) {
-            const studentName = familyConfig.childName || 'Giulia';
+            const studentName = familyConfig.childName || 'Estudante';
             const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
             const alertMsg = `🎯 Alerta de Foco (${hora}): ${studentName} tentou desviar o assunto da aula de ${currentSubject} várias vezes.`;
             localStorage.setItem('aj_parent_alert', alertMsg);
@@ -3156,7 +3187,7 @@ Questão atual da estação: ${stData.q}`;
           <div class="flex items-start space-x-3">
             <div class="w-8 h-8 rounded-xl ${avatarBg} text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0 shadow">${isOffTopic ? '🎯' : 'IA'}</div>
             <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border ${borderCls} text-slate-800 dark:text-slate-100 shadow-sm leading-relaxed">
-              ${tagHeader}${aiReply.replace(/\n/g, '<br>')}
+              ${tagHeader}${escapeHtml(aiReply).replace(/\n/g, '<br>')}
             </div>
           </div>
         `;
@@ -3173,7 +3204,7 @@ Questão atual da estação: ${stData.q}`;
         if (err.message !== 'NO_API_KEY_CONFIGURED') {
           chat.innerHTML += `
             <div class="p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-300 text-red-700 dark:text-red-300 text-xs">
-              ⚠️ Erro ao consultar o Google Gemini: ${err.message}. Confira sua chave no Painel dos Pais!
+              ⚠️ Erro ao consultar o Google Gemini: ${escapeHtml(err.message)}.
             </div>
           `;
           chat.scrollTop = chat.scrollHeight;
@@ -3485,7 +3516,9 @@ Questão atual da estação: ${stData.q}`;
       const reward = familyConfig.pactReward || 'Rodízio de Pizza + 2h de Videogame 🍕🎮';
       const done = parseInt(localStorage.getItem('aj_missions_done') || '0', 10);
       const pct = Math.min(100, Math.round((done / goal) * 100));
-      const childName = familyConfig.childName || 'Giulia';
+      const childName = familyConfig.childName || 'Estudante';
+      const safeReward = escapeHtml(reward);
+      const safeChild = escapeHtml(childName);
 
       document.getElementById('pactRewardDisplay').innerText = `Prêmio: ${reward}`;
       document.getElementById('pactBadgeDisplay').innerText = `${done} de ${goal} Missões Feitas`;
@@ -3493,45 +3526,54 @@ Questão atual da estação: ${stData.q}`;
 
       const statusDesc = document.getElementById('pactStatusDesc');
       if (done >= goal) {
-        statusDesc.innerHTML = `🎉 <strong>META BATIDA!</strong> A IA homologou: o prêmio <strong>"${reward}"</strong> para ${childName} está oficialmente LIBERADO!`;
+        statusDesc.innerHTML = `🎉 <strong>META BATIDA!</strong> A IA homologou: o prêmio <strong>"${safeReward}"</strong> para ${safeChild} está oficialmente LIBERADO!`;
       } else {
         const left = goal - done;
-        statusDesc.innerHTML = `${childName} precisa concluir apenas mais <strong>${left} ${left === 1 ? 'missão' : 'missões'}</strong> na trilha para a IA homologar o prêmio!`;
+        statusDesc.innerHTML = `${safeChild} precisa concluir apenas mais <strong>${left} ${left === 1 ? 'missão' : 'missões'}</strong> na trilha para a IA homologar o prêmio!`;
       }
     }
 
     function updateWhatsappReportUI() {
-      const parentName = familyConfig.parentName || 'Thiago';
-      const childName = familyConfig.childName || 'Giulia';
-      const rawPhone = (familyConfig.parentWhatsapp || '5561983497121').replace(/\D/g, '');
-      const phone = rawPhone.startsWith('55') ? rawPhone : '55' + rawPhone;
+      const parentName = familyConfig.parentName || 'Responsável';
+      const childName = familyConfig.childName || 'Estudante';
+      const rawPhone = (familyConfig.parentWhatsapp || '').replace(/\D/g, '');
+      const phone = rawPhone ? (rawPhone.startsWith('55') ? rawPhone : '55' + rawPhone) : '';
 
       const lastReport = JSON.parse(localStorage.getItem('aj_last_report') || 'null');
-      const subjectText = lastReport ? lastReport.subject : '🧪 Química (07/12)';
-      const stationText = lastReport ? lastReport.stationTitle : 'Cap. 2 - Fórmulas Químicas e Estequiometria';
-      const minsText = lastReport ? lastReport.minutes : 28;
+      const subjectText = lastReport ? lastReport.subject : 'Sua trilha';
+      const stationText = lastReport ? lastReport.stationTitle : 'Estação atual';
+      const minsText = lastReport ? lastReport.minutes : 0;
 
       const reportBox = document.getElementById('whatsappReportBox');
       reportBox.innerHTML = `
         <p class="font-extrabold text-emerald-700 dark:text-emerald-300 text-base">
-          📊 Relatório AprendeJunto • ${familyConfig.childSchool || 'Colégio Militar Tiradentes'}
+          📊 Relatório AprendeJunto • ${escapeHtml(familyConfig.childSchool || 'Sua Escola')}
         </p>
         <p>
-          Olá, <strong>${parentName}</strong>! ${childName} acabou de concluir a missão: <strong>${stationText} (${subjectText})</strong>.
+          Olá, <strong>${escapeHtml(parentName)}</strong>! ${escapeHtml(childName)} acabou de concluir a missão: <strong>${escapeHtml(stationText)} (${escapeHtml(subjectText)})</strong>.
         </p>
         <p>
-          ⏱️ <strong>Tempo de Foco:</strong> ${minsText} minuto(s).<br>
+          ⏱️ <strong>Tempo de Foco:</strong> ${escapeHtml(minsText)} minuto(s).<br>
           🎯 <strong>Status:</strong> Estação Concluída com Sucesso!<br>
           📅 <strong>Atenção ao Calendário:</strong> confira as próximas provas na Agenda Inteligente.
         </p>
         <div class="p-4 rounded-xl bg-emerald-100 dark:bg-[#04160f] border border-emerald-300 dark:border-emerald-700/40 text-emerald-950 dark:text-emerald-200 text-sm">
           💡 <strong>Dica de Ouro para o Papo de Jantar hoje:</strong><br>
-          Pergunte para ela de brincadeira: <em>"Filha, o que foi a coisa mais legal que você aprendeu hoje em ${subjectText}?"</em>. Isso reforça a memória e aproxima vocês!
+          Pergunte de brincadeira: <em>"O que foi a coisa mais legal que você aprendeu hoje em ${escapeHtml(subjectText)}?"</em>. Isso reforça a memória e aproxima vocês!
         </div>
       `;
 
-      const waMsg = `📊 *Relatório AprendeJunto*\n\nOlá, ${parentName}! ${childName} acabou de concluir: *${stationText}* (${subjectText}).\n⏱️ Tempo de foco: ${minsText} min.\n\n💡 *Papo de Jantar:* Pergunte o que ela achou mais interessante nessa matéria hoje!`;
-      document.getElementById('btnSendWhatsappNow').href = `https://wa.me/${phone}?text=${encodeURIComponent(waMsg)}`;
+      const waMsg = `📊 *Relatório AprendeJunto*\n\nOlá, ${parentName}! ${childName} acabou de concluir: *${stationText}* (${subjectText}).\n⏱️ Tempo de foco: ${minsText} min.\n\n💡 *Papo de Jantar:* Pergunte o que achou mais interessante nessa matéria hoje!`;
+      const btnWa = document.getElementById('btnSendWhatsappNow');
+      if (btnWa) {
+        if (phone.length >= 10) {
+          btnWa.href = `https://wa.me/${phone}?text=${encodeURIComponent(waMsg)}`;
+          btnWa.onclick = null;
+        } else {
+          btnWa.href = '#';
+          btnWa.onclick = (e) => { e.preventDefault(); alert('Cadastre o número de WhatsApp do responsável para enviar o relatório.'); };
+        }
+      }
     }
 
     // ==================== AGENDA & CRONOGRAMA INTELIGENTE ====================
@@ -4084,6 +4126,10 @@ Questão atual da estação: ${stData.q}`;
         alert('Cole o link da agenda da escola primeiro!');
         return;
       }
+      if (!/^https?:\/\//i.test(url)) {
+        alert('Informe um link válido começando com https:// ou http://');
+        return;
+      }
       agendaState.schoolCalendarUrl = url;
       const badge = document.getElementById('schoolLinkSavedBadge');
       badge.classList.remove('hidden');
@@ -4158,7 +4204,7 @@ Questão atual da estação: ${stData.q}`;
       const subSel = document.getElementById('examSubjectInput');
       if (subSel) {
         const list = activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui'];
-        subSel.innerHTML = list.map(id => `<option value="${id}">${getSubjectMeta(id).label}</option>`).join('');
+        subSel.innerHTML = list.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(getSubjectMeta(id).label)}</option>`).join('');
       }
 
       const urlInput = document.getElementById('schoolCalendarUrlInput');
@@ -4168,7 +4214,7 @@ Questão atual da estação: ${stData.q}`;
 
       const headerSub = document.getElementById('agendaHeaderSubtitle');
       if (headerSub) {
-        headerSub.innerHTML = `Horário diário configurado: <strong>${familyConfig.studyTime || '15:30'}</strong> • Cronograma ajustado automaticamente pelas provas e dificuldades.`;
+        headerSub.innerHTML = `Horário diário configurado: <strong>${escapeHtml(familyConfig.studyTime || '15:30')}</strong> • Cronograma ajustado automaticamente pelas provas e dificuldades.`;
       }
 
       const week = generateWeeklySchedule();
@@ -4464,6 +4510,18 @@ Questão atual da estação: ${stData.q}`;
       }
 
       const statusBox = document.getElementById('boletimImportStatus');
+      if (file.size > 15 * 1024 * 1024) {
+        alert('O arquivo do boletim deve ter no máximo 15 MB.');
+        event.target.value = '';
+        return;
+      }
+      const allowedBoletimMimes = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
+      const extOk = /\.(pdf|png|jpe?g|webp)$/i.test(file.name);
+      if ((file.type && !allowedBoletimMimes.has(file.type)) || !extOk) {
+        alert('Envie apenas PDF ou foto (JPG, PNG, WEBP) do boletim.');
+        event.target.value = '';
+        return;
+      }
       statusBox.classList.remove('hidden');
       statusBox.innerHTML = `⏳ Lendo boletim <strong>${escapeAgendaHtml(file.name)}</strong> com IA...`;
 
@@ -4496,7 +4554,7 @@ Questão atual da estação: ${stData.q}`;
         saveGradesState();
         statusBox.innerHTML = `✅ Boletim importado! Notas de <strong>${count} matéria(s)</strong> preenchidas e sincronizadas na nuvem.`;
       } catch (e) {
-        statusBox.innerHTML = `⚠️ Erro ao ler o boletim (${e.message}). Você pode lançar as notas manualmente na tabela abaixo.`;
+        statusBox.innerHTML = `⚠️ Erro ao ler o boletim (${escapeHtml(e.message)}). Você pode lançar as notas manualmente na tabela abaixo.`;
       } finally {
         event.target.value = '';
       }
@@ -4577,7 +4635,7 @@ Questão atual da estação: ${stData.q}`;
 
         return `
           <tr>
-            <td class="py-2.5 pr-3 font-extrabold text-slate-900 dark:text-white whitespace-nowrap">${meta.label}</td>
+            <td class="py-2.5 pr-3 font-extrabold text-slate-900 dark:text-white whitespace-nowrap">${escapeHtml(meta.label)}</td>
             ${inputsHtml}
             <td class="py-2.5 px-2 text-center font-black ${info.avg !== null && info.avg < passingAvg ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}">${avgText}</td>
             <td class="py-2.5 pl-2">${statusHtml}</td>

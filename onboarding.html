@@ -90,12 +90,12 @@
       <div class="space-y-4">
         <div>
           <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Seu Nome (Pai / Mãe / Responsável)</label>
-          <input id="parentName" type="text" value="Thiago Gomes da Silva" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-base text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+          <input id="parentName" type="text" placeholder="Ex: Maria Oliveira" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-base text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
         </div>
 
         <div>
           <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">WhatsApp para Relatórios</label>
-          <input id="parentWhatsapp" type="tel" value="(61) 98349-7121" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-base text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+          <input id="parentWhatsapp" type="tel" placeholder="(61) 99999-9999" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-base text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
         </div>
 
         <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
@@ -348,7 +348,7 @@
         <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Tudo Pronto!</span>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Raio-X Salvo e Trilha Criada!</h1>
         <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 max-w-lg mx-auto">
-          Para conectar o celular da <strong id="summaryChildName">Giulia</strong> sem passar sua senha ou cartão, digite o código abaixo no aparelho dela:
+          Para conectar o celular de <strong id="summaryChildName">seu(sua) filho(a)</strong> sem passar sua senha ou cartão, digite o código abaixo no aparelho dele(a):
         </p>
       </div>
 
@@ -394,6 +394,15 @@
         icon.innerText = '☀️';
         localStorage.setItem('theme', 'dark');
       }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     if (localStorage.getItem('theme') === 'light') {
@@ -480,8 +489,8 @@
         <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-xs sm:text-sm">
           <div class="flex items-center space-x-2 text-emerald-800 dark:text-emerald-200 font-bold truncate">
             <span>✅</span>
-            <span class="truncate">${file.name}</span>
-            <span class="text-[11px] font-normal text-slate-500">(${file.size})</span>
+            <span class="truncate">${escapeHtml(file.name)}</span>
+            <span class="text-[11px] font-normal text-slate-500">(${escapeHtml(file.size)})</span>
           </div>
           <div class="flex items-center space-x-2 flex-shrink-0">
             <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200">Lido pela IA</span>
@@ -580,12 +589,11 @@
       if (!customSubjectsAdded.some(c => c.id === slug)) {
         customSubjectsAdded.push({ id: slug, label: `📘 ${name}` });
         const cbContainer = document.getElementById('subjectCheckboxes');
-        cbContainer.innerHTML += `
-          <label class="flex items-center space-x-2.5 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-blue-400 dark:border-blue-600 cursor-pointer">
-            <input type="checkbox" value="${slug}" checked class="w-4 h-4 accent-blue-600 rounded">
-            <span class="font-bold">📘 ${name}</span>
-          </label>
-        `;
+        const lbl = document.createElement('label');
+        lbl.className = 'flex items-center space-x-2.5 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-blue-400 dark:border-blue-600 cursor-pointer';
+        lbl.innerHTML = `<input type="checkbox" value="${escapeHtml(slug)}" checked class="w-4 h-4 accent-blue-600 rounded"><span class="font-bold"></span>`;
+        lbl.querySelector('span').textContent = `📘 ${name}`;
+        cbContainer.appendChild(lbl);
       }
       input.value = '';
     }
@@ -631,12 +639,17 @@
         return;
       }
 
-      box.innerHTML = matches.map((s, idx) => `
-        <div onclick="selectSchoolFromList('${s.name.replace(/'/g, "\\'")}', '${s.material.replace(/'/g, "\\'")}')" class="px-4 py-3 hover:bg-blue-50 dark:hover:bg-slate-700 cursor-pointer border-b border-slate-100 dark:border-slate-700/50 last:border-0 flex items-center justify-between gap-2">
-          <span class="font-bold text-sm text-slate-900 dark:text-white">${s.name}</span>
-          <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 whitespace-nowrap">${s.material}</span>
-        </div>
-      `).join('');
+      box.innerHTML = '';
+      matches.forEach(s => {
+        const row = document.createElement('div');
+        row.className = 'px-4 py-3 hover:bg-blue-50 dark:hover:bg-slate-700 cursor-pointer border-b border-slate-100 dark:border-slate-700/50 last:border-0 flex items-center justify-between gap-2';
+        row.innerHTML = `<span class="font-bold text-sm text-slate-900 dark:text-white"></span><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 whitespace-nowrap"></span>`;
+        const spans = row.querySelectorAll('span');
+        spans[0].textContent = s.name;
+        spans[1].textContent = s.material;
+        row.addEventListener('click', () => selectSchoolFromList(s.name, s.material));
+        box.appendChild(row);
+      });
       box.classList.remove('hidden');
     }
 
@@ -744,6 +757,14 @@
 
     // Finaliza Onboarding, salva na Edge Function segura e recebe código + deviceToken
     async function finishOnboarding() {
+      const parentNameVal = document.getElementById('parentName').value.trim();
+      const childNameVal = document.getElementById('childName').value.trim();
+      if (!parentNameVal || !childNameVal) {
+        alert('Preencha o nome do responsável e o nome do(a) aluno(a) nas etapas anteriores!');
+        goToWizardStep(!parentNameVal ? 1 : 2);
+        return;
+      }
+
       const selectedSubjects = Array.from(document.querySelectorAll('#subjectCheckboxes input[type="checkbox"]:checked'))
         .map(el => el.value);
 
