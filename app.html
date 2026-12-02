@@ -989,11 +989,49 @@
     </div>
   </div>
 
+  <!-- Modal de Escolha do Plano Família Pro (Mercado Pago) -->
+  <div id="mpCheckoutModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">👑 Assinar Plano Família Pro</h3>
+        <button onclick="closeProCheckoutModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+        Escolha seu plano abaixo para pagar via <strong>Pix</strong> ou <strong>Cartão de Crédito</strong> no ambiente seguro do <strong>Mercado Pago</strong> (liberação automática):
+      </p>
+      <div class="space-y-3">
+        <button onclick="startMpCheckout('mensal', this)" class="w-full p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-blue-500 bg-slate-50 dark:bg-slate-800/70 text-left flex items-center justify-between gap-3 transition">
+          <div>
+            <div class="font-extrabold text-sm text-slate-900 dark:text-white">📅 Plano Mensal (31 dias)</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Pix ou Cartão • Acesso total sem compromisso</div>
+          </div>
+          <span class="font-black text-blue-600 dark:text-blue-400 text-base whitespace-nowrap">R$ 29,90</span>
+        </button>
+        <button onclick="startMpCheckout('anual', this)" class="w-full p-4 rounded-2xl border-2 border-blue-500 bg-blue-50/70 dark:bg-blue-950/30 hover:bg-blue-100/70 dark:hover:bg-blue-900/40 text-left flex items-center justify-between gap-3 transition">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-sm text-slate-900 dark:text-white">🏆 Plano Anual (12 meses)</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-black">2 MESES GRÁTIS</span>
+            </div>
+            <div class="text-xs text-slate-600 dark:text-slate-300">Equivalente a R$ 24,90/mês • Pix ou Cartão</div>
+          </div>
+          <span class="font-black text-emerald-600 dark:text-emerald-400 text-base whitespace-nowrap">R$ 299,00</span>
+        </button>
+      </div>
+      <div id="mpCheckoutStatus" class="hidden text-xs font-bold text-center text-amber-600 dark:text-amber-400"></div>
+      <div class="pt-1 flex items-center justify-between text-[11px] text-slate-400">
+        <span>🔒 Pagamento 100% via Mercado Pago</span>
+        <button onclick="openWhatsappProFallback()" class="underline hover:text-slate-600 dark:hover:text-slate-200">Prefere pagar via WhatsApp?</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = 'https://ojsgieozqwtsaygwmndr.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9qc2dpZW96cXd0c2F5Z3dtbmRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDkxMTYsImV4cCI6MjExMTU4NTExNn0.fE0UEXSRiDRGA5OcyGNL8J9M8qV6cU0nbK7OM3h7b04';
     const EDGE_GEMINI_URL = `${SUPABASE_URL}/functions/v1/gemini-tutor`;
     const EDGE_FAMILY_URL = `${SUPABASE_URL}/functions/v1/family-api`;
+    const EDGE_MP_CHECKOUT_URL = `${SUPABASE_URL}/functions/v1/mp-checkout`;
 
     function escapeHtml(str) {
       return String(str || '')
@@ -1206,7 +1244,11 @@
           localStorage.setItem('aj_grades_state', JSON.stringify(gradesState));
         }
         if (aluno.familias?.status_assinatura) {
-          localStorage.setItem('aj_plan', aluno.familias.status_assinatura);
+          const serverPlan = aluno.familias.status_assinatura;
+          const proExpMs = aluno.familias?.pro_expira_em ? new Date(aluno.familias.pro_expira_em).getTime() : 0;
+          const isExpiredPro = serverPlan === 'PRO' && proExpMs > 0 && proExpMs <= Date.now();
+          localStorage.setItem('aj_plan', isExpiredPro ? 'FREE' : serverPlan);
+          cfg.proExpiresAt = aluno.familias.pro_expira_em || null;
         }
         if (aluno.codigo_pareamento) {
           cfg.pairingCode = aluno.codigo_pareamento;
@@ -3584,11 +3626,84 @@ Questão atual da estação: ${stData.q}`;
     }
 
     function openProCheckout() {
+      const modal = document.getElementById('mpCheckoutModal');
+      const stEl = document.getElementById('mpCheckoutStatus');
+      if (stEl) stEl.classList.add('hidden');
+      if (modal) {
+        modal.classList.remove('hidden');
+      } else {
+        openWhatsappProFallback();
+      }
+    }
+
+    function closeProCheckoutModal() {
+      document.getElementById('mpCheckoutModal')?.classList.add('hidden');
+    }
+
+    function openWhatsappProFallback() {
       const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
       const code = cfg.pairingCode || 'sem-código';
       const child = cfg.childName || 'meu filho';
       const msg = `Olá! Quero assinar o Plano Família Pro (R$ 29,90/mês) do AprendeJunto para ${child} (Código: ${code}).`;
       window.open(`https://wa.me/5561983497121?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    async function startMpCheckout(planType, btnEl) {
+      const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
+      const deviceToken = await ensureDeviceToken(cfg);
+      const stEl = document.getElementById('mpCheckoutStatus');
+      if (!cfg.studentId || !deviceToken) {
+        alert('Conclua o cadastro antes de assinar o Plano Pro.');
+        return;
+      }
+
+      const prevHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+      }
+      if (stEl) {
+        stEl.classList.remove('hidden');
+        stEl.innerText = '⏳ Gerando link seguro de pagamento no Mercado Pago...';
+      }
+
+      try {
+        const res = await fetch(EDGE_MP_CHECKOUT_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'X-Device-Token': deviceToken
+          },
+          body: JSON.stringify({
+            planType,
+            studentId: cfg.studentId,
+            deviceToken,
+            returnOrigin: window.location.origin
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.checkoutUrl) {
+          window.location.href = data.checkoutUrl;
+          return;
+        }
+        if (data.code === 'MP_NOT_CONFIGURED') {
+          if (stEl) {
+            stEl.innerText = 'ℹ️ Checkout automático do Mercado Pago ainda aguardando ativação das chaves. Você pode assinar pelo WhatsApp abaixo!';
+          }
+          return;
+        }
+        if (stEl) {
+          stEl.innerText = `⚠️ ${data.error || 'Não foi possível iniciar o pagamento agora.'}`;
+        }
+      } catch (e) {
+        if (stEl) stEl.innerText = '⚠️ Erro de conexão ao gerar pagamento.';
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          if (prevHtml) btnEl.innerHTML = prevHtml;
+        }
+      }
     }
 
     async function refreshProStatus(btnEl) {
@@ -3626,7 +3741,12 @@ Questão atual da estação: ${stData.q}`;
           badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300';
           badge.innerText = '👑 Plano Família Pro (Ilimitado)';
         }
-        if (desc) desc.innerText = 'Acesso total liberado: IA 24h com foto, Agenda Inteligente, Boletim Escolar e relatórios no WhatsApp.';
+        if (desc) {
+          const expStr = familyConfig.proExpiresAt
+            ? ` (válido até ${new Date(familyConfig.proExpiresAt).toLocaleDateString('pt-BR')})`
+            : '';
+          desc.innerText = `Acesso total liberado${expStr}: IA 24h com foto, Agenda Inteligente, Boletim Escolar e relatórios no WhatsApp.`;
+        }
         if (btn) {
           btn.innerText = '👑 Plano Família Pro Ativo';
           btn.onclick = () => refreshProStatus(btn);
@@ -5103,7 +5223,20 @@ Questão atual da estação: ${stData.q}`;
     updateWhatsappReportUI();
     renderBoletim();
     renderAgenda();
-    syncFromCloud();
+    syncFromCloud().then(() => {
+      const params = new URLSearchParams(window.location.search);
+      const mpStatus = params.get('mp_status');
+      if (mpStatus) {
+        params.delete('mp_status');
+        const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+        window.history.replaceState({}, '', cleanUrl);
+        if (mpStatus === 'approved') {
+          alert('🎉 Pagamento recebido! Seu Plano Família Pro está sincronizado.');
+        } else if (mpStatus === 'pending') {
+          alert('⏳ Pagamento pendente de compensação (ex.: Pix/boleto). Assim que confirmar, clique em "🔄 Verificar Pro" no Painel dos Pais.');
+        }
+      }
+    });
     setInterval(syncFromCloud, 15000);
   </script>
 
