@@ -103,6 +103,9 @@
         <button id="btnTrilha" onclick="switchMainTab('trilha')" class="px-3 sm:px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow transition whitespace-nowrap">
           🗺️ Trilha
         </button>
+        <button id="btnFlashcards" onclick="switchMainTab('flashcards')" class="px-3 sm:px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap">
+          ⚡ Flashcards
+        </button>
         <button id="btnAgenda" onclick="switchMainTab('agenda')" class="px-3 sm:px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap">
           📅 Agenda<span id="agendaCrownBadge" class="ml-1 text-[11px]">👑</span>
         </button>
@@ -132,7 +135,8 @@
     <section id="tabTrilha" class="space-y-6">
 
       <!-- Status do Aluno e Seletor de Matéria -->
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center space-x-4">
           <div id="studentAvatarInitial" class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-2xl shadow-md">
             G
@@ -158,6 +162,12 @@
           <button onclick="openQuickUpload()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-sm" title="Subir foto, PDF ou planilha desta matéria">
             📤 Subir Material / UD
           </button>
+        </div>
+        </div>
+
+        <!-- Barra de Troca Rápida entre Filhos (até 2 filhos na conta) -->
+        <div id="familySwitcherBar" class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <!-- Preenchido via JS -->
         </div>
       </div>
 
@@ -227,18 +237,109 @@
 
     </section>
 
-    <!-- ==================== ABA 2: RAIO-X E DIAGNÓSTICO DO SAS ==================== -->
+    <!-- ==================== ABA FLASHCARDS (REELS DE ESTUDO COM IA) ==================== -->
+    <section id="tabFlashcards" class="space-y-6 hidden">
+      <div class="bg-white dark:bg-slate-900 p-5 sm:p-7 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 uppercase">Reels de Estudo ⚡</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1.5">Flashcards Ativos com IA</h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Revise em poucos minutos no celular ou gere cards direto da UD/PDF da sua prova.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="generateAiFlashcardsForSubject(this)" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-extrabold text-xs sm:text-sm shadow transition whitespace-nowrap">
+              ✨ Gerar 6 Cards desta Matéria
+            </button>
+            <label class="cursor-pointer px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5 whitespace-nowrap">
+              <span>📎 Gerar de Foto/PDF</span>
+              <input type="file" id="fcFileInput" accept=".pdf,.png,.jpg,.jpeg,.webp" class="hidden" onchange="handleFlashcardFileUpload(event)">
+            </label>
+          </div>
+        </div>
+
+        <div id="fcGenStatus" class="hidden p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs sm:text-sm font-semibold text-indigo-800 dark:text-indigo-200"></div>
+
+        <!-- Filtros de Matéria e Modo -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div id="fcSubjectPills" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <select id="fcFilterMode" onchange="onFlashcardFilterChange()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200">
+              <option value="all">Todos os cards</option>
+              <option value="review">🔁 Só "Não sabia" (Revisão)</option>
+              <option value="ai">✨ Só gerados com IA</option>
+            </select>
+            <button id="btnFcFullscreen" onclick="toggleFlashcardsFullscreen()" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Alternar modo foco / tela cheia">
+              ⛶ Foco
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Palco Estilo Reels -->
+      <div id="fcStageWrapper" class="bg-white dark:bg-slate-900 p-5 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
+        <div class="flex items-center justify-between text-xs font-extrabold text-slate-500 dark:text-slate-400">
+          <span id="fcCounterLabel">Card 1 de 1</span>
+          <span id="fcStatsLabel" class="text-emerald-600 dark:text-emerald-400">0 dominados • 0 para revisar</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="fcProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 10%"></div>
+        </div>
+
+        <div id="fcCardContainer" class="max-w-lg mx-auto"></div>
+
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2 pt-2">
+          <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            ⬅️ Anterior
+          </button>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button onclick="markFlashcardReview(false)" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-extrabold text-xs sm:text-sm border border-amber-300 dark:border-amber-700 transition">
+              🔁 Não sabia
+            </button>
+            <button onclick="flipCurrentFlashcard()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-extrabold text-xs sm:text-sm shadow transition">
+              🔄 Virar
+            </button>
+            <button onclick="markFlashcardReview(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow transition">
+              ✅ Já sabia
+            </button>
+          </div>
+          <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Próximo ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 2: RAIO-X E DIAGNÓSTICO POR RISCO ==================== -->
     <section id="tabDiagnostico" class="space-y-6 hidden">
-      <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span id="diagSystemBadge" class="text-xs uppercase font-extrabold text-blue-600 dark:text-blue-400 tracking-wider">Sincronizado com o Material Escolar</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Diagnóstico de Desempenho Escolar</h2>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Diagnóstico de Desempenho &amp; Risco</h2>
             <p id="diagSchoolSubtitle" class="text-sm text-slate-600 dark:text-slate-400 mt-1">Mapeamento em tempo real das matérias da escola</p>
           </div>
-          <span class="px-4 py-2 rounded-full text-sm font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 self-start sm:self-auto">
-            Status: Quase Lá (46% Médio)
+          <span id="diagStatusPill" class="px-4 py-2 rounded-full text-sm font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 self-start sm:self-auto">
+            Carregando painel...
           </span>
+        </div>
+
+        <!-- Resumo Numérico (Estilo Portal Escolar) -->
+        <div id="diagKpiSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+        <!-- Gráfico de Barras Ordenado por Risco -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">📊 Desempenho por Disciplina (do maior risco para o melhor)</h3>
+              <p id="diagChartSub" class="text-xs text-slate-500 dark:text-slate-400">Linha pontilhada indica a meta da escola (Boletim) ou avanço da Trilha.</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-bold">
+              <span class="flex items-center gap-1 text-red-600 dark:text-red-400"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span> Reforçar</span>
+              <span class="flex items-center gap-1 text-amber-600 dark:text-amber-400"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Atenção</span>
+              <span class="flex items-center gap-1 text-emerald-600 dark:text-emerald-400"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Ritmo Seguro</span>
+            </div>
+          </div>
+          <div id="diagRiskBarsContainer" class="space-y-2.5"></div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -247,63 +348,31 @@
               <span>⚠️</span>
               <span>Precisa Estudar Mais</span>
             </div>
-            <div class="space-y-4">
-              <div>
-                <div class="font-bold text-base text-slate-900 dark:text-white">1º Física</div>
-                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Leis de Newton, Trajetórias curvilíneas</div>
-              </div>
-              <div>
-                <div class="font-bold text-base text-slate-900 dark:text-white">2º Química 1 & 2</div>
-                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Estequiometria, Ligações Covalentes</div>
-              </div>
-              <div>
-                <div class="font-bold text-base text-slate-900 dark:text-white">3º Biologia</div>
-                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Organelas celulares, Metabolismo</div>
-              </div>
-            </div>
+            <div id="diagCriticalList" class="space-y-3"></div>
           </div>
 
           <div class="p-6 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40">
             <div class="flex items-center space-x-2 text-amber-700 dark:text-amber-400 font-extrabold text-sm uppercase mb-4">
               <span>🟡</span>
-              <span>Quase Lá</span>
+              <span>Quase Lá / Em Atenção</span>
             </div>
-            <div class="space-y-4">
-              <div>
-                <div class="font-bold text-base text-slate-900 dark:text-white">1º Matemática 1</div>
-                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Função Afim e Quadrática (UD 03/12)</div>
-              </div>
-              <div>
-                <div class="font-bold text-base text-slate-900 dark:text-white">2º Geografia</div>
-                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Atmosfera e sua dinâmica costeira</div>
-              </div>
-              <div>
-                <div class="font-bold text-base text-slate-900 dark:text-white">3º Língua Portuguesa</div>
-                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Figuras de linguagem e sintaxe</div>
-              </div>
-            </div>
+            <div id="diagAlmostList" class="space-y-3"></div>
           </div>
 
           <div class="p-6 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/40">
             <div class="flex items-center space-x-2 text-emerald-700 dark:text-emerald-400 font-extrabold text-sm uppercase mb-4">
               <span>🟢</span>
-              <span>Mandou Bem</span>
+              <span>Ritmo Seguro</span>
             </div>
-            <div class="space-y-4">
-              <div>
-                <div class="font-bold text-base text-slate-900 dark:text-white">1º Língua Inglesa</div>
-                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Verb Tenses, Reading Skills (85%)</div>
-              </div>
-              <div>
-                <div class="font-bold text-base text-slate-900 dark:text-white">2º História</div>
-                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Feudalismo e América Pré-Colombiana</div>
-              </div>
-            </div>
+            <div id="diagStrongList" class="space-y-3"></div>
           </div>
         </div>
 
-        <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex justify-end">
-          <button onclick="switchMainTab('trilha')" class="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold text-sm text-white shadow-md transition">
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap justify-between items-center gap-3">
+          <button onclick="switchMainTab('flashcards')" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm text-white shadow-md transition">
+            ⚡ Revisar Matérias em Flashcards
+          </button>
+          <button onclick="switchMainTab('trilha')" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold text-sm text-white shadow-md transition">
             Iniciar Estudo dos Tópicos Críticos na Trilha &rarr;
           </button>
         </div>
@@ -547,6 +616,11 @@
         </button>
       </div>
 
+      <!-- Card de Troca Rápida / Filhos na Conta (até 2 filhos) -->
+      <div id="parentFamilySwitcher" class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-indigo-200 dark:border-indigo-800/40 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Preenchido via JS -->
+      </div>
+
       <!-- Gestão Rápida do Responsável -->
       <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -713,6 +787,9 @@
         </div>
 
         <div id="boletimImportStatus" class="hidden p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs sm:text-sm text-blue-800 dark:text-blue-200 font-medium"></div>
+
+        <!-- Gráfico de Barras por Risco dentro do Boletim -->
+        <div id="boletimRiskSummary" class="hidden p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 space-y-2.5"></div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -972,6 +1049,66 @@
     </div>
   </div>
 
+  <!-- Modal de Adicionar 2º Filho na Mesma Conta (Máximo 2 filhos) -->
+  <div id="addChildModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">👨‍👧‍👦 Adicionar 2º Filho(a) na Conta</h3>
+        <button onclick="closeAddChildModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 dark:text-slate-400">
+        Até <strong>2 filhos</strong> compartilham a mesma conta da família (e o mesmo Plano Família Pro!). Cada filho tem sua própria trilha, flashcards, agenda e boletim.
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nome do(a) Filho(a)</label>
+          <input id="addChildName" type="text" placeholder="Ex: Pietro Gomes" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Idade</label>
+            <input id="addChildAge" type="number" min="4" max="25" value="12" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Série Escolar</label>
+            <select id="addChildGrade" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+              <option value="6ano">6º Ano Fund.</option>
+              <option value="7ano">7º Ano Fund.</option>
+              <option value="8ano">8º Ano Fund.</option>
+              <option value="9ano">9º Ano Fund.</option>
+              <option value="1em" selected>1ª Série EM</option>
+              <option value="2em">2ª Série EM</option>
+              <option value="3em">3ª Série EM</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Escola</label>
+            <input id="addChildSchool" type="text" placeholder="Ex: CMT / Colégio..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Material</label>
+            <select id="addChildMaterial" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+              <option value="SAS">SAS Educação</option>
+              <option value="Bernoulli">Bernoulli</option>
+              <option value="Poliedro">Poliedro</option>
+              <option value="Farias Brito">Farias Brito</option>
+              <option value="COC">Sistema COC</option>
+              <option value="Objetivo">Objetivo</option>
+              <option value="BNCC">BNCC / Escola</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="addChildError" class="hidden text-xs font-bold text-red-500"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <button onclick="closeAddChildModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300">Cancelar</button>
+        <button id="btnSubmitAddChild" onclick="submitAddFamilyChild()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow transition">💾 Cadastrar e Abrir Perfil</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal de PIN dos Pais (4 dígitos) -->
   <div id="parentPinModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white dark:bg-slate-900 max-w-sm w-full rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
@@ -1162,16 +1299,172 @@
     }
 
     let isDeviceRevokedRedirecting = false;
+    let isSwitchingFamilyStudent = false;
 
     function handleDeviceRevokedSession() {
       if (isDeviceRevokedRedirecting) return;
       isDeviceRevokedRedirecting = true;
       localStorage.removeItem('aj_family_config');
+      localStorage.removeItem('aj_family_students');
       alert('🛡️ Este aparelho foi desconectado ou revogado pelo responsável. Solicite um novo código de pareamento para reconectar.');
       window.location.href = 'onboarding.html';
     }
 
+    function applyCloudPayloadToLocalState(payload, { resetMissing = false, overrideToken = null } = {}) {
+      const aluno = payload && payload.aluno;
+      if (!aluno) return;
+
+      const cfg = resetMissing ? {} : JSON.parse(localStorage.getItem('aj_family_config') || '{}');
+      cfg.studentId = aluno.id;
+      cfg.familyId = aluno.familia_id;
+      if (overrideToken) cfg.deviceToken = overrideToken;
+      if (aluno.nome) cfg.childName = aluno.nome;
+      if (aluno.idade) cfg.childAge = aluno.idade;
+      if (aluno.serie_nome) cfg.childGrade = aluno.serie_nome;
+      if (aluno.serie_codigo) cfg.gradeCode = aluno.serie_codigo;
+      if (aluno.escola) cfg.childSchool = aluno.escola;
+      if (aluno.material_didatico) cfg.material = aluno.material_didatico;
+      if (aluno.horario_estudo) cfg.studyTime = aluno.horario_estudo;
+      if (aluno.meta_pacto) cfg.pactGoal = aluno.meta_pacto;
+      if (aluno.premio_pacto) cfg.pactReward = aluno.premio_pacto;
+      if (aluno.familias?.nome_responsavel) cfg.parentName = aluno.familias.nome_responsavel;
+      if (aluno.familias?.whatsapp_responsavel) cfg.parentWhatsapp = aluno.familias.whatsapp_responsavel;
+
+      if (Array.isArray(aluno.materias_ativas) && aluno.materias_ativas.length) {
+        activeSubjects = aluno.materias_ativas;
+        cfg.selectedSubjects = aluno.materias_ativas;
+      } else if (resetMissing) {
+        activeSubjects = ['mat', 'por', 'qui'];
+        cfg.selectedSubjects = activeSubjects;
+      }
+
+      if (Array.isArray(aluno.materias_personalizadas)) {
+        cfg.customSubjects = aluno.materias_personalizadas;
+      } else if (resetMissing) {
+        cfg.customSubjects = [];
+      }
+
+      if (aluno.progresso_trilha && typeof aluno.progresso_trilha === 'object') {
+        const cloudProg = { ...aluno.progresso_trilha };
+        if (cloudProg._modules && typeof cloudProg._modules === 'object') {
+          subjectModulesState = cloudProg._modules;
+          localStorage.setItem('aj_subject_modules', JSON.stringify(subjectModulesState));
+          delete cloudProg._modules;
+        } else if (resetMissing) {
+          subjectModulesState = {};
+          localStorage.setItem('aj_subject_modules', JSON.stringify(subjectModulesState));
+        }
+        if (cloudProg._flashcards && typeof cloudProg._flashcards === 'object') {
+          flashcardsState = {
+            aiCards: Array.isArray(cloudProg._flashcards.aiCards) ? cloudProg._flashcards.aiCards : [],
+            statusMap: (cloudProg._flashcards.statusMap && typeof cloudProg._flashcards.statusMap === 'object') ? cloudProg._flashcards.statusMap : {}
+          };
+          localStorage.setItem('aj_flashcards', JSON.stringify(flashcardsState));
+          delete cloudProg._flashcards;
+        } else if (resetMissing) {
+          flashcardsState = { aiCards: [], statusMap: {} };
+          localStorage.setItem('aj_flashcards', JSON.stringify(flashcardsState));
+        }
+        subjectProgress = cloudProg;
+        localStorage.setItem('aj_progress', JSON.stringify(subjectProgress));
+      } else if (resetMissing) {
+        subjectProgress = {};
+        subjectModulesState = {};
+        flashcardsState = { aiCards: [], statusMap: {} };
+        localStorage.setItem('aj_progress', JSON.stringify(subjectProgress));
+        localStorage.setItem('aj_subject_modules', JSON.stringify(subjectModulesState));
+        localStorage.setItem('aj_flashcards', JSON.stringify(flashcardsState));
+      }
+
+      if (typeof aluno.missoes_concluidas === 'number') {
+        localStorage.setItem('aj_missions_done', String(aluno.missoes_concluidas));
+      } else if (resetMissing) {
+        localStorage.setItem('aj_missions_done', '0');
+      }
+
+      if (aluno.ultimo_alerta_pai) {
+        localStorage.setItem('aj_parent_alert', aluno.ultimo_alerta_pai);
+      } else {
+        localStorage.removeItem('aj_parent_alert');
+      }
+
+      if (aluno.ultimo_relatorio) {
+        localStorage.setItem('aj_last_report', JSON.stringify(aluno.ultimo_relatorio));
+      } else if (resetMissing) {
+        localStorage.removeItem('aj_last_report');
+      }
+
+      if (aluno.cronograma_agenda && typeof aluno.cronograma_agenda === 'object' && Object.keys(aluno.cronograma_agenda).length) {
+        agendaState = {
+          exams: Array.isArray(aluno.cronograma_agenda.exams) ? aluno.cronograma_agenda.exams : [],
+          schoolCalendarUrl: aluno.cronograma_agenda.schoolCalendarUrl || '',
+          completedDays: Array.isArray(aluno.cronograma_agenda.completedDays) ? aluno.cronograma_agenda.completedDays : []
+        };
+        localStorage.setItem('aj_agenda_state', JSON.stringify(agendaState));
+      } else if (resetMissing) {
+        agendaState = { exams: [], schoolCalendarUrl: '', completedDays: [] };
+        localStorage.setItem('aj_agenda_state', JSON.stringify(agendaState));
+      }
+
+      if (aluno.boletim_notas && typeof aluno.boletim_notas === 'object' && Object.keys(aluno.boletim_notas).length) {
+        gradesState = {
+          passingAverage: Number(aluno.boletim_notas.passingAverage) || 7.0,
+          periodType: aluno.boletim_notas.periodType || 'bimestre',
+          grades: aluno.boletim_notas.grades || {}
+        };
+        localStorage.setItem('aj_grades_state', JSON.stringify(gradesState));
+      } else if (resetMissing) {
+        gradesState = { passingAverage: 7.0, periodType: 'bimestre', grades: {} };
+        localStorage.setItem('aj_grades_state', JSON.stringify(gradesState));
+      }
+
+      if (aluno.familias?.status_assinatura) {
+        const serverPlan = aluno.familias.status_assinatura;
+        const proExpMs = aluno.familias?.pro_expira_em ? new Date(aluno.familias.pro_expira_em).getTime() : 0;
+        const isExpiredPro = serverPlan === 'PRO' && proExpMs > 0 && proExpMs <= Date.now();
+        localStorage.setItem('aj_plan', isExpiredPro ? 'FREE' : serverPlan);
+        cfg.proExpiresAt = aluno.familias.pro_expira_em || null;
+        cfg.isFundador = Boolean(aluno.familias.is_fundador);
+        cfg.fundadorNumero = aluno.familias.fundador_numero || null;
+        cfg.precoTravado = aluno.familias.preco_travado || null;
+      }
+
+      if (aluno.codigo_pareamento) cfg.pairingCode = aluno.codigo_pareamento;
+      if (aluno.codigo_pareamento_expira_em !== undefined) cfg.pairingExpiresAt = aluno.codigo_pareamento_expira_em;
+
+      if (Array.isArray(payload.familyStudents)) {
+        familyStudents = payload.familyStudents;
+        localStorage.setItem('aj_family_students', JSON.stringify(familyStudents));
+      }
+
+      localStorage.setItem('aj_family_config', JSON.stringify(cfg));
+      familyConfig = cfg;
+      isFund2 = ['6ano', '7ano', '8ano', '9ano'].includes(familyConfig.gradeCode);
+
+      if (typeof registerCustomSubjectsFromConfig === 'function') {
+        registerCustomSubjectsFromConfig(familyConfig);
+      }
+
+      if (!activeSubjects.includes(currentSubject) && activeSubjects.length) {
+        currentSubject = activeSubjects[0];
+      }
+
+      applyGradeAdaptation();
+      applyProfileHeaderUI();
+      selectSubject(currentSubject);
+      renderParentAlerts();
+      updatePlanAndQuotaUI();
+      updatePactUI();
+      updateWhatsappReportUI();
+      renderAgenda();
+      renderBoletim();
+      if (typeof renderFamilySwitchers === 'function') renderFamilySwitchers();
+      if (typeof renderDiagnostico === 'function') renderDiagnostico();
+      if (typeof renderFlashcards === 'function') renderFlashcards();
+    }
+
     async function syncFromCloud() {
+      if (isSwitchingFamilyStudent) return;
       try {
         const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
         const deviceToken = await ensureDeviceToken(cfg);
@@ -1194,94 +1487,10 @@
           handleDeviceRevokedSession();
           return;
         }
-        if (!res.ok) return;
+        if (!res.ok || isSwitchingFamilyStudent) return;
         const payload = await res.json();
-        const aluno = payload && payload.aluno;
-        if (!aluno) return;
-
-        if (aluno.nome) cfg.childName = aluno.nome;
-        if (aluno.idade) cfg.childAge = aluno.idade;
-        if (aluno.serie_nome) cfg.childGrade = aluno.serie_nome;
-        if (aluno.serie_codigo) cfg.gradeCode = aluno.serie_codigo;
-        if (aluno.escola) cfg.childSchool = aluno.escola;
-        if (aluno.material_didatico) cfg.material = aluno.material_didatico;
-        if (aluno.horario_estudo) cfg.studyTime = aluno.horario_estudo;
-        if (aluno.meta_pacto) cfg.pactGoal = aluno.meta_pacto;
-        if (aluno.premio_pacto) cfg.pactReward = aluno.premio_pacto;
-        if (aluno.familias?.nome_responsavel) cfg.parentName = aluno.familias.nome_responsavel;
-
-        if (Array.isArray(aluno.materias_ativas) && aluno.materias_ativas.length) {
-          activeSubjects = aluno.materias_ativas;
-          cfg.selectedSubjects = aluno.materias_ativas;
-        }
-        if (aluno.progresso_trilha && typeof aluno.progresso_trilha === 'object') {
-          const cloudProg = { ...aluno.progresso_trilha };
-          if (cloudProg._modules && typeof cloudProg._modules === 'object') {
-            subjectModulesState = cloudProg._modules;
-            localStorage.setItem('aj_subject_modules', JSON.stringify(subjectModulesState));
-            delete cloudProg._modules;
-          }
-          subjectProgress = cloudProg;
-          localStorage.setItem('aj_progress', JSON.stringify(subjectProgress));
-        }
-        if (typeof aluno.missoes_concluidas === 'number') {
-          localStorage.setItem('aj_missions_done', String(aluno.missoes_concluidas));
-        }
-        if (aluno.ultimo_alerta_pai) {
-          localStorage.setItem('aj_parent_alert', aluno.ultimo_alerta_pai);
-        } else {
-          localStorage.removeItem('aj_parent_alert');
-        }
-        if (aluno.ultimo_relatorio) {
-          localStorage.setItem('aj_last_report', JSON.stringify(aluno.ultimo_relatorio));
-        }
-        if (aluno.cronograma_agenda && typeof aluno.cronograma_agenda === 'object' && Object.keys(aluno.cronograma_agenda).length) {
-          agendaState = {
-            exams: Array.isArray(aluno.cronograma_agenda.exams) ? aluno.cronograma_agenda.exams : agendaState.exams,
-            schoolCalendarUrl: aluno.cronograma_agenda.schoolCalendarUrl || '',
-            completedDays: Array.isArray(aluno.cronograma_agenda.completedDays) ? aluno.cronograma_agenda.completedDays : []
-          };
-          localStorage.setItem('aj_agenda_state', JSON.stringify(agendaState));
-        }
-        if (aluno.boletim_notas && typeof aluno.boletim_notas === 'object' && Object.keys(aluno.boletim_notas).length) {
-          gradesState = {
-            passingAverage: Number(aluno.boletim_notas.passingAverage) || 7.0,
-            periodType: aluno.boletim_notas.periodType || 'bimestre',
-            grades: aluno.boletim_notas.grades || {}
-          };
-          localStorage.setItem('aj_grades_state', JSON.stringify(gradesState));
-        }
-        if (aluno.familias?.status_assinatura) {
-          const serverPlan = aluno.familias.status_assinatura;
-          const proExpMs = aluno.familias?.pro_expira_em ? new Date(aluno.familias.pro_expira_em).getTime() : 0;
-          const isExpiredPro = serverPlan === 'PRO' && proExpMs > 0 && proExpMs <= Date.now();
-          localStorage.setItem('aj_plan', isExpiredPro ? 'FREE' : serverPlan);
-          cfg.proExpiresAt = aluno.familias.pro_expira_em || null;
-          cfg.isFundador = Boolean(aluno.familias.is_fundador);
-          cfg.fundadorNumero = aluno.familias.fundador_numero || null;
-          cfg.precoTravado = aluno.familias.preco_travado || null;
-        }
-        if (aluno.codigo_pareamento) {
-          cfg.pairingCode = aluno.codigo_pareamento;
-        }
-        if (aluno.codigo_pareamento_expira_em !== undefined) {
-          cfg.pairingExpiresAt = aluno.codigo_pareamento_expira_em;
-        }
-        localStorage.setItem('aj_family_config', JSON.stringify(cfg));
-        familyConfig = cfg;
-
-        if (!activeSubjects.includes(currentSubject) && activeSubjects.length) {
-          currentSubject = activeSubjects[0];
-        }
-        applyGradeAdaptation();
-        applyProfileHeaderUI();
-        selectSubject(currentSubject);
-        renderParentAlerts();
-        updatePlanAndQuotaUI();
-        updatePactUI();
-        updateWhatsappReportUI();
-        renderAgenda();
-        renderBoletim();
+        if (!payload?.aluno || isSwitchingFamilyStudent) return;
+        applyCloudPayloadToLocalState(payload, { resetMissing: false });
       } catch (e) {
         console.warn('Leitura da nuvem falhou (usando cache local):', e);
       }
@@ -1360,10 +1569,12 @@
     // Progresso salvo por matéria (inicia do zero na Estação 1!)
     let subjectProgress = JSON.parse(localStorage.getItem('aj_progress')) || {};
     let subjectModulesState = JSON.parse(localStorage.getItem('aj_subject_modules') || 'null') || {};
+    let flashcardsState = JSON.parse(localStorage.getItem('aj_flashcards') || 'null') || { aiCards: [], statusMap: {} };
+    let familyStudents = JSON.parse(localStorage.getItem('aj_family_students') || '[]');
     let isGeneratingNextModule = false;
 
     function buildProgressCloudPayload() {
-      return { ...subjectProgress, _modules: subjectModulesState };
+      return { ...subjectProgress, _modules: subjectModulesState, _flashcards: flashcardsState };
     }
 
     // Questões específicas para as Estações 2, 3, 4 e 5 de cada matéria
@@ -1531,39 +1742,52 @@
       }
 
       const tabTrilha = document.getElementById('tabTrilha');
+      const tabFlashcards = document.getElementById('tabFlashcards');
       const tabAgenda = document.getElementById('tabAgenda');
       const tabDiag = document.getElementById('tabDiagnostico');
       const tabPai = document.getElementById('tabPai');
 
       const btnTrilha = document.getElementById('btnTrilha');
+      const btnFlashcards = document.getElementById('btnFlashcards');
       const btnAgenda = document.getElementById('btnAgenda');
       const btnDiag = document.getElementById('btnDiagnostico');
       const btnPai = document.getElementById('btnPai');
 
       tabTrilha.classList.add('hidden');
+      tabFlashcards?.classList.add('hidden');
       tabAgenda.classList.add('hidden');
       tabDiag.classList.add('hidden');
       tabPai.classList.add('hidden');
 
-      btnTrilha.className = 'px-3 sm:px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap';
-      btnAgenda.className = 'px-3 sm:px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap';
-      btnDiag.className = 'px-3 sm:px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap';
-      btnPai.className = 'px-3 sm:px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap';
+      const idleCls = 'px-3 sm:px-3.5 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap';
+      const activeCls = 'px-3 sm:px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition whitespace-nowrap';
+
+      btnTrilha.className = idleCls;
+      if (btnFlashcards) btnFlashcards.className = idleCls;
+      btnAgenda.className = idleCls;
+      btnDiag.className = idleCls;
+      btnPai.className = idleCls;
 
       if (tab === 'trilha') {
         tabTrilha.classList.remove('hidden');
-        btnTrilha.className = 'px-3 sm:px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition whitespace-nowrap';
+        btnTrilha.className = activeCls;
+      } else if (tab === 'flashcards') {
+        tabFlashcards?.classList.remove('hidden');
+        if (btnFlashcards) btnFlashcards.className = activeCls;
+        if (typeof renderFlashcards === 'function') renderFlashcards();
       } else if (tab === 'agenda') {
         tabAgenda.classList.remove('hidden');
-        btnAgenda.className = 'px-3 sm:px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition whitespace-nowrap';
+        btnAgenda.className = activeCls;
         renderAgenda();
       } else if (tab === 'diagnostico') {
         tabDiag.classList.remove('hidden');
-        btnDiag.className = 'px-3 sm:px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition whitespace-nowrap';
+        btnDiag.className = activeCls;
+        if (typeof renderDiagnostico === 'function') renderDiagnostico();
       } else if (tab === 'pai') {
         tabPai.classList.remove('hidden');
-        btnPai.className = 'px-3 sm:px-3.5 py-2 rounded-lg bg-blue-600 text-white shadow font-bold transition whitespace-nowrap';
+        btnPai.className = activeCls;
         updatePinButtonUI();
+        if (typeof renderFamilySwitchers === 'function') renderFamilySwitchers();
       }
     }
 
@@ -2648,9 +2872,9 @@
       ? familyConfig.selectedSubjects
       : (isFund2 ? ['mat', 'cie', 'por', 'his', 'geo'] : ['qui', 'mat', 'fis']);
 
-    // Registra matérias personalizadas adicionadas pelo pai (ex: Robótica, Espanhol, Filosofia)
-    if (Array.isArray(familyConfig.customSubjects)) {
-      familyConfig.customSubjects.forEach(c => {
+    function registerCustomSubjectsFromConfig(cfg) {
+      if (!Array.isArray(cfg?.customSubjects)) return;
+      cfg.customSubjects.forEach(c => {
         if (!ALL_SUBJECTS_CATALOG.some(existing => existing.id === c.id)) {
           ALL_SUBJECTS_CATALOG.push(c);
         }
@@ -2659,7 +2883,7 @@
         SUBJECT_DATA[c.id] = {
           badge: `MATÉRIA DA ESCOLA • ${cleanName.toUpperCase()}`,
           bannerTitle: `${cleanName}: Trilha Personalizada`,
-          bannerDesc: `Material personalizado de ${familyConfig.childSchool || 'sua escola'} • Estude com a IA`,
+          bannerDesc: `Material personalizado de ${cfg.childSchool || 'sua escola'} • Estude com a IA`,
           trilhaHeader: `Módulo 1: Fundamentos de ${cleanName}`,
           nodes: ['Cap. 1 - Conceitos Iniciais', 'Cap. 2 - Prática Guiada', 'Cap. 3 - Exercícios', 'Cap. 4 - Revisão', `Simulado de ${cleanName}`],
           profHtml: `<h4 class="font-extrabold text-blue-700 dark:text-blue-400 text-lg">Resumo: ${safeCleanName}</h4><p>Envie fotos da apostila ou faça perguntas para a IA guiar seus estudos de ${safeCleanName} passo a passo!</p>`,
@@ -2680,8 +2904,7 @@
         };
       });
     }
-
-    // Registra o Banco Pré-Programado no sistema principal
+    registerCustomSubjectsFromConfig(familyConfig);
     ALL_SUBJECTS_CATALOG.forEach(item => {
       if (!SUBJECT_DATA[item.id] && PREBUILT_CURRICULUM[item.id]) {
         const pre = PREBUILT_CURRICULUM[item.id];
@@ -4983,6 +5206,9 @@ Questão atual da estação: ${stData.q}`;
           </tr>
         `;
       }).join('');
+
+      if (typeof renderBoletimRiskChart === 'function') renderBoletimRiskChart();
+      if (typeof renderDiagnostico === 'function') renderDiagnostico();
     }
 
     function togglePactEditor() {
@@ -5294,8 +5520,818 @@ Questão atual da estação: ${stData.q}`;
       sendModalAnswer();
     }
 
+    // ==================== 1. TROCA RÁPIDA DE ATÉ 2 FILHOS NA MESMA CONTA ====================
+    const MAX_FAMILY_CHILDREN = 2;
+    const GRADE_DEFAULT_SUBJECTS = {
+      '6ano': ['mat', 'cie', 'por', 'his', 'geo', 'ing', 'art', 'edf'],
+      '7ano': ['mat', 'cie', 'por', 'his', 'geo', 'ing', 'art', 'edf'],
+      '8ano': ['mat', 'cie', 'por', 'his', 'geo', 'ing', 'red', 'art', 'edf'],
+      '9ano': ['mat', 'cie', 'por', 'his', 'geo', 'ing', 'red', 'art', 'edf'],
+      '1em': ['qui', 'mat', 'fis', 'bio', 'por', 'his', 'geo', 'ing', 'red', 'soc'],
+      '2em': ['qui', 'mat', 'fis', 'bio', 'por', 'his', 'geo', 'ing', 'red', 'soc'],
+      '3em': ['qui', 'mat', 'fis', 'bio', 'por', 'his', 'geo', 'ing', 'red', 'soc']
+    };
+
+    function getDisplayFamilyStudents() {
+      const baseList = Array.isArray(familyStudents) && familyStudents.length
+        ? [...familyStudents]
+        : (familyConfig?.studentId ? [{
+            id: familyConfig.studentId,
+            nome: familyConfig.childName || 'Aluno',
+            serie_nome: familyConfig.childGrade || '',
+            escola: familyConfig.childSchool || ''
+          }] : []);
+      return baseList.slice(0, MAX_FAMILY_CHILDREN);
+    }
+
+    function renderSwitcherButtonsHtml() {
+      const list = getDisplayFamilyStudents();
+      const pillsHtml = list.map(stu => {
+        const isCurrent = stu.id === familyConfig.studentId;
+        const shortName = escapeHtml(String(stu.nome || 'Aluno').split(' ')[0]);
+        const gradeTxt = stu.serie_nome ? ` • ${escapeHtml(stu.serie_nome)}` : '';
+        const cls = isCurrent
+          ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-sm flex items-center gap-1.5 transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 transition';
+        const icon = isCurrent ? '🟢' : '👤';
+        const clickAttr = isCurrent ? '' : `onclick="switchFamilyStudent('${escapeHtml(stu.id)}')"`;
+        return `<button type="button" ${clickAttr} class="${cls}">${icon} <span>${shortName}${gradeTxt}</span></button>`;
+      }).join('');
+
+      const addOrCapHtml = list.length < MAX_FAMILY_CHILDREN
+        ? `<button type="button" onclick="openAddChildModal()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border border-dashed border-indigo-400 dark:border-indigo-500 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition">+ Adicionar 2º Filho (${list.length}/${MAX_FAMILY_CHILDREN})</button>`
+        : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">👨‍👧‍👦 ${list.length}/${MAX_FAMILY_CHILDREN} filhos na conta</span>`;
+
+      return { list, pillsHtml, addOrCapHtml };
+    }
+
+    function renderFamilySwitchers() {
+      const { list, pillsHtml, addOrCapHtml } = renderSwitcherButtonsHtml();
+
+      const trilhaBar = document.getElementById('familySwitcherBar');
+      if (trilhaBar) {
+        trilhaBar.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">👨‍👧‍👦 Filhos (${list.length}/${MAX_FAMILY_CHILDREN}):</span>
+            ${pillsHtml}
+          </div>
+          <div class="flex items-center gap-2">${addOrCapHtml}</div>
+        `;
+      }
+
+      const parentBox = document.getElementById('parentFamilySwitcher');
+      if (parentBox) {
+        const planTag = getFamilyPlan() === 'PRO'
+          ? '<span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">👑 Pro compartilhado automaticamente</span>'
+          : '<span class="text-[11px] font-bold text-slate-500">Até 2 filhos na mesma conta</span>';
+        parentBox.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex items-center flex-wrap gap-2">
+              <h3 class="font-extrabold text-slate-900 dark:text-white text-base">👨‍👧‍👦 Troca Rápida de Filhos (${list.length}/${MAX_FAMILY_CHILDREN})</h3>
+              ${planTag}
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Clique no nome para alternar trilha, flashcards, agenda e boletim sem sair da conta.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            ${pillsHtml}
+            ${addOrCapHtml}
+          </div>
+        `;
+      }
+    }
+
+    async function switchFamilyStudent(targetStudentId) {
+      if (!targetStudentId || targetStudentId === familyConfig.studentId || isSwitchingFamilyStudent) return;
+      const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
+      const deviceToken = await ensureDeviceToken(cfg);
+      if (!cfg.studentId || !deviceToken) {
+        alert('Reconecte a conta antes de trocar de perfil.');
+        return;
+      }
+
+      isSwitchingFamilyStudent = true;
+      try {
+        const res = await fetch(EDGE_FAMILY_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'X-Device-Token': deviceToken
+          },
+          body: JSON.stringify({
+            action: 'switch_family_student',
+            studentId: cfg.studentId,
+            deviceToken,
+            targetStudentId
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.aluno || !data.deviceToken) {
+          alert(data.error || 'Não foi possível alternar o perfil agora.');
+          return;
+        }
+        applyCloudPayloadToLocalState(data, { resetMissing: true, overrideToken: data.deviceToken });
+        window.location.reload();
+        return;
+      } catch (e) {
+        alert('Erro de conexão ao alternar perfil.');
+      } finally {
+        isSwitchingFamilyStudent = false;
+      }
+    }
+
+    function openAddChildModal() {
+      if (getDisplayFamilyStudents().length >= MAX_FAMILY_CHILDREN) {
+        alert('Esta conta já atingiu o limite máximo de 2 filhos.');
+        return;
+      }
+      const errEl = document.getElementById('addChildError');
+      if (errEl) {
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+      }
+      document.getElementById('addChildName').value = '';
+      document.getElementById('addChildSchool').value = familyConfig.childSchool || '';
+      if (familyConfig.material) {
+        const matSel = document.getElementById('addChildMaterial');
+        if (matSel && [...matSel.options].some(o => o.value === familyConfig.material)) {
+          matSel.value = familyConfig.material;
+        }
+      }
+      document.getElementById('addChildModal')?.classList.remove('hidden');
+    }
+
+    function closeAddChildModal() {
+      document.getElementById('addChildModal')?.classList.add('hidden');
+    }
+
+    async function submitAddFamilyChild() {
+      const name = document.getElementById('addChildName').value.trim();
+      const age = parseInt(document.getElementById('addChildAge').value || '12', 10) || 12;
+      const gradeSelect = document.getElementById('addChildGrade');
+      const gradeCode = gradeSelect.value;
+      const childGrade = gradeSelect.options[gradeSelect.selectedIndex].text;
+      const schoolName = document.getElementById('addChildSchool').value.trim() || familyConfig.childSchool || 'Escola não informada';
+      const materialName = document.getElementById('addChildMaterial').value || 'BNCC';
+      const errEl = document.getElementById('addChildError');
+      const btn = document.getElementById('btnSubmitAddChild');
+
+      if (!name) {
+        if (errEl) {
+          errEl.textContent = 'Informe o nome do(a) 2º filho(a).';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
+      const deviceToken = await ensureDeviceToken(cfg);
+      if (!cfg.studentId || !deviceToken) return;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Salvando...';
+      }
+      isSwitchingFamilyStudent = true;
+      try {
+        const res = await fetch(EDGE_FAMILY_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'X-Device-Token': deviceToken
+          },
+          body: JSON.stringify({
+            action: 'add_family_student',
+            studentId: cfg.studentId,
+            deviceToken,
+            childName: name,
+            childAge: age,
+            gradeCode,
+            childGrade,
+            schoolName,
+            materialName,
+            selectedSubjects: GRADE_DEFAULT_SUBJECTS[gradeCode] || ['mat', 'por', 'cie', 'his', 'geo']
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.aluno || !data.deviceToken) {
+          if (errEl) {
+            errEl.textContent = data.error || 'Não foi possível cadastrar o(a) 2º filho(a).';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+        closeAddChildModal();
+        applyCloudPayloadToLocalState(data, { resetMissing: true, overrideToken: data.deviceToken });
+        alert(`🎉 Perfil de ${data.aluno.nome} adicionado! Agora você pode alternar entre os filhos com 1 clique.`);
+        window.location.reload();
+        return;
+      } catch (e) {
+        if (errEl) {
+          errEl.textContent = 'Erro de conexão ao cadastrar.';
+          errEl.classList.remove('hidden');
+        }
+      } finally {
+        isSwitchingFamilyStudent = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '💾 Cadastrar e Abrir Perfil';
+        }
+      }
+    }
+
+    // ==================== 2. GRÁFICO DE BARRAS POR RISCO (RAIO-X E BOLETIM) ====================
+    function buildRiskItemsSorted() {
+      const passingAvg = Number(gradesState?.passingAverage) || 7.0;
+      const scaleMax = passingAvg > 12 ? 100 : 10;
+      const list = activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui'];
+
+      const items = list.map(subjId => {
+        const meta = getSubjectMeta(subjId);
+        const info = getSubjectAverage(subjId);
+        const step = Math.min(5, Math.max(1, Number(subjectProgress[subjId]) || 1));
+        const trailPct = Math.round(((step - 1) / 4) * 100);
+        const sData = SUBJECT_DATA[subjId] || {};
+        const focusTopic = sData.bannerDesc || sData.trilhaHeader || 'Conteúdo da unidade';
+
+        let hasGrade = info.avg !== null;
+        let pctOfMax = trailPct;
+        let displayVal = `${trailPct}% trilha`;
+        let tier = 'warning';
+        let riskDelta = trailPct - 60;
+
+        if (hasGrade) {
+          pctOfMax = Math.max(4, Math.min(100, Math.round((info.avg / scaleMax) * 100)));
+          displayVal = info.avg.toFixed(1);
+          riskDelta = info.avg - passingAvg;
+          if (info.avg < passingAvg * 0.85) {
+            tier = 'critical';
+          } else if (info.avg < passingAvg) {
+            tier = 'warning';
+          } else {
+            tier = 'safe';
+          }
+        } else {
+          if (trailPct < 35) tier = 'critical';
+          else if (trailPct < 75) tier = 'warning';
+          else tier = 'safe';
+        }
+
+        return {
+          subjId,
+          label: meta.label,
+          hasGrade,
+          avg: info.avg,
+          passingAvg,
+          scaleMax,
+          pctOfMax,
+          trailPct,
+          displayVal,
+          focusTopic,
+          tier,
+          riskDelta
+        };
+      });
+
+      items.sort((a, b) => {
+        if (a.hasGrade !== b.hasGrade) return a.hasGrade ? -1 : 1;
+        return a.riskDelta - b.riskDelta;
+      });
+      return { items, passingAvg, scaleMax };
+    }
+
+    function renderRiskBarsHtml(items, passingAvg, scaleMax, { compact = false } = {}) {
+      const anyGraded = items.some(i => i.hasGrade);
+      const targetPct = anyGraded ? Math.max(5, Math.min(95, (passingAvg / scaleMax) * 100)) : 60;
+
+      return items.map(item => {
+        const barColor = item.tier === 'critical'
+          ? 'bg-gradient-to-r from-red-500 to-rose-500'
+          : item.tier === 'warning'
+            ? 'bg-gradient-to-r from-amber-500 to-orange-400'
+            : 'bg-gradient-to-r from-emerald-500 to-teal-500';
+        const valCls = item.tier === 'critical'
+          ? 'text-red-600 dark:text-red-400'
+          : item.tier === 'warning'
+            ? 'text-amber-600 dark:text-amber-400'
+            : 'text-emerald-600 dark:text-emerald-400';
+        const diffTxt = item.hasGrade
+          ? (item.riskDelta >= 0 ? `+${item.riskDelta.toFixed(1)}` : item.riskDelta.toFixed(1))
+          : 'Sem nota';
+
+        return `
+          <div class="flex items-center gap-2.5 sm:gap-3 ${compact ? 'text-xs' : 'text-xs sm:text-sm'}">
+            <div class="w-28 sm:w-36 font-bold text-slate-800 dark:text-slate-200 truncate" title="${escapeHtml(item.label)}">
+              ${escapeHtml(item.label)}
+            </div>
+            <div class="flex-1 relative h-6 rounded-full bg-slate-200/80 dark:bg-slate-900 overflow-hidden border border-slate-300/60 dark:border-slate-700/60">
+              <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${item.pctOfMax}%"></div>
+              <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-slate-600/80 dark:border-white/70 pointer-events-none" style="left: ${targetPct.toFixed(1)}%" title="Meta"></div>
+              <span class="absolute inset-y-0 right-2 flex items-center text-[11px] font-black text-slate-900 dark:text-white drop-shadow-sm">
+                ${escapeHtml(item.displayVal)} (${escapeHtml(diffTxt)})
+              </span>
+            </div>
+            <button type="button" onclick="focusSubjectFromRisk('${escapeHtml(item.subjId)}', 'trilha')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-extrabold transition whitespace-nowrap">
+              Estudar
+            </button>
+            ${compact ? '' : `<button type="button" onclick="focusSubjectFromRisk('${escapeHtml(item.subjId)}', 'flashcards')" class="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold transition whitespace-nowrap">⚡ Cards</button>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function focusSubjectFromRisk(subjId, destTab) {
+      if (subjId && ALL_SUBJECTS_CATALOG.some(c => c.id === subjId)) {
+        selectSubject(subjId);
+        fcSelectedSubj = subjId;
+        fcIndex = 0;
+        fcFlipped = false;
+      }
+      switchMainTab(destTab === 'flashcards' ? 'flashcards' : 'trilha');
+    }
+
+    function renderDiagnostico() {
+      const kpiEl = document.getElementById('diagKpiSummary');
+      const barsEl = document.getElementById('diagRiskBarsContainer');
+      const pillEl = document.getElementById('diagStatusPill');
+      const subEl = document.getElementById('diagChartSub');
+      const critEl = document.getElementById('diagCriticalList');
+      const warnEl = document.getElementById('diagAlmostList');
+      const safeEl = document.getElementById('diagStrongList');
+      if (!barsEl) return;
+
+      const { items, passingAvg, scaleMax } = buildRiskItemsSorted();
+      const graded = items.filter(i => i.hasGrade);
+      const safeItems = items.filter(i => i.tier === 'safe');
+      const warnItems = items.filter(i => i.tier === 'warning');
+      const critItems = items.filter(i => i.tier === 'critical');
+
+      const avgGlobal = graded.length
+        ? (graded.reduce((s, i) => s + i.avg, 0) / graded.length)
+        : null;
+      const avgTrail = items.length
+        ? Math.round(items.reduce((s, i) => s + i.trailPct, 0) / items.length)
+        : 0;
+
+      if (pillEl) {
+        if (critItems.length > 0) {
+          pillEl.className = 'px-4 py-2 rounded-full text-sm font-bold bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 self-start sm:self-auto';
+          pillEl.textContent = `⚠️ ${critItems.length} matéria(s) em risco`;
+        } else if (warnItems.length > 0) {
+          pillEl.className = 'px-4 py-2 rounded-full text-sm font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 self-start sm:self-auto';
+          pillEl.textContent = avgGlobal !== null ? `🟡 Atenção (Média ${avgGlobal.toFixed(1)})` : `🟡 Em Progresso (${avgTrail}% Trilha)`;
+        } else {
+          pillEl.className = 'px-4 py-2 rounded-full text-sm font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 self-start sm:self-auto';
+          pillEl.textContent = avgGlobal !== null ? `🟢 Ritmo Seguro (Média ${avgGlobal.toFixed(1)})` : `🟢 Ritmo Seguro (${avgTrail}% Trilha)`;
+        }
+      }
+
+      if (subEl) {
+        subEl.textContent = graded.length
+          ? `Linha pontilhada indica a média da escola (${passingAvg.toFixed(1)} de ${scaleMax}).`
+          : 'Nenhuma nota lançada no Boletim ainda — exibindo o progresso nas trilhas (meta 60%).';
+      }
+
+      if (kpiEl) {
+        kpiEl.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60">
+            <div class="text-[11px] font-bold uppercase text-slate-500">Média Geral</div>
+            <div class="text-xl font-black text-slate-900 dark:text-white mt-0.5">${avgGlobal !== null ? avgGlobal.toFixed(1) : '--'}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40">
+            <div class="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Ritmo Seguro</div>
+            <div class="text-xl font-black text-emerald-700 dark:text-emerald-300 mt-0.5">${safeItems.length} de ${items.length}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/40">
+            <div class="text-[11px] font-bold uppercase text-red-600 dark:text-red-400">Abaixo / Risco</div>
+            <div class="text-xl font-black text-red-600 dark:text-red-300 mt-0.5">${critItems.length}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/40">
+            <div class="text-[11px] font-bold uppercase text-blue-600 dark:text-blue-400">Avanço na Trilha</div>
+            <div class="text-xl font-black text-blue-700 dark:text-blue-300 mt-0.5">${avgTrail}%</div>
+          </div>
+        `;
+      }
+
+      barsEl.innerHTML = renderRiskBarsHtml(items, passingAvg, scaleMax);
+
+      const renderCol = (arr, emptyMsg) => arr.length
+        ? arr.map((it, idx) => `
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-sm text-slate-900 dark:text-white">${idx + 1}º ${escapeHtml(it.label)}</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${escapeHtml(it.displayVal)} • ${escapeHtml(it.focusTopic)}</div>
+              </div>
+              <button type="button" onclick="focusSubjectFromRisk('${escapeHtml(it.subjId)}', 'trilha')" class="text-xs font-extrabold text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap">Estudar</button>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-slate-500 dark:text-slate-400">${emptyMsg}</p>`;
+
+      if (critEl) critEl.innerHTML = renderCol(critItems, 'Nenhuma matéria em risco crítico no momento.');
+      if (warnEl) warnEl.innerHTML = renderCol(warnItems, 'Nenhuma matéria na faixa de atenção.');
+      if (safeEl) safeEl.innerHTML = renderCol(safeItems, 'Conclua estações ou lance notas para aparecer aqui.');
+    }
+
+    function renderBoletimRiskChart() {
+      const box = document.getElementById('boletimRiskSummary');
+      if (!box) return;
+      const { items, passingAvg, scaleMax } = buildRiskItemsSorted();
+      const graded = items.filter(i => i.hasGrade);
+      if (!graded.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">📉 Mapa de Risco (da menor nota para a maior • Meta ${passingAvg.toFixed(1)})</span>
+          <span class="text-[11px] font-bold text-slate-500">${graded.filter(g => g.avg >= passingAvg).length}/${graded.length} na média</span>
+        </div>
+        <div class="space-y-2">
+          ${renderRiskBarsHtml(graded, passingAvg, scaleMax, { compact: true })}
+        </div>
+      `;
+    }
+
+    // ==================== 3. FLASHCARDS "REELS DE ESTUDO" COM IA ====================
+    let fcSelectedSubj = 'all';
+    let fcIndex = 0;
+    let fcFlipped = false;
+    let fcShowHint = false;
+    let fcFullscreen = false;
+
+    function saveFlashcardsState() {
+      try {
+        localStorage.setItem('aj_flashcards', JSON.stringify(flashcardsState));
+      } catch (_) {}
+      syncStudentToCloud({ progresso_trilha: buildProgressCloudPayload() });
+    }
+
+    function buildStarterFlashcardsForSubject(subjId) {
+      const meta = getSubjectMeta(subjId);
+      const sData = SUBJECT_DATA[subjId] || {};
+      const stMap = STATION_QUESTIONS[subjId] || {};
+      const cards = [];
+
+      Object.keys(stMap).forEach(k => {
+        const st = stMap[k];
+        if (!st || !st.q) return;
+        const cleanQ = String(st.q).replace(/^["']|["']$/g, '').trim();
+        const cleanHint = String(st.simpler || st.ia || '').replace(/<[^>]+>/g, '').trim();
+        const cleanBack = String(st.praise || st.wrong || sData.bannerDesc || 'Revise este tópico na trilha!').replace(/<[^>]+>/g, '').trim();
+        cards.push({
+          id: `starter_${subjId}_${k}`,
+          subjId,
+          subjLabel: meta.label,
+          category: k === '5' ? 'Desafio' : 'Conceito',
+          difficulty: k === '5' ? 'Difícil' : (Number(k) >= 3 ? 'Médio' : 'Fácil'),
+          unitTag: st.title || sData.trilhaHeader || meta.label,
+          front: cleanQ,
+          hint: cleanHint,
+          back: cleanBack,
+          isAi: false
+        });
+      });
+
+      if (!cards.length && sData.bannerTitle) {
+        cards.push({
+          id: `starter_${subjId}_base`,
+          subjId,
+          subjLabel: meta.label,
+          category: 'Conceito',
+          difficulty: 'Fácil',
+          unitTag: sData.trilhaHeader || meta.label,
+          front: `Qual é a ideia central de ${sData.bannerTitle}?`,
+          hint: 'Use a trilha ou envie uma foto/PDF da apostila para gerar 6 cards completos!',
+          back: sData.bannerDesc || `Conteúdo principal de ${meta.label}.`,
+          isAi: false
+        });
+      }
+      return cards;
+    }
+
+    function getFilteredFlashcards() {
+      const list = activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui'];
+      const mode = document.getElementById('fcFilterMode')?.value || 'all';
+      const statusMap = flashcardsState?.statusMap || {};
+      const aiCards = (Array.isArray(flashcardsState?.aiCards) ? flashcardsState.aiCards : []).map(c => ({
+        ...c,
+        subjLabel: getSubjectMeta(c.subjId).label,
+        isAi: true
+      }));
+
+      let starterCards = [];
+      list.forEach(sid => {
+        starterCards = starterCards.concat(buildStarterFlashcardsForSubject(sid));
+      });
+
+      let allCards = [...aiCards, ...starterCards];
+      if (fcSelectedSubj !== 'all') {
+        allCards = allCards.filter(c => c.subjId === fcSelectedSubj);
+      }
+      if (mode === 'review') {
+        allCards = allCards.filter(c => statusMap[c.id] === 'review');
+      } else if (mode === 'ai') {
+        allCards = allCards.filter(c => c.isAi);
+      }
+      return allCards;
+    }
+
+    function renderFlashcards() {
+      const pillsEl = document.getElementById('fcSubjectPills');
+      const cardEl = document.getElementById('fcCardContainer');
+      const counterEl = document.getElementById('fcCounterLabel');
+      const statsEl = document.getElementById('fcStatsLabel');
+      const barEl = document.getElementById('fcProgressBar');
+      if (!pillsEl || !cardEl) return;
+
+      const list = activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui'];
+      const pills = [{ id: 'all', label: '🌐 Todas' }].concat(list.map(id => getSubjectMeta(id)));
+      pillsEl.innerHTML = pills.map(p => {
+        const active = fcSelectedSubj === p.id;
+        const cls = active
+          ? 'px-3 py-1 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition'
+          : 'px-3 py-1 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+        return `<button type="button" onclick="onFlashcardSubjectSelect('${escapeHtml(p.id)}')" class="${cls}">${escapeHtml(p.label)}</button>`;
+      }).join('');
+
+      const cards = getFilteredFlashcards();
+      const statusMap = flashcardsState?.statusMap || {};
+      const knownCount = cards.filter(c => statusMap[c.id] === 'known').length;
+      const reviewCount = cards.filter(c => statusMap[c.id] === 'review').length;
+
+      if (statsEl) {
+        statsEl.textContent = `${knownCount} dominados • ${reviewCount} para revisar`;
+      }
+
+      if (!cards.length) {
+        if (counterEl) counterEl.textContent = '0 de 0 cards';
+        if (barEl) barEl.style.width = '0%';
+        cardEl.innerHTML = `
+          <div class="p-8 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 text-center space-y-3">
+            <div class="text-3xl">⚡</div>
+            <div class="font-extrabold text-slate-900 dark:text-white">Nenhum flashcard neste filtro ainda</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Troque para "Todos os cards" ou clique em <strong>✨ Gerar 6 Cards desta Matéria</strong> acima.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (fcIndex >= cards.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = cards.length - 1;
+
+      const card = cards[fcIndex];
+      const pct = Math.round(((fcIndex + 1) / cards.length) * 100);
+      if (counterEl) counterEl.textContent = `Card ${fcIndex + 1} de ${cards.length}`;
+      if (barEl) barEl.style.width = `${pct}%`;
+
+      const diffColor = card.difficulty === 'Difícil'
+        ? 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300'
+        : card.difficulty === 'Médio'
+          ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300'
+          : 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300';
+
+      const cardStatus = statusMap[card.id];
+      const statusPill = cardStatus === 'known'
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500 text-white">✅ DOMINADO</span>'
+        : cardStatus === 'review'
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-slate-950">🔁 REVISAR</span>'
+          : '';
+
+      cardEl.innerHTML = `
+        <div onclick="flipCurrentFlashcard()" class="cursor-pointer select-none min-h-[260px] p-6 sm:p-8 rounded-3xl border-2 ${fcFlipped ? 'border-emerald-400 dark:border-emerald-500 bg-gradient-to-br from-emerald-50/70 via-white to-blue-50/40 dark:from-emerald-950/30 dark:via-slate-900 dark:to-slate-950' : 'border-indigo-400/60 dark:border-indigo-500/50 bg-gradient-to-br from-indigo-50/60 via-white to-slate-50 dark:from-slate-800/80 dark:via-slate-900 dark:to-slate-950'} shadow-xl flex flex-col justify-between gap-4 transition-all">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">${escapeHtml(card.subjLabel || '')}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">${escapeHtml(card.category || 'Conceito')}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${diffColor}">${escapeHtml(card.difficulty || 'Médio')}</span>
+              ${card.isAi ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-600 text-white">✨ IA</span>' : ''}
+            </div>
+            ${statusPill}
+          </div>
+
+          <div class="py-4 text-center space-y-3">
+            <div class="text-[11px] font-black uppercase tracking-widest text-slate-400">
+              ${fcFlipped ? '💡 Resposta & Explicação' : '⚡ Pergunta • Toque para virar'}
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-snug">
+              ${escapeHtml(fcFlipped ? card.back : card.front)}
+            </div>
+            ${!fcFlipped && fcShowHint && card.hint ? `<div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs font-semibold text-amber-900 dark:text-amber-200">💡 Dica: ${escapeHtml(card.hint)}</div>` : ''}
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-700/60 text-[11px] text-slate-500 dark:text-slate-400">
+            <span class="truncate">📚 ${escapeHtml(card.unitTag || 'UD da Matéria')}</span>
+            ${!fcFlipped && card.hint ? `<button type="button" onclick="event.stopPropagation(); toggleFlashcardHint()" class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-800 font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition whitespace-nowrap">💡 ${fcShowHint ? 'Esconder Dica' : 'Ver Dica'}</button>` : '<span>Toque no card p/ girar</span>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function onFlashcardSubjectSelect(subjId) {
+      fcSelectedSubj = subjId;
+      fcIndex = 0;
+      fcFlipped = false;
+      fcShowHint = false;
+      renderFlashcards();
+    }
+
+    function onFlashcardFilterChange() {
+      fcIndex = 0;
+      fcFlipped = false;
+      fcShowHint = false;
+      renderFlashcards();
+    }
+
+    function flipCurrentFlashcard() {
+      fcFlipped = !fcFlipped;
+      renderFlashcards();
+    }
+
+    function toggleFlashcardHint() {
+      fcShowHint = !fcShowHint;
+      renderFlashcards();
+    }
+
+    function nextFlashcard() {
+      fcIndex += 1;
+      fcFlipped = false;
+      fcShowHint = false;
+      renderFlashcards();
+    }
+
+    function prevFlashcard() {
+      fcIndex -= 1;
+      fcFlipped = false;
+      fcShowHint = false;
+      renderFlashcards();
+    }
+
+    function markFlashcardReview(isKnown) {
+      const cards = getFilteredFlashcards();
+      if (!cards.length) return;
+      const card = cards[fcIndex] || cards[0];
+      if (!flashcardsState.statusMap) flashcardsState.statusMap = {};
+      flashcardsState.statusMap[card.id] = isKnown ? 'known' : 'review';
+      saveFlashcardsState();
+      if (isKnown && typeof addXp === 'function') addXp(5);
+      nextFlashcard();
+    }
+
+    function toggleFlashcardsFullscreen() {
+      const wrap = document.getElementById('fcStageWrapper');
+      const btn = document.getElementById('btnFcFullscreen');
+      if (!wrap) return;
+      fcFullscreen = !fcFullscreen;
+      if (fcFullscreen) {
+        wrap.className = 'fixed inset-0 z-50 bg-slate-100 dark:bg-slate-950 p-5 sm:p-10 flex flex-col justify-center gap-5 overflow-y-auto';
+        if (btn) btn.textContent = '✕ Sair Foco';
+      } else {
+        wrap.className = 'bg-white dark:bg-slate-900 p-5 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg space-y-5';
+        if (btn) btn.textContent = '⛶ Foco';
+      }
+    }
+
+    async function runFlashcardAiGeneration({ photoBase64 = '', photoMime = '', fileName = '' } = {}) {
+      const targetSubj = fcSelectedSubj === 'all' ? (currentSubject || activeSubjects[0] || 'mat') : fcSelectedSubj;
+      const meta = getSubjectMeta(targetSubj);
+      const sData = SUBJECT_DATA[targetSubj] || {};
+      const modState = ensureModule1Snapshot(targetSubj);
+      const activeMod = modState.modules[modState.viewingModule] || modState.modules[1] || {};
+      const chapterTitle = (Array.isArray(activeMod.nodes) && activeMod.nodes[0]) || sData.trilhaHeader || meta.label;
+      const topicsSummary = Array.isArray(activeMod.nodes) ? activeMod.nodes.join(' | ') : (sData.bannerDesc || meta.label);
+
+      const statusBox = document.getElementById('fcGenStatus');
+      if (statusBox) {
+        statusBox.classList.remove('hidden');
+        statusBox.textContent = fileName
+          ? `⏳ Lendo "${fileName}" e criando 6 flashcards de ${meta.label} com a IA...`
+          : `⏳ Gerando 6 flashcards inéditos de ${meta.label} com a IA...`;
+      }
+
+      try {
+        const data = await callSecureGeminiEdge('flashcards_gen', {
+          context: {
+            subjectLabel: meta.label,
+            grade: familyConfig.childGrade || '1ª Série',
+            material: familyConfig.material || 'BNCC',
+            chapterTitle,
+            topicsSummary
+          },
+          userText: fileName
+            ? `Extraia os conceitos mais cobrados em prova deste material (${fileName}) para ${meta.label} e gere 6 flashcards.`
+            : `Crie 6 flashcards de revisão rápida de ${meta.label} sobre: ${topicsSummary}.`,
+          photoBase64,
+          photoMime,
+          timeoutMs: 26000
+        });
+
+        const parsed = JSON.parse((data.reply || '').replace(/```json|```/g, '').trim());
+        if (!Array.isArray(parsed) || !parsed.length) {
+          throw new Error('Formato de resposta inválido.');
+        }
+
+        const stamp = Date.now();
+        const created = parsed.slice(0, 8).map((c, idx) => ({
+          id: `ai_${targetSubj}_${stamp}_${idx}`,
+          subjId: targetSubj,
+          category: String(c.category || 'Conceito').slice(0, 25),
+          difficulty: ['Fácil', 'Médio', 'Difícil'].includes(c.difficulty) ? c.difficulty : 'Médio',
+          unitTag: String(c.unitTag || (fileName || chapterTitle)).slice(0, 80),
+          front: String(c.front || '').slice(0, 220),
+          hint: String(c.hint || '').slice(0, 160),
+          back: String(c.back || '').slice(0, 340),
+          isAi: true
+        })).filter(c => c.front && c.back);
+
+        if (!created.length) throw new Error('Nenhum card válido retornado.');
+
+        if (!Array.isArray(flashcardsState.aiCards)) flashcardsState.aiCards = [];
+        flashcardsState.aiCards = [...created, ...flashcardsState.aiCards].slice(0, 90);
+        saveFlashcardsState();
+
+        fcSelectedSubj = targetSubj;
+        document.getElementById('fcFilterMode').value = 'all';
+        fcIndex = 0;
+        fcFlipped = false;
+        fcShowHint = false;
+        renderFlashcards();
+
+        if (statusBox) {
+          statusBox.textContent = `✨ ${created.length} novos flashcards de ${meta.label} criados pela IA e salvos na conta!`;
+        }
+      } catch (e) {
+        if (statusBox) {
+          statusBox.textContent = `⚠️ ${e.message || 'Não foi possível gerar os flashcards agora.'}`;
+        }
+      }
+    }
+
+    async function generateAiFlashcardsForSubject(btnEl) {
+      if (btnEl) btnEl.disabled = true;
+      try {
+        await runFlashcardAiGeneration();
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+      }
+    }
+
+    async function handleFlashcardFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 15 * 1024 * 1024) {
+        alert('O arquivo deve ter no máximo 15 MB.');
+        event.target.value = '';
+        return;
+      }
+      const allowed = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
+      if ((file.type && !allowed.has(file.type)) || !/\.(pdf|png|jpe?g|webp)$/i.test(file.name)) {
+        alert('Envie apenas PDF ou imagem (JPG, PNG, WEBP).');
+        event.target.value = '';
+        return;
+      }
+      try {
+        const base64 = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result.split(',')[1]);
+          r.onerror = reject;
+          r.readAsDataURL(file);
+        });
+        await runFlashcardAiGeneration({
+          photoBase64: base64,
+          photoMime: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
+          fileName: file.name
+        });
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const fcTab = document.getElementById('tabFlashcards');
+      if (!fcTab || fcTab.classList.contains('hidden')) return;
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        flipCurrentFlashcard();
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        nextFlashcard();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        prevFlashcard();
+      }
+    });
+
     // Inicializa tudo ao carregar a página
     selectSubject(currentSubject);
+    renderFamilySwitchers();
+    renderDiagnostico();
+    renderFlashcards();
     renderParentAlerts();
     updateGeminiStatus();
     updatePlanAndQuotaUI();

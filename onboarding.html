@@ -961,6 +961,7 @@
           delete prog._modules;
         }
         localStorage.setItem('aj_family_config', JSON.stringify(syncedConfig));
+        localStorage.setItem('aj_family_students', JSON.stringify(Array.isArray(data.familyStudents) ? data.familyStudents : []));
         localStorage.setItem('aj_progress', JSON.stringify(prog));
         localStorage.setItem('aj_missions_done', String(aluno.missoes_concluidas || 0));
         localStorage.setItem('aj_plan', fam.status_assinatura || 'FREE');
@@ -1088,6 +1089,7 @@
       }
 
       localStorage.setItem('aj_family_config', JSON.stringify(familyData));
+      localStorage.setItem('aj_family_students', JSON.stringify(familyData.studentId ? [{ id: familyData.studentId, nome: familyData.childName, serie_nome: familyData.childGrade }] : []));
       localStorage.setItem('aj_progress', JSON.stringify({}));
       localStorage.setItem('aj_subject_modules', JSON.stringify({}));
       localStorage.setItem('aj_missions_done', '0');
