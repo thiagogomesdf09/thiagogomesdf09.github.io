@@ -15,6 +15,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .aj-ambient-bg {
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.10) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.06) 0%, transparent 45%),
+        radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+    }
+    .dark .aj-ambient-bg {
+      background-color: #060b16;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08) 0%, transparent 48%),
+        radial-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+    }
     .chip-selected-good {
       background: #10b981 !important;
       color: white !important;
@@ -27,10 +45,11 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-200">
+<body class="aj-ambient-bg text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-200">
 
   <!-- Header -->
-  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-0 z-50 px-4 sm:px-6 py-3.5 flex items-center justify-between shadow-sm">
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-0 z-50 px-4 sm:px-6 lg:px-8 py-3.5 shadow-sm">
+    <div class="max-w-6xl mx-auto w-full flex items-center justify-between">
     <div class="flex items-center space-x-3">
       <a href="index.html" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-extrabold text-white text-lg shadow-md">
         AJ
@@ -49,10 +68,11 @@
         <span id="themeIcon">☀️</span>
       </button>
     </div>
+    </div>
   </header>
 
   <!-- Main Wizard Container -->
-  <main class="max-w-3xl mx-auto w-full px-4 sm:px-6 py-8 flex-grow">
+  <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex-grow">
 
     <!-- Banner de Retorno de Pagamento (Fluxo Pagamento -> Raio-X) -->
     <div id="guestPaymentBanner" class="hidden mb-6 p-4 sm:p-5 rounded-2xl border text-sm font-semibold space-y-3">
@@ -74,8 +94,11 @@
       </div>
     </div>
 
-    <!-- Barra de Progresso do Cadastro -->
-    <div class="mb-8">
+    <!-- Grid 2 Colunas no Desktop: Etapas à esquerda + Resumo Vivo à direita -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-8 space-y-6">
+        <!-- Barra de Progresso do Cadastro -->
+        <div class="mb-2">
       <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-500 dark:text-slate-400 mb-2">
         <span id="stepTitleLabel">Etapa 1 de 4: Responsável & Pacto</span>
         <span id="stepPercentLabel">25%</span>
@@ -390,6 +413,18 @@
         </button>
       </div>
     </section>
+      </div>
+
+      <!-- Painel Lateral de Resumo Vivo (Desktop: coluna direita fixa) -->
+      <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-24">
+        <div id="onboardingLiveSummary" class="bg-white dark:bg-slate-900/90 p-5 sm:p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4"></div>
+        <div class="p-5 rounded-3xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-2 text-xs text-slate-700 dark:text-slate-300">
+          <div class="font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400">🔒 Segurança & LGPD</div>
+          <p class="leading-relaxed">O aparelho do aluno é pareado por um <strong>código temporário de 15 minutos</strong>, sem compartilhar sua senha ou dados financeiros.</p>
+          <p class="leading-relaxed text-slate-500 dark:text-slate-400">Você pode alterar matérias, tema favorito e incluir até 2 filhos a qualquer momento no Painel dos Pais.</p>
+        </div>
+      </aside>
+    </div>
 
   </main>
 
@@ -1144,8 +1179,66 @@
       alert(`Código ${code} copiado! Basta digitar no celular do aluno.`);
     }
 
+    function updateOnboardingLiveSummary() {
+      const box = document.getElementById('onboardingLiveSummary');
+      if (!box) return;
+      const parentName = (document.getElementById('parentName')?.value || '').trim();
+      const parentWa = (document.getElementById('parentWhatsapp')?.value || '').trim();
+      const pactGoal = document.getElementById('pactGoal')?.value || '5';
+      const pactReward = (document.getElementById('pactReward')?.value || '').trim();
+      const childName = (document.getElementById('childName')?.value || '').trim();
+      const gradeSel = document.getElementById('childGrade');
+      const gradeLabel = gradeSel && gradeSel.selectedIndex >= 0 ? gradeSel.options[gradeSel.selectedIndex].text : '1ª Série';
+      const school = (document.getElementById('childSchool')?.value || '').trim();
+      const material = (document.getElementById('childMaterial')?.value || 'SAS Educação').trim();
+      const favTheme = (document.getElementById('childFavoriteTheme')?.value || '').trim();
+      const checkedCount = document.querySelectorAll('#subjectCheckboxes input[type="checkbox"]:checked').length;
+      const filesCount = Array.isArray(uploadedFiles) ? uploadedFiles.length : 0;
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+          <span class="text-xs font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">📋 Resumo do Plano</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">Ao vivo</span>
+        </div>
+        <div class="space-y-3 text-xs">
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 space-y-1">
+            <div class="font-bold text-slate-500 dark:text-slate-400">👨‍👧 Responsável & Pacto</div>
+            <div class="font-extrabold text-slate-900 dark:text-white">${escapeHtml(parentName || 'A preencher na Etapa 1')}</div>
+            <div class="text-slate-600 dark:text-slate-300">${parentWa ? escapeHtml(parentWa) + ' • ' : ''}Meta: ${escapeHtml(pactGoal)} missões/sem${pactReward ? ' → ' + escapeHtml(pactReward) : ''}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 space-y-1">
+            <div class="font-bold text-slate-500 dark:text-slate-400">🎓 Perfil do Estudante</div>
+            <div class="font-extrabold text-slate-900 dark:text-white">${escapeHtml(childName || 'A preencher na Etapa 2')}</div>
+            <div class="text-slate-600 dark:text-slate-300">${escapeHtml(gradeLabel)} • ${escapeHtml(material)}</div>
+            ${school ? `<div class="text-slate-500 dark:text-slate-400">🏫 ${escapeHtml(school)}</div>` : ''}
+            ${favTheme ? `<div class="text-indigo-600 dark:text-indigo-400 font-bold">🎮 Analogias: ${escapeHtml(favTheme)}</div>` : ''}
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60">
+              <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Matérias</div>
+              <div class="text-sm font-black text-blue-600 dark:text-blue-400 mt-0.5">${checkedCount} ativas</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60">
+              <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">UDs / PDFs</div>
+              <div class="text-sm font-black text-emerald-600 dark:text-emerald-400 mt-0.5">${filesCount} anexado(s)</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     // Inicializa os chips e matérias condizentes com a série ao abrir a tela
     onGradeChange();
+    updateOnboardingLiveSummary();
+    document.addEventListener('input', (e) => {
+      if (e.target && e.target.closest('main')) updateOnboardingLiveSummary();
+    });
+    document.addEventListener('change', (e) => {
+      if (e.target && e.target.closest('main')) updateOnboardingLiveSummary();
+    });
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest('main')) setTimeout(updateOnboardingLiveSummary, 20);
+    });
 
     // Verifica se retornou do checkout do Mercado Pago
     (function initGuestCheckoutReturn() {

@@ -17,10 +17,22 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .dark .gradient-hero {
-      background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.15) 0%, rgba(15, 23, 42, 0) 70%), #0b0f19;
+      background-color: #060b16;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.18) 0%, rgba(15, 23, 42, 0) 55%),
+        radial-gradient(circle at 12% 35%, rgba(37, 99, 235, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 88% 65%, rgba(99, 102, 241, 0.11) 0%, transparent 42%),
+        radial-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
     }
     .gradient-hero {
-      background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.1) 0%, rgba(248, 250, 252, 0) 70%), #f8fafc;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.12) 0%, rgba(248, 250, 252, 0) 55%),
+        radial-gradient(circle at 12% 35%, rgba(37, 99, 235, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 88% 65%, rgba(99, 102, 241, 0.07) 0%, transparent 42%),
+        radial-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
     }
     .dark .card-border {
       border: 1px solid rgba(255, 255, 255, 0.08);

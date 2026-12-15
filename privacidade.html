@@ -7,18 +7,39 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = { darkMode: 'class' }</script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <style>body { font-family: 'Inter', sans-serif; }</style>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .aj-ambient-bg {
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.10) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.09) 0%, transparent 42%),
+        radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 26px 26px;
+    }
+    .dark .aj-ambient-bg {
+      background-color: #060b16;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.14) 0%, transparent 45%),
+        radial-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 26px 26px;
+    }
+  </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between">
-  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 px-6 py-4 flex items-center justify-between">
-    <a href="index.html" class="flex items-center space-x-2.5">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-extrabold text-white">AJ</div>
-      <span class="font-extrabold text-lg">Aprende<span class="text-blue-600 dark:text-blue-400">Junto</span></span>
-    </a>
-    <a href="index.html" class="text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline">&larr; Voltar ao início</a>
+<body class="aj-ambient-bg text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between">
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-6 py-4">
+    <div class="max-w-4xl mx-auto flex items-center justify-between">
+      <a href="index.html" class="flex items-center space-x-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-extrabold text-white">AJ</div>
+        <span class="font-extrabold text-lg">Aprende<span class="text-blue-600 dark:text-blue-400">Junto</span></span>
+      </a>
+      <a href="index.html" class="text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline">&larr; Voltar ao início</a>
+    </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-6 py-12 space-y-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-10">
+    <div class="bg-white/90 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-sm space-y-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
     <div>
       <span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold uppercase">LGPD • Proteção a Menores</span>
       <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mt-3">Política de Privacidade</h1>
@@ -48,6 +69,7 @@
       <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">4. Direitos do Titular e Exclusão</h2>
       <p>O responsável pode solicitar a visualização, correção ou exclusão completa dos dados do aluno a qualquer momento pelo e-mail <a href="mailto:aprendejuntox@gmail.com" class="text-blue-600 dark:text-blue-400 underline">aprendejuntox@gmail.com</a>.</p>
     </section>
+    </div>
   </main>
 
   <footer class="border-t border-slate-200 dark:border-slate-800 py-6 px-6 text-center text-xs text-slate-500">

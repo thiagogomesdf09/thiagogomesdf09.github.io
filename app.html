@@ -15,6 +15,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .aj-ambient-bg {
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.10) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.06) 0%, transparent 45%),
+        radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+    }
+    .dark .aj-ambient-bg {
+      background-color: #060b16;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08) 0%, transparent 48%),
+        radial-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+    }
     
     /* Trilha estilo Duolingo */
     .duo-path {
@@ -83,10 +101,11 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-200">
+<body class="aj-ambient-bg text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-200">
 
   <!-- Header / Barra de Navegação -->
-  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-0 z-50 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-0 z-50 px-4 sm:px-6 lg:px-8 py-3.5 shadow-sm">
+    <div class="max-w-7xl mx-auto w-full flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center space-x-3">
       <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-extrabold text-white text-lg shadow-md shadow-blue-500/20">
         AJ
@@ -126,10 +145,11 @@
         <span id="themeIcon">☀️</span>
       </button>
     </div>
+    </div>
   </header>
 
   <!-- Conteúdo Principal -->
-  <main class="max-w-4xl mx-auto w-full px-4 sm:px-6 py-8 flex-grow">
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex-grow">
 
     <!-- Banner de Modo Demonstração (sem cadastro) -->
     <div id="demoModeBanner" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -183,68 +203,80 @@
         </div>
       </div>
 
-      <!-- Chama da Agenda Inteligente (visível no Plano Gratuito) -->
-      <div id="agendaTrilhaTeaser" class="p-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-blue-50 to-purple-50 dark:from-indigo-950/50 dark:via-blue-950/40 dark:to-purple-950/40 border border-indigo-200 dark:border-indigo-700/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-        <div class="flex items-start sm:items-center gap-3">
-          <span class="text-2xl">📅</span>
-          <div>
-            <div class="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Novidade do Plano Família Pro 👑</div>
-            <div class="text-sm font-bold text-slate-800 dark:text-slate-100">
-              Quer que a IA leia o PDF da escola e monte o cronograma de <strong>Hoje, Semana e Mês</strong> sem esquecer nenhuma prova?
+      <!-- Layout 2 colunas no Desktop (Trilha principal + Painel Lateral de Contexto) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8 space-y-6">
+          <!-- Chama da Agenda Inteligente (visível no Plano Gratuito) -->
+          <div id="agendaTrilhaTeaser" class="p-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-blue-50 to-purple-50 dark:from-indigo-950/50 dark:via-blue-950/40 dark:to-purple-950/40 border border-indigo-200 dark:border-indigo-700/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-start sm:items-center gap-3">
+              <span class="text-2xl">📅</span>
+              <div>
+                <div class="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Novidade do Plano Família Pro 👑</div>
+                <div class="text-sm font-bold text-slate-800 dark:text-slate-100">
+                  Quer que a IA leia o PDF da escola e monte o cronograma de <strong>Hoje, Semana e Mês</strong> sem esquecer nenhuma prova?
+                </div>
+              </div>
+            </div>
+            <button onclick="switchMainTab('agenda')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow transition whitespace-nowrap self-start sm:self-center">
+              Ver Agenda Inteligente &rarr;
+            </button>
+          </div>
+
+          <!-- Banner de Alerta da Próxima Prova (UD do Colégio Militar) -->
+          <div id="subjectBanner" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-6 rounded-2xl shadow-lg relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+              <div>
+                <span id="bannerBadge" class="inline-block px-3 py-1 rounded-md text-xs font-black uppercase tracking-wider bg-white/20 text-white mb-2">
+                  MISSÃO URGENTE • PROF. SHEILA FRANCO & RONALDO
+                </span>
+                <h3 class="text-2xl font-extrabold text-white" id="bannerTitle">Recuperação Final: Química 1 & 2</h3>
+                <p class="text-sm text-blue-100 mt-1" id="bannerDesc">Livros: Estequiometria (Caps 1 a 4) e Ligações Químicas • Prova em 07/12</p>
+                <div id="customMaterialBadge" class="hidden mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/30 border border-emerald-300/40 text-xs font-bold text-emerald-100">
+                  <span>📎</span>
+                  <span id="customMaterialText"></span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <button onclick="openQuickUpload()" class="px-4 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-xs sm:text-sm transition">
+                  📤 Anexar UD/PDF
+                </button>
+                <button onclick="openCurrentStation()" class="px-6 py-3.5 rounded-xl bg-white text-blue-700 font-extrabold text-sm shadow-md hover:bg-blue-50 transition">
+                  Continuar Trilha ▶
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- O MAPA DA TRILHA ESTILO DUOLINGO (RENDERIZADO DINAMICAMENTE) -->
+          <div class="bg-white dark:bg-slate-900/85 p-8 sm:p-10 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative">
+            <div class="text-center mb-8">
+              <span class="text-xs font-extrabold uppercase tracking-widest text-blue-600 dark:text-blue-400">Trilha de Aprendizagem</span>
+              <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1" id="trilhaHeader">Módulo 1: Cálculos Químicos e Estequiometria</h3>
+              <div id="moduleSwitcherPills" class="flex items-center justify-center flex-wrap gap-2 mt-3"></div>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">Toque na estação pulsante abaixo para começar</p>
+            </div>
+
+            <div class="duo-path" id="duoPathContainer">
+              <!-- Preenchido via JS por renderTrail() -->
+            </div>
+
+            <!-- Banner de Conclusão e Avanço para Próximo Módulo -->
+            <div id="moduleAdvanceBanner" class="hidden mt-8 max-w-xl mx-auto p-5 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-blue-500/10 to-indigo-500/15 border-2 border-emerald-400/50 text-center space-y-3"></div>
+
+            <div class="mt-8 text-center">
+              <button onclick="resetProgress()" class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 underline transition">
+                ↺ Reiniciar esta matéria para a Estação 1
+              </button>
             </div>
           </div>
         </div>
-        <button onclick="switchMainTab('agenda')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow transition whitespace-nowrap self-start sm:self-center">
-          Ver Agenda Inteligente &rarr;
-        </button>
-      </div>
 
-      <!-- Banner de Alerta da Próxima Prova (UD do Colégio Militar) -->
-      <div id="subjectBanner" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-6 rounded-2xl shadow-lg relative overflow-hidden">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
-          <div>
-            <span id="bannerBadge" class="inline-block px-3 py-1 rounded-md text-xs font-black uppercase tracking-wider bg-white/20 text-white mb-2">
-              MISSÃO URGENTE • PROF. SHEILA FRANCO & RONALDO
-            </span>
-            <h3 class="text-2xl font-extrabold text-white" id="bannerTitle">Recuperação Final: Química 1 & 2</h3>
-            <p class="text-sm text-blue-100 mt-1" id="bannerDesc">Livros: Estequiometria (Caps 1 a 4) e Ligações Químicas • Prova em 07/12</p>
-            <div id="customMaterialBadge" class="hidden mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/30 border border-emerald-300/40 text-xs font-bold text-emerald-100">
-              <span>📎</span>
-              <span id="customMaterialText"></span>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <button onclick="openQuickUpload()" class="px-4 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-xs sm:text-sm transition">
-              📤 Anexar UD/PDF
-            </button>
-            <button onclick="openCurrentStation()" class="px-6 py-3.5 rounded-xl bg-white text-blue-700 font-extrabold text-sm shadow-md hover:bg-blue-50 transition">
-              Continuar Trilha ▶
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- O MAPA DA TRILHA ESTILO DUOLINGO (RENDERIZADO DINAMICAMENTE) -->
-      <div class="bg-white dark:bg-slate-900/80 p-8 sm:p-10 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative">
-        <div class="text-center mb-8">
-          <span class="text-xs font-extrabold uppercase tracking-widest text-blue-600 dark:text-blue-400">Trilha de Aprendizagem</span>
-          <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1" id="trilhaHeader">Módulo 1: Cálculos Químicos e Estequiometria</h3>
-          <div id="moduleSwitcherPills" class="flex items-center justify-center flex-wrap gap-2 mt-3"></div>
-          <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">Toque na estação pulsante abaixo para começar</p>
-        </div>
-
-        <div class="duo-path" id="duoPathContainer">
-          <!-- Preenchido via JS por renderTrail() -->
-        </div>
-
-        <!-- Banner de Conclusão e Avanço para Próximo Módulo -->
-        <div id="moduleAdvanceBanner" class="hidden mt-8 max-w-xl mx-auto p-5 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-blue-500/10 to-indigo-500/15 border-2 border-emerald-400/50 text-center space-y-3"></div>
-
-        <div class="mt-8 text-center">
-          <button onclick="resetProgress()" class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 underline transition">
-            ↺ Reiniciar esta matéria para a Estação 1
-          </button>
-        </div>
+        <!-- Painel Lateral de Contexto (Desktop: coluna direita fixa; Mobile: abaixo da Trilha) -->
+        <aside id="trailSidePanel" class="lg:col-span-4 space-y-4 lg:sticky lg:top-24">
+          <div id="trailSideMission" class="bg-white dark:bg-slate-900/90 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3"></div>
+          <div id="trailSideExams" class="bg-white dark:bg-slate-900/90 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3"></div>
+          <div id="trailSideStatus" class="bg-white dark:bg-slate-900/90 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3"></div>
+        </aside>
       </div>
 
     </section>
@@ -2323,6 +2355,115 @@
           advanceBanner.classList.add('hidden');
         }
       }
+      renderTrailSidebar();
+    }
+
+    function renderTrailSidebar() {
+      const missionBox = document.getElementById('trailSideMission');
+      const examsBox = document.getElementById('trailSideExams');
+      const statusBox = document.getElementById('trailSideStatus');
+      if (!missionBox || !examsBox || !statusBox) return;
+
+      const meta = typeof getSubjectMeta === 'function' ? getSubjectMeta(currentSubject) : { label: currentSubject };
+      const st = ensureModule1Snapshot(currentSubject);
+      const viewMod = st.viewingModule || st.currentModule || 1;
+      const level = getEffectiveTrailLevel(currentSubject);
+      const effectiveData = getEffectiveSubjectData(currentSubject);
+      const nodes = effectiveData.nodes || [];
+      const doneCount = Math.min(5, Math.max(0, level - 1));
+      const pct = Math.round((doneCount / 5) * 100);
+      const activeIdx = Math.min(4, Math.max(0, level - 1));
+      const activeStationLabel = level > 5 ? 'Módulo concluído! 🏆' : (nodes[activeIdx] || 'Estação atual').replace(' (Clique aqui!)', '');
+
+      missionBox.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">🎯 Foco de Hoje</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">Mód. ${viewMod}</span>
+        </div>
+        <div>
+          <div class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(meta.label)}</div>
+          <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${doneCount}/5 estações • ${escapeHtml(activeStationLabel)}</div>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 transition-all duration-300" style="width:${pct}%"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="openCurrentStation()" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow-sm transition">
+            ▶ Estudar Agora
+          </button>
+          <button type="button" onclick="switchMainTab('flashcards')" class="px-3 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900/40 dark:hover:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 text-xs font-extrabold transition">
+            ⚡ Flashcards
+          </button>
+        </div>
+      `;
+
+      const todayIso = typeof formatLocalISO === 'function' ? formatLocalISO(new Date()) : new Date().toISOString().slice(0, 10);
+      const rawExams = (typeof agendaState !== 'undefined' && Array.isArray(agendaState.exams)) ? agendaState.exams : [];
+      const upcoming = rawExams
+        .filter(ex => ex && ex.date && ex.date >= todayIso)
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+        .slice(0, 3);
+
+      examsBox.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">📅 Próximas Provas</span>
+          <button type="button" onclick="switchMainTab('agenda')" class="text-[11px] font-extrabold text-blue-600 dark:text-blue-400 hover:underline">Ver Agenda &rarr;</button>
+        </div>
+        ${upcoming.length ? `<div class="space-y-2">${upcoming.map(ex => {
+          const exMeta = typeof getSubjectMeta === 'function' ? getSubjectMeta(ex.subjectId || ex.subject || '') : { label: ex.subjectId || 'Prova' };
+          const parts = String(ex.date).split('-');
+          const brDate = parts.length === 3 ? `${parts[2]}/${parts[1]}` : ex.date;
+          const badgeCls = ex.urgency === 'urgente'
+            ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300'
+            : 'bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300';
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(ex.title || 'Avaliação')}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(exMeta.label || '')}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-black shrink-0 ${badgeCls}">${escapeHtml(brDate)}</span>
+            </div>
+          `;
+        }).join('')}</div>` : `
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Nenhuma prova futura lançada ainda. Suba o PDF da escola ou adicione na Agenda.</p>
+          <button type="button" onclick="switchMainTab('agenda')" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition">
+            + Cadastrar Prova / PDF
+          </button>
+        `}
+      `;
+
+      const plan = typeof getFamilyPlan === 'function' ? getFamilyPlan() : 'FREE';
+      const quota = typeof getQuotaState === 'function' ? getQuotaState() : { used: 0 };
+      const limit = typeof DAILY_FREE_LIMIT !== 'undefined' ? DAILY_FREE_LIMIT : 5;
+      const remaining = Math.max(0, limit - (quota.used || 0));
+      const pactGoal = parseInt(familyConfig.pactGoal || '5', 10);
+      const missionsDone = parseInt(localStorage.getItem('aj_missions_done') || '0', 10);
+      const favTheme = (familyConfig.favoriteTheme || '').trim();
+
+      statusBox.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">🏆 Ritmo & IA Hoje</span>
+          <button type="button" onclick="switchMainTab('diagnostico')" class="text-[11px] font-extrabold text-blue-600 dark:text-blue-400 hover:underline">Raio-X &rarr;</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-center">
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70">
+            <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Pacto Semana</div>
+            <div class="text-sm font-black text-emerald-600 dark:text-emerald-400 mt-0.5">${missionsDone}/${pactGoal} missões</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70">
+            <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Ajudas IA Hoje</div>
+            <div class="text-sm font-black text-indigo-600 dark:text-indigo-400 mt-0.5">${plan === 'PRO' ? '👑 Ilimitado' : `${remaining}/${limit} grátis`}</div>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/60 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] font-black uppercase text-indigo-600 dark:text-indigo-400">⚡ Tema das Analogias</div>
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(favTheme || 'Padrão (personalize nos Pais)')}</div>
+          </div>
+          <button type="button" onclick="switchMainTab('pai')" class="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0">Ajustar</button>
+        </div>
+      `;
     }
 
     function openCurrentStation() {
@@ -4247,6 +4388,7 @@ Questão atual da estação: ${stData.q}`;
       }
       if (typeof renderAgenda === 'function') renderAgenda();
       if (typeof renderBoletim === 'function') renderBoletim();
+      if (typeof renderTrailSidebar === 'function') renderTrailSidebar();
     }
 
     function updatePactUI() {
@@ -4348,6 +4490,7 @@ Questão atual da estação: ${stData.q}`;
         syncStudentToCloud({ cronograma_agenda: agendaState });
       }
       renderAgenda();
+      if (typeof renderTrailSidebar === 'function') renderTrailSidebar();
     }
 
     function changeAgendaMonth(delta) {
@@ -4436,6 +4579,7 @@ Questão atual da estação: ${stData.q}`;
           : 'px-4 py-2 rounded-lg text-slate-700 dark:text-slate-300 transition';
       });
       renderAgenda();
+      if (typeof renderTrailSidebar === 'function') renderTrailSidebar();
     }
 
     function getSubjectMeta(subjId) {
