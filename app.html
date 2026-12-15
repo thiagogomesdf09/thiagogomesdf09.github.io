@@ -292,6 +292,16 @@
 
       <!-- Palco Estilo Reels -->
       <div id="fcStageWrapper" class="bg-white dark:bg-slate-900 p-5 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
+        <div id="fcFullscreenTopBar" class="hidden flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="toggleFlashcardsFullscreen(false)" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white transition shadow-sm flex items-center gap-1.5">
+            <span>⬅️</span>
+            <span>Voltar / Sair do Modo Foco</span>
+          </button>
+          <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 hidden sm:inline">🎯 Modo Foco Ativo • Pressione Esc para sair</span>
+          <button type="button" onclick="toggleFlashcardsFullscreen(false)" aria-label="Fechar Modo Foco" class="w-9 h-9 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-extrabold text-sm transition flex items-center justify-center" title="Sair do Modo Foco (Esc)">
+            ✕
+          </button>
+        </div>
         <div class="flex items-center justify-between text-xs font-extrabold text-slate-500 dark:text-slate-400">
           <span id="fcCounterLabel">Card 1 de 1</span>
           <span id="fcStatsLabel" class="text-emerald-600 dark:text-emerald-400">0 dominados • 0 para revisar</span>
@@ -6380,17 +6390,22 @@ Questão atual da estação: ${stData.q}`;
       nextFlashcard();
     }
 
-    function toggleFlashcardsFullscreen() {
+    function toggleFlashcardsFullscreen(forceState) {
       const wrap = document.getElementById('fcStageWrapper');
       const btn = document.getElementById('btnFcFullscreen');
+      const topBar = document.getElementById('fcFullscreenTopBar');
       if (!wrap) return;
-      fcFullscreen = !fcFullscreen;
+      fcFullscreen = typeof forceState === 'boolean' ? forceState : !fcFullscreen;
       if (fcFullscreen) {
-        wrap.className = 'fixed inset-0 z-50 bg-slate-100 dark:bg-slate-950 p-5 sm:p-10 flex flex-col justify-center gap-5 overflow-y-auto';
+        wrap.className = 'fixed inset-0 z-50 bg-slate-100 dark:bg-slate-950 p-4 sm:p-8 flex flex-col gap-5 overflow-y-auto';
+        if (topBar) topBar.classList.remove('hidden');
         if (btn) btn.textContent = '✕ Sair Foco';
+        document.body.style.overflow = 'hidden';
       } else {
         wrap.className = 'bg-white dark:bg-slate-900 p-5 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg space-y-5';
+        if (topBar) topBar.classList.add('hidden');
         if (btn) btn.textContent = '⛶ Foco';
+        document.body.style.overflow = '';
       }
     }
 
@@ -6523,6 +6538,9 @@ Questão atual da estação: ${stData.q}`;
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault();
         prevFlashcard();
+      } else if (e.key === 'Escape' && fcFullscreen) {
+        e.preventDefault();
+        toggleFlashcardsFullscreen(false);
       }
     });
 
