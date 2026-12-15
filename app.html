@@ -827,13 +827,14 @@
           <div class="flex flex-wrap items-center gap-3">
             <div>
               <label class="block text-[11px] font-bold text-slate-500 uppercase">Média p/ Passar</label>
-              <input id="passingAverageInput" type="number" step="0.5" min="1" max="100" value="7.0" onchange="updatePassingConfig()" class="w-24 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-extrabold text-slate-900 dark:text-white">
+              <input id="passingAverageInput" type="number" step="0.1" min="1" max="100" value="7.0" onchange="updatePassingConfig()" class="w-24 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-extrabold text-slate-900 dark:text-white">
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-500 uppercase">Etapas da Escola</label>
               <select id="periodTypeInput" onchange="updatePassingConfig()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white">
                 <option value="bimestre">4 Bimestres</option>
                 <option value="trimestre">3 Trimestres / UDs</option>
+                <option value="semestre">2 Semestres</option>
               </select>
             </div>
             <label class="cursor-pointer mt-4 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow transition flex items-center gap-1.5">
@@ -1422,7 +1423,7 @@
       };
 
       const controller = new AbortController();
-      const tId = setTimeout(() => controller.abort(), timeoutMs);
+      const tId = setTimeout(() => controller.abort(new Error('Tempo limite da IA excedido.')), timeoutMs);
       try {
         const res = await fetch(EDGE_GEMINI_URL, {
           method: 'POST',
@@ -1456,6 +1457,11 @@
           throw new Error(errMsg);
         }
         return data;
+      } catch (err) {
+        if (err && (err.name === 'AbortError' || String(err.message || err).toLowerCase().includes('aborted') || String(err).includes('Tempo limite'))) {
+          throw new Error('A leitura demorou mais que o esperado (tempo limite atingido). Tente novamente ou envie uma imagem mais leve.');
+        }
+        throw err;
       } finally {
         clearTimeout(tId);
       }
@@ -4716,24 +4722,25 @@ Questão atual da estação: ${stData.q}`;
 
     function guessSubjectIdFromText(text) {
       const t = normalizeAgendaText(text);
-      for (const item of ALL_SUBJECTS_CATALOG) {
-        const clean = normalizeAgendaText(item.label.replace(/^[^\wÀ-ÿ]+\s*/, ''));
-        if ((clean && t.includes(clean)) || (item.id && new RegExp(`\\b${item.id}\\b`).test(t))) {
-          return item.id;
-        }
-      }
+      if (t.includes('educacao fisica') || t.includes('ed fisica') || t.includes('educ fisica')) return 'edf';
+      if (t.includes('lingua portuguesa') || t.includes('portug') || t.includes('gramat') || t.includes('literat')) return 'por';
+      if (t.includes('filosof') || t.includes('sociol')) return 'soc';
+      if (t.includes('arte')) return 'art';
+      if (t.includes('ingl')) return 'ing';
+      if (t.includes('redac')) return 'red';
       if (t.includes('matem') || t.includes('algebr') || t.includes('geometr')) return 'mat';
-      if (t.includes('portug') || t.includes('gramat') || t.includes('literat')) return 'por';
       if (t.includes('quimi')) return 'qui';
       if (t.includes('fisic')) return 'fis';
       if (t.includes('biolo')) return 'bio';
       if (t.includes('cienc')) return 'cie';
       if (t.includes('histo')) return 'his';
       if (t.includes('geogr')) return 'geo';
-      if (t.includes('ingl')) return 'ing';
-      if (t.includes('redac')) return 'red';
-      if (t.includes('arte')) return 'art';
-      if (t.includes('sociol') || t.includes('filosof')) return 'soc';
+      for (const item of ALL_SUBJECTS_CATALOG) {
+        const clean = normalizeAgendaText(item.label.replace(/^[^\wÀ-ÿ]+\s*/, ''));
+        if ((clean && t.includes(clean)) || (item.id && new RegExp(`\\b${item.id}\\b`).test(t))) {
+          return item.id;
+        }
+      }
       return (activeSubjects && activeSubjects[0]) || 'mat';
     }
 
@@ -5364,11 +5371,28 @@ Questão atual da estação: ${stData.q}`;
       renderAgenda();
     }
 
+    function getBoletimPeriodMeta(periodType) {
+      if (periodType === 'semestre') return { type: 'semestre', totalPeriods: 2, label: 'Sem' };
+      if (periodType === 'trimestre') return { type: 'trimestre', totalPeriods: 3, label: 'Tri/UD' };
+      return { type: 'bimestre', totalPeriods: 4, label: 'Bim' };
+    }
+
+    function getBoletimSubjectsList() {
+      const base = (activeSubjects && activeSubjects.length) ? [...activeSubjects] : ['mat', 'por', 'qui'];
+      const extras = Object.keys((gradesState && gradesState.grades) || {}).filter(id =>
+        !base.includes(id) &&
+        ALL_SUBJECTS_CATALOG.some(c => c.id === id) &&
+        Array.isArray(gradesState.grades[id]) &&
+        gradesState.grades[id].some(v => typeof v === 'number' && !isNaN(v))
+      );
+      return [...base, ...extras];
+    }
+
     function updatePassingConfig() {
       const avgVal = parseFloat(document.getElementById('passingAverageInput').value);
       const pType = document.getElementById('periodTypeInput').value;
       gradesState.passingAverage = (!isNaN(avgVal) && avgVal > 0) ? avgVal : 7.0;
-      gradesState.periodType = pType === 'trimestre' ? 'trimestre' : 'bimestre';
+      gradesState.periodType = getBoletimPeriodMeta(pType).type;
       saveGradesState();
     }
 
@@ -5380,7 +5404,7 @@ Questão atual da estação: ${stData.q}`;
     }
 
     function getSubjectAverage(subjId) {
-      const totalPeriods = gradesState.periodType === 'trimestre' ? 3 : 4;
+      const { totalPeriods } = getBoletimPeriodMeta(gradesState.periodType);
       const arr = (gradesState.grades && gradesState.grades[subjId]) || [];
       const filled = arr.slice(0, totalPeriods).filter(v => typeof v === 'number' && !isNaN(v));
       if (!filled.length) return { avg: null, filledCount: 0, totalPeriods, sum: 0 };
@@ -5413,7 +5437,7 @@ Questão atual da estação: ${stData.q}`;
         return;
       }
       statusBox.classList.remove('hidden');
-      statusBox.innerHTML = `⏳ Lendo boletim <strong>${escapeAgendaHtml(file.name)}</strong> com IA...`;
+      statusBox.innerHTML = `⏳ Lendo boletim <strong>${escapeAgendaHtml(file.name)}</strong> com IA (pode levar até 30s)...`;
 
       try {
         const base64 = await new Promise((resolve, reject) => {
@@ -5423,26 +5447,46 @@ Questão atual da estação: ${stData.q}`;
           reader.readAsDataURL(file);
         });
         const data = await callSecureGeminiEdge('boletim_parse', {
-          userText: 'Extraia as matérias e notas deste boletim em JSON.',
+          userText: 'Extraia periodType, passingAverage e todas as matérias com notas por etapa deste boletim em JSON.',
           photoBase64: base64,
           photoMime: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
-          timeoutMs: 28000
+          timeoutMs: 60000
         });
-        const parsed = JSON.parse((data.reply || '').replace(/```json|```/g, '').trim());
-        if (!Array.isArray(parsed) || !parsed.length) {
+        const rawJson = (data.reply || '').replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(rawJson);
+        const rows = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.subjects) ? parsed.subjects : []);
+        if (!rows.length) {
           statusBox.innerHTML = '⚠️ Não foi possível identificar notas claras no arquivo. Tente uma foto mais nítida ou preencha manualmente.';
           return;
         }
-        let count = 0;
-        parsed.forEach(row => {
-          const subjId = guessSubjectIdFromText(row.subject);
-          if (Array.isArray(row.grades)) {
-            gradesState.grades[subjId] = row.grades.map(g => (typeof g === 'number' && !isNaN(g)) ? g : null);
-            count++;
+        if (!Array.isArray(parsed)) {
+          if (parsed.periodType === 'semestre' || parsed.periodType === 'trimestre' || parsed.periodType === 'bimestre') {
+            gradesState.periodType = parsed.periodType;
           }
+          const detectedPass = typeof parsed.passingAverage === 'number'
+            ? parsed.passingAverage
+            : parseFloat(String(parsed.passingAverage || '').replace(',', '.'));
+          if (!isNaN(detectedPass) && detectedPass > 0 && detectedPass <= 100) {
+            gradesState.passingAverage = detectedPass;
+          }
+        }
+        let count = 0;
+        rows.forEach(row => {
+          if (!row || !row.subject || !Array.isArray(row.grades)) return;
+          const subjId = guessSubjectIdFromText(row.subject);
+          gradesState.grades[subjId] = row.grades.slice(0, 4).map(g => {
+            if (typeof g === 'number' && !isNaN(g)) return g;
+            if (typeof g === 'string' && g.trim() && g.trim() !== '-') {
+              const n = parseFloat(g.trim().replace(',', '.'));
+              return !isNaN(n) ? n : null;
+            }
+            return null;
+          });
+          count++;
         });
         saveGradesState();
-        statusBox.innerHTML = `✅ Boletim importado! Notas de <strong>${count} matéria(s)</strong> preenchidas e sincronizadas na nuvem.`;
+        const pMeta = getBoletimPeriodMeta(gradesState.periodType);
+        statusBox.innerHTML = `✅ Boletim importado! Notas de <strong>${count} matéria(s)</strong> preenchidas (${pMeta.totalPeriods} ${pMeta.label.toLowerCase()}s, média ${gradesState.passingAverage}) e sincronizadas na nuvem.`;
       } catch (e) {
         statusBox.innerHTML = `⚠️ Erro ao ler o boletim (${escapeHtml(e.message)}). Você pode lançar as notas manualmente na tabela abaixo.`;
       } finally {
@@ -5466,15 +5510,15 @@ Questão atual da estação: ${stData.q}`;
 
       const avgInput = document.getElementById('passingAverageInput');
       const periodInput = document.getElementById('periodTypeInput');
+      const pMeta = getBoletimPeriodMeta(gradesState.periodType);
       if (avgInput) avgInput.value = gradesState.passingAverage || 7.0;
-      if (periodInput) periodInput.value = gradesState.periodType || 'bimestre';
+      if (periodInput) periodInput.value = pMeta.type;
 
       const head = document.getElementById('boletimTableHead');
       const body = document.getElementById('boletimTableBody');
       if (!head || !body) return;
 
-      const totalPeriods = gradesState.periodType === 'trimestre' ? 3 : 4;
-      const periodLabel = gradesState.periodType === 'trimestre' ? 'Tri/UD' : 'Bim';
+      const { totalPeriods, label: periodLabel } = pMeta;
       const passingAvg = gradesState.passingAverage || 7.0;
 
       let headHtml = '<th class="py-2.5 pr-3">Matéria</th>';
@@ -5484,7 +5528,7 @@ Questão atual da estação: ${stData.q}`;
       headHtml += '<th class="py-2.5 px-2 text-center">Média Atual</th><th class="py-2.5 pl-2">Situação / Meta</th>';
       head.innerHTML = headHtml;
 
-      const list = activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui'];
+      const list = getBoletimSubjectsList();
       body.innerHTML = list.map(subjId => {
         const meta = getSubjectMeta(subjId);
         const arr = (gradesState.grades && gradesState.grades[subjId]) || [];
@@ -5495,9 +5539,9 @@ Questão atual da estação: ${stData.q}`;
           const val = (typeof arr[i] === 'number' && !isNaN(arr[i])) ? arr[i] : '';
           inputsHtml += `
             <td class="py-2 px-1.5 text-center">
-              <input type="number" step="0.1" min="0" max="100" value="${val}" placeholder="-"
+              <input type="number" step="0.01" min="0" max="100" value="${val}" placeholder="-"
                 onchange="updateSubjectGrade('${subjId}', ${i}, this.value)"
-                class="w-14 sm:w-16 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-center font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+                class="w-16 sm:w-20 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-center font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
             </td>
           `;
         }
@@ -6099,7 +6143,9 @@ Questão atual da estação: ${stData.q}`;
     function buildRiskItemsSorted() {
       const passingAvg = Number(gradesState?.passingAverage) || 7.0;
       const scaleMax = passingAvg > 12 ? 100 : 10;
-      const list = activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui'];
+      const list = typeof getBoletimSubjectsList === 'function'
+        ? getBoletimSubjectsList()
+        : (activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui']);
 
       const items = list.map(subjId => {
         const meta = getSubjectMeta(subjId);
