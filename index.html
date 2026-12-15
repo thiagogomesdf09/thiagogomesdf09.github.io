@@ -87,12 +87,35 @@
       </p>
 
       <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-        <button onclick="handleTestarTrilha()" class="w-full sm:w-auto px-8 py-4 rounded-xl text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white transition shadow-xl shadow-emerald-600/30">
-          ▶ Testar Trilha Interativa &rarr;
-        </button>
-        <a href="#como-funciona" class="w-full sm:w-auto px-8 py-4 rounded-xl text-sm font-semibold card-border hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
-          Ver como funciona na prática
+        <a href="app.html?demo=1" class="w-full sm:w-auto px-8 py-4 rounded-xl text-sm font-extrabold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white transition shadow-xl shadow-blue-600/30">
+          👀 Ver Sessão Demo Sem Cadastro &rarr;
         </a>
+        <button onclick="handleTestarTrilha()" class="w-full sm:w-auto px-8 py-4 rounded-xl text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white transition shadow-xl shadow-emerald-600/30">
+          ▶ Criar Minha Trilha Grátis
+        </button>
+        <a href="#como-funciona" class="w-full sm:w-auto px-6 py-4 rounded-xl text-sm font-semibold card-border hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+          Como funciona
+        </a>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-4 font-medium">
+        ✨ A demonstração abre na hora sem precisar criar conta · 🎁 5 ajudas grátis por dia · 🛡️ Protegido pela LGPD
+      </p>
+
+      <!-- Prévia Interativa Ao Vivo na Landing Page -->
+      <div class="mt-12 max-w-4xl mx-auto text-left card-border rounded-3xl p-4 sm:p-6 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-2 text-xs font-extrabold text-slate-600 dark:text-slate-300">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span>app.aprendejunto · Lucas (1ª Série EM) &amp; Sofia (7º Ano)</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-extrabold">
+            <button type="button" onclick="setHeroPreviewTab('tutor')" id="heroTabTutor" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white transition">🤖 Tutor Socrático</button>
+            <button type="button" onclick="setHeroPreviewTab('flashcards')" id="heroTabFlashcards" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">⚡ Flashcards Reels</button>
+            <button type="button" onclick="setHeroPreviewTab('risco')" id="heroTabRisco" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">📊 Gráfico de Risco</button>
+            <button type="button" onclick="setHeroPreviewTab('pais')" id="heroTabPais" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">👨‍👧 Roteiro Pais</button>
+          </div>
+        </div>
+        <div id="heroPreviewBody" class="pt-4 text-sm text-slate-700 dark:text-slate-200"></div>
       </div>
 
       <!-- Destaques -->
@@ -112,6 +135,37 @@
         <div>
           <div class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">🎯 Simulado Prova</div>
           <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Quizzes pré-prova</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dores Reais da Rotina em Casa -->
+    <section class="py-16 px-6 max-w-6xl mx-auto border-t border-slate-200 dark:border-slate-800">
+      <div class="text-center mb-12">
+        <h2 class="text-xs uppercase font-extrabold text-amber-600 dark:text-amber-400 tracking-widest mb-2">Rotina em Casa</h2>
+        <p class="text-3xl font-extrabold text-slate-900 dark:text-white">Isso te parece familiar?</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="card-border rounded-2xl p-7">
+          <div class="text-2xl mb-3">😓</div>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-2">Você quer ajudar, mas não lembra a matéria</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Chegou do trabalho cansado e seu filho trava em Física, Química ou Análise Sintática? O app traduz o assunto e prepara você em 2 minutos.
+          </p>
+        </div>
+        <div class="card-border rounded-2xl p-7">
+          <div class="text-2xl mb-3">⚡</div>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-2">A criança trava, o clima pesa e vira tensão</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Em vez de brigas na mesa de jantar, a IA guia com paciência usando os temas favoritos do aluno — sem entregar resposta pronta.
+          </p>
+        </div>
+        <div class="card-border rounded-2xl p-7">
+          <div class="text-2xl mb-3">🗓️</div>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-2">Cada prova exige um plano diferente</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Suba o calendário e o boletim: o AprendeJunto destaca as matérias em risco e organiza a revisão antes da prova chegar.
+          </p>
         </div>
       </div>
     </section>
@@ -186,10 +240,13 @@
 
     <!-- Planos e Preços -->
     <section id="planos" class="py-20 px-6 max-w-6xl mx-auto border-t border-slate-200 dark:border-slate-800">
-      <div class="text-center mb-16">
+      <div class="text-center mb-12">
         <h2 class="text-xs uppercase font-extrabold text-blue-600 dark:text-blue-400 tracking-widest mb-2">Transparência</h2>
         <p class="text-3xl font-extrabold text-slate-900 dark:text-white">Planos simples para todas as famílias</p>
-        <p class="text-slate-500 dark:text-slate-400 text-sm mt-2">Comece sem gastar nada e faça upgrade quando quiser apoio completo.</p>
+        <p class="text-slate-500 dark:text-slate-400 text-sm mt-2">Comece grátis com 5 ajudas por dia e faça upgrade quando quiser apoio completo.</p>
+        <div class="mt-5 inline-block px-5 py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-xs sm:text-sm font-semibold text-emerald-900 dark:text-emerald-200">
+          💡 <strong>Uma única hora</strong> de aula particular custa R$ 60 a R$ 100. No <strong>Lote Fundador</strong>, o mês inteiro para até 2 filhos sai por <strong>R$ 19,90</strong>.
+        </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
@@ -308,6 +365,71 @@
             🏅 Garantir Vaga Família Fundadora Pro
           </button>
         </div>
+      </div>
+      <div class="mt-8 text-center space-y-3">
+        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+          🛡️ Garantia de 7 dias · Sem fidelidade · Pagamento seguro via Mercado Pago (Pix, Cartão ou Boleto)
+        </p>
+        <div>
+          <a href="app.html?demo=1" class="text-xs sm:text-sm font-extrabold text-blue-600 dark:text-blue-400 hover:underline">
+            Prefere ver antes? Abra uma sessão demo real sem cadastro &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="py-16 px-6 max-w-4xl mx-auto border-t border-slate-200 dark:border-slate-800">
+      <div class="text-center mb-10">
+        <h2 class="text-xs uppercase font-extrabold text-blue-600 dark:text-blue-400 tracking-widest mb-2">Dúvidas Comuns</h2>
+        <p class="text-3xl font-extrabold text-slate-900 dark:text-white">Perguntas Frequentes</p>
+      </div>
+      <div class="space-y-3">
+        <details class="card-border rounded-2xl p-5 group">
+          <summary class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white cursor-pointer flex items-center justify-between">
+            <span>Para quais séries e materiais escolares o AprendeJunto funciona?</span>
+            <span class="text-blue-500 font-black">+</span>
+          </summary>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+            Do <strong>6º ano do Fundamental II até a 3ª série do Ensino Médio</strong>, adaptado aos principais sistemas do Brasil (SAS, Poliedro, Bernoulli, Positivo, FTD, BNCC e materiais próprios — inclusive colégios militares).
+          </p>
+        </details>
+        <details class="card-border rounded-2xl p-5 group">
+          <summary class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white cursor-pointer flex items-center justify-between">
+            <span>Preciso saber a matéria para usar com meu filho?</span>
+            <span class="text-blue-500 font-black">+</span>
+          </summary>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+            Não! No Painel dos Pais o AprendeJunto entrega um roteiro prático de como conduzir sem estresse e perguntas prontas para o "Papo de Jantar", além de apontar exatamente quais matérias estão abaixo da média no Gráfico de Risco.
+          </p>
+        </details>
+        <details class="card-border rounded-2xl p-5 group">
+          <summary class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white cursor-pointer flex items-center justify-between">
+            <span>A IA entrega a resposta pronta para copiar?</span>
+            <span class="text-blue-500 font-black">+</span>
+          </summary>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+            Não. O tutor usa o método socrático: explica o passo a passo usando analogias do tema favorito do aluno (futebol, jogos, música, etc.) e faz perguntas guia até ele resolver por conta própria.
+          </p>
+        </details>
+        <details class="card-border rounded-2xl p-5 group">
+          <summary class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white cursor-pointer flex items-center justify-between">
+            <span>Posso cadastrar mais de um filho na mesma conta?</span>
+            <span class="text-blue-500 font-black">+</span>
+          </summary>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+            Sim! Você pode cadastrar <strong>até 2 filhos</strong> na mesma conta e alternar entre eles com 1 clique no topo do aplicativo, cada um com sua série, trilha, flashcards, agenda e boletim. O Plano Família Pro cobre ambos automaticamente.
+          </p>
+        </details>
+        <details class="card-border rounded-2xl p-5 group">
+          <summary class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white cursor-pointer flex items-center justify-between">
+            <span>Como funciona o cancelamento e a privacidade das fotos?</span>
+            <span class="text-blue-500 font-black">+</span>
+          </summary>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+            Sem fidelidade: você renova apenas pelo período escolhido (31 dias no Mensal ou 12 meses no Anual) ou pode pedir cancelamento e garantia em até 7 dias. As fotos enviadas são usadas apenas para ler o exercício daquela sessão, sem exposição pública de dados do aluno (LGPD).
+          </p>
+        </details>
       </div>
     </section>
 
@@ -525,6 +647,75 @@
         }
       }
     }
+
+    // Prévia interativa na Hero
+    const HERO_PREVIEW_CONTENT = {
+      tutor: `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="text-xs font-extrabold text-blue-600 dark:text-blue-400 uppercase">🤖 Exemplo • Física (Tema favorito: Futebol)</div>
+            <p class="font-bold text-slate-900 dark:text-white text-sm">"Se um ônibus freia de repente, por que você vai para frente?"</p>
+            <div class="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-xs leading-relaxed">
+              <strong>Tutor:</strong> Imagina uma bola rolando no gramado: se ninguém chutar ou o atrito parar, ela continua seguindo! Essa teimosia do corpo é a <strong>1ª Lei de Newton</strong>. Qual é o nome dela?
+            </div>
+          </div>
+          <div class="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+            <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50">
+              <strong>⚠️ Pegadinha da Prova:</strong> Inércia não é uma força empurrando o corpo — é a tendência de manter o movimento!
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50">
+              <strong>✏️ Lousa Digital + Foto:</strong> O aluno pode rabiscar a conta ou fotografar o caderno para receber orientação passo a passo.
+            </div>
+          </div>
+        </div>
+      `,
+      flashcards: `
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-gradient-to-br from-indigo-50/80 to-blue-50/40 dark:from-indigo-950/40 dark:to-slate-900 border border-indigo-200 dark:border-indigo-800/50">
+          <div class="space-y-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-black">REELS DE ESTUDO · IA</span>
+            <h4 class="font-extrabold text-base text-slate-900 dark:text-white">O aluno revisa 6 cards da prova em 3 minutos no celular</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300">Suba foto/PDF da unidade didática e a IA cria cards de Conceito, Fórmula, Mnemônico e Pegadinha — repetindo só o que ele marcou como "Não sabia".</p>
+          </div>
+          <a href="app.html?demo=1" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold whitespace-nowrap shadow transition">Testar Flashcards &rarr;</a>
+        </div>
+      `,
+      risco: `
+        <div class="space-y-2.5">
+          <div class="text-xs font-extrabold uppercase text-slate-500">Ordenado automaticamente da menor nota para a maior (Meta 7,0)</div>
+          <div class="flex items-center gap-3 text-xs"><span class="w-28 font-bold">⚡ Física</span><div class="flex-1 h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-red-500" style="width:52%"></div></div><span class="font-black text-red-500">5.2 (-1.8)</span></div>
+          <div class="flex items-center gap-3 text-xs"><span class="w-28 font-bold">🧪 Química</span><div class="flex-1 h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-amber-500" style="width:65%"></div></div><span class="font-black text-amber-500">6.5 (-0.5)</span></div>
+          <div class="flex items-center gap-3 text-xs"><span class="w-28 font-bold">📐 Matemática</span><div class="flex-1 h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-500" style="width:84%"></div></div><span class="font-black text-emerald-500">8.4 (+1.4)</span></div>
+        </div>
+      `,
+      pais: `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 space-y-1">
+            <div class="font-extrabold text-emerald-800 dark:text-emerald-300">💬 Papo de Jantar (sem cobrança)</div>
+            <p class="text-slate-700 dark:text-slate-200">"Vi que você revisou Leis de Newton hoje! Consegue me dar um exemplo de onde você vê isso no dia a dia?"</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50 space-y-1">
+            <div class="font-extrabold text-blue-800 dark:text-blue-300">👨‍👧‍👦 Até 2 filhos com 1 clique</div>
+            <p class="text-slate-700 dark:text-slate-200">Alterne entre Lucas (1ª Série EM) e Sofia (7º Ano) no topo da tela e acompanhe boletim e agenda de ambos.</p>
+          </div>
+        </div>
+      `
+    };
+
+    function setHeroPreviewTab(key) {
+      const body = document.getElementById('heroPreviewBody');
+      if (body && HERO_PREVIEW_CONTENT[key]) {
+        body.innerHTML = HERO_PREVIEW_CONTENT[key];
+      }
+      const map = { tutor: 'heroTabTutor', flashcards: 'heroTabFlashcards', risco: 'heroTabRisco', pais: 'heroTabPais' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = k === key
+          ? 'px-3 py-1.5 rounded-lg bg-blue-600 text-white transition'
+          : 'px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition';
+      });
+    }
+    setHeroPreviewTab('tutor');
 
     // Roteamento inteligente: se não fez o Raio-X, vai para onboarding.html; se já fez, vai para app.html
     function handleTestarTrilha() {

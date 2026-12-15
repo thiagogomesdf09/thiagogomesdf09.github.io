@@ -131,6 +131,18 @@
   <!-- Conteúdo Principal -->
   <main class="max-w-4xl mx-auto w-full px-4 sm:px-6 py-8 flex-grow">
 
+    <!-- Banner de Modo Demonstração (sem cadastro) -->
+    <div id="demoModeBanner" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="space-y-0.5">
+        <div class="text-[11px] font-black uppercase tracking-wider text-blue-100">👀 Demonstração Interativa Aberta (Sem Cadastro)</div>
+        <div class="text-sm font-bold">Explore Trilha, Flashcards, Raio-X com Gráfico de Risco, Agenda, Boletim e troca entre 2 filhos à vontade.</div>
+      </div>
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <a href="onboarding.html" class="px-4 py-2 rounded-xl bg-white text-blue-700 hover:bg-blue-50 text-xs font-extrabold shadow transition whitespace-nowrap">✨ Criar Conta Grátis (5/dia)</a>
+        <a href="index.html#planos" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow transition whitespace-nowrap">🏅 Ver Lote Fundador</a>
+      </div>
+    </div>
+
     <!-- ==================== ABA 1: TRILHA DE CONHECIMENTO (ESTILO DUOLINGO) ==================== -->
     <section id="tabTrilha" class="space-y-6">
 
@@ -254,6 +266,9 @@
               <span>📎 Gerar de Foto/PDF</span>
               <input type="file" id="fcFileInput" accept=".pdf,.png,.jpg,.jpeg,.webp" class="hidden" onchange="handleFlashcardFileUpload(event)">
             </label>
+            <button type="button" onclick="printFlashcardsDeck()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-extrabold text-xs sm:text-sm transition whitespace-nowrap" title="Imprimir flashcards para revisar no papel">
+              🖨️ Imprimir
+            </button>
           </div>
         </div>
 
@@ -638,11 +653,11 @@
           <div class="flex items-center gap-2">
             <h3 class="font-extrabold text-slate-900 dark:text-white text-base">💎 Assinatura da Família</h3>
             <span id="planStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-              Plano Gratuito (3 ajudas/dia)
+              Plano Gratuito (5 ajudas/dia)
             </span>
           </div>
           <p id="planQuotaDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Hoje foram usadas 0 de 3 ajudas gratuitas. Assine o Família Pro (R$ 29,90/mês) para liberar uso ilimitado!
+            Hoje foram usadas 0 de 5 ajudas gratuitas. Assine o Família Pro para liberar uso ilimitado!
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -806,6 +821,22 @@
         </div>
       </div>
 
+      <!-- Card do Roteiro dos Pais, Preparação & Tema Favorito -->
+      <div id="parentConversationGuideCard" class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-blue-200 dark:border-blue-800/40 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 uppercase">Preparação Sem Estresse</span>
+            <h3 class="font-extrabold text-slate-900 dark:text-white text-lg mt-1">🗣️ Roteiro dos Pais &amp; Papo de Jantar</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Você não precisa lembrar a matéria — use este guia rápido antes de conversar ou sentar para estudar junto.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="parentFavoriteThemeInput" type="text" maxlength="80" placeholder="Tema favorito (ex: Futebol)" class="w-44 sm:w-52 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white">
+            <button type="button" onclick="saveParentFavoriteTheme(this)" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow transition whitespace-nowrap">💾 Tema IA</button>
+          </div>
+        </div>
+        <div id="parentConversationGuideBody" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
       <!-- Card do Relatório WhatsApp Dinâmico -->
       <div class="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
@@ -879,7 +910,7 @@
         <!-- 1. MODO AJUDA DA IA (CHAT SOCRÁTICO REAL) -->
         <div id="modalModeIA" class="space-y-4">
           <div class="flex items-center justify-between text-xs px-1">
-            <span id="quotaModalBanner" class="font-bold text-slate-500 dark:text-slate-400">🎁 Plano Gratuito: 3 de 3 ajudas hoje</span>
+            <span id="quotaModalBanner" class="font-bold text-slate-500 dark:text-slate-400">🎁 Plano Gratuito: 5 de 5 ajudas hoje</span>
           </div>
 
           <div id="modalChat" class="space-y-3.5 max-h-60 overflow-y-auto p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm sm:text-base"></div>
@@ -887,7 +918,7 @@
           <!-- Paywall do Plano Gratuito -->
           <div id="paywallModalBox" class="hidden p-5 rounded-2xl bg-gradient-to-r from-indigo-600/15 to-blue-600/15 border-2 border-indigo-500/50 text-center space-y-3">
             <div class="text-2xl">🚀</div>
-            <h4 class="font-extrabold text-slate-900 dark:text-white text-base">Você atingiu o limite de 3 ajudas gratuitas de hoje!</h4>
+            <h4 class="font-extrabold text-slate-900 dark:text-white text-base">Você atingiu o limite de 5 ajudas gratuitas de hoje!</h4>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
               Peça ao seu responsável para ativar o <strong>Plano Família Pro (R$ 29,90/mês)</strong> no Painel dos Pais e liberar dúvidas ilimitadas 24h!
             </p>
@@ -957,7 +988,13 @@
 
         <!-- 2. MODO EXPLICAÇÃO DO PROFESSOR (PASSO A PASSO DA MATÉRIA) -->
         <div id="modalModeProf" class="space-y-3 hidden">
+          <div class="flex justify-end">
+            <button type="button" onclick="printModalSummary()" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 transition">
+              🖨️ Imprimir Resumo / PDF
+            </button>
+          </div>
           <div id="modalProfContent" class="p-5 rounded-2xl bg-blue-50 dark:bg-slate-800/80 border border-blue-200 dark:border-blue-900/40 text-slate-800 dark:text-slate-100 text-sm sm:text-base leading-relaxed space-y-3"></div>
+          <div id="modalProfPegadinha" class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300/70 dark:border-amber-700/60 text-xs sm:text-sm text-amber-950 dark:text-amber-200 leading-relaxed"></div>
         </div>
 
         <!-- 3. MODO VÍDEO-AULA INCORPORADA (COM LINK DIRETO DE BACKUP) -->
@@ -1187,8 +1224,109 @@
         .replace(/'/g, '&#39;');
     }
 
-    // Verifica se o Raio-X já foi feito; se não, redireciona automaticamente para onboarding.html
-    const savedFamilyRaw = localStorage.getItem('aj_family_config');
+    // Detecta Modo Demonstração aberta (sem cadastro) e protege o localStorage real
+    const isDemoMode = new URLSearchParams(window.location.search).get('demo') === '1';
+
+    function buildDemoDateOffset(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    const DEMO_PROFILES = {
+      demo_lucas: {
+        config: {
+          studentId: 'demo_lucas',
+          familyId: 'demo_fam',
+          parentName: 'Família Demo',
+          childName: 'Lucas (Demo)',
+          childAge: 15,
+          gradeCode: '1em',
+          childGrade: '1ª Série EM',
+          childSchool: 'Colégio Militar (Demo)',
+          material: 'SAS Educação',
+          favoriteTheme: 'Futebol & Games',
+          studyTime: '15:30',
+          pactGoal: 5,
+          pactReward: 'Pizza + 2h de Videogame 🍕🎮',
+          selectedSubjects: ['fis', 'qui', 'mat', 'bio', 'por'],
+          pairingCode: 'DEMO-01',
+          isFundador: true,
+          fundadorNumero: 14,
+          proExpiresAt: new Date(Date.now() + 30 * 86400000).toISOString()
+        },
+        progress: { fis: 1, qui: 2, mat: 4, bio: 3, por: 2 },
+        grades: {
+          passingAverage: 7.0,
+          periodType: 'bimestre',
+          grades: { fis: [5.2, 5.8], qui: [6.4, 6.6], bio: [7.8, 8.0], por: [7.2, 7.5], mat: [8.4, 8.6] }
+        },
+        exams: [
+          { id: 'd_ex1', subjectId: 'fis', title: 'Prova P2 • Leis de Newton & Dinâmica', date: buildDemoDateOffset(3), urgency: 'urgente' },
+          { id: 'd_ex2', subjectId: 'qui', title: 'Teste de Estequiometria', date: buildDemoDateOffset(6), urgency: 'atencao' },
+          { id: 'd_ex3', subjectId: 'mat', title: 'Simulado Funções 1º/2º Grau', date: buildDemoDateOffset(11), urgency: 'normal' }
+        ],
+        flashcards: {
+          aiCards: [
+            { id: 'demo_fc1', subjId: 'fis', category: 'Conceito', difficulty: 'Médio', unitTag: 'Dinâmica (Demo)', front: 'Na 1ª Lei de Newton (Inércia), um corpo precisa de força para continuar em movimento retilíneo uniforme?', hint: 'Pense em uma bola deslizando no gelo perfeito sem atrito!', back: 'Não! Sem força resultante (FR = 0), um corpo já em movimento continua com velocidade constante para sempre. Força só é necessária para ACELERAR ou FREAR.', isAi: true },
+            { id: 'demo_fc2', subjId: 'qui', category: 'Fórmula', difficulty: 'Fácil', unitTag: 'Estequiometria (Demo)', front: 'O que indicam os coeficientes na frente das fórmulas em N₂ + 3 H₂ → 2 NH₃?', hint: 'Compare com as quantidades de ingredientes de uma receita!', back: 'Indicam a proporção em MOLS entre reagentes e produtos: 1 mol de N₂ reage com 3 mols de H₂ para formar 2 mols de NH₃.', isAi: true },
+            { id: 'demo_fc3', subjId: 'mat', category: 'Desafio', difficulty: 'Difícil', unitTag: 'Pegadinha de Prova', front: 'Em f(x) = ax² + bx + c, se Δ < 0 e a > 0, quantas raízes reais a função tem?', hint: 'Lembre-se do que acontece dentro da raiz quadrada √Δ na fórmula de Bhaskara.', back: 'Zero raízes reais! A parábola fica toda acima do eixo X e não corta o eixo em nenhum ponto.', isAi: true }
+          ],
+          statusMap: { demo_fc2: 'known', demo_fc1: 'review' }
+        }
+      },
+      demo_sofia: {
+        config: {
+          studentId: 'demo_sofia',
+          familyId: 'demo_fam',
+          parentName: 'Família Demo',
+          childName: 'Sofia (Demo)',
+          childAge: 12,
+          gradeCode: '7ano',
+          childGrade: '7º Ano Fund.',
+          childSchool: 'Colégio Padrão (Demo)',
+          material: 'BNCC',
+          favoriteTheme: 'Música & Natureza',
+          studyTime: '14:30',
+          pactGoal: 4,
+          pactReward: 'Cinema no Sábado 🍿',
+          selectedSubjects: ['mat', 'cie', 'por', 'his', 'geo'],
+          pairingCode: 'DEMO-02',
+          isFundador: true,
+          fundadorNumero: 14,
+          proExpiresAt: new Date(Date.now() + 30 * 86400000).toISOString()
+        },
+        progress: { mat: 2, cie: 4, por: 3, his: 2, geo: 3 },
+        grades: {
+          passingAverage: 7.0,
+          periodType: 'bimestre',
+          grades: { mat: [5.5, 6.0], his: [6.8, 7.1], por: [7.4, 7.6], geo: [8.0, 8.2], cie: [8.7, 9.0] }
+        },
+        exams: [
+          { id: 'd_ex4', subjectId: 'mat', title: 'Prova Frações e Equação do 1º Grau', date: buildDemoDateOffset(4), urgency: 'urgente' },
+          { id: 'd_ex5', subjectId: 'cie', title: 'Trabalho Ecossistemas Brasileiros', date: buildDemoDateOffset(9), urgency: 'normal' }
+        ],
+        flashcards: {
+          aiCards: [
+            { id: 'demo_fc4', subjId: 'mat', category: 'Mnemônico', difficulty: 'Fácil', unitTag: 'Frações (Demo)', front: 'Como somar duas frações com denominadores diferentes (ex: 1/2 + 1/3)?', hint: 'Você não pode somar fatias de tamanhos diferentes antes de igualá-las!', back: 'Encontre frações equivalentes com o mesmo denominador (MMC = 6 → 3/6 + 2/6 = 5/6) e some apenas os numeradores.', isAi: true }
+          ],
+          statusMap: {}
+        }
+      }
+    };
+
+    const DEMO_STUDENTS_SUMMARY = [
+      { id: 'demo_lucas', nome: 'Lucas', serie_nome: '1ª Série EM' },
+      { id: 'demo_sofia', nome: 'Sofia', serie_nome: '7º Ano' }
+    ];
+
+    if (isDemoMode) {
+      document.getElementById('demoModeBanner')?.classList.remove('hidden');
+    }
+
+    const savedFamilyRaw = isDemoMode
+      ? JSON.stringify(DEMO_PROFILES.demo_lucas.config)
+      : localStorage.getItem('aj_family_config');
     if (!savedFamilyRaw) {
       window.location.href = 'onboarding.html';
     }
@@ -1227,11 +1365,19 @@
     }
 
     async function callSecureGeminiEdge(task, { context = {}, userText, photoBase64, photoMime, timeoutMs = 20000 } = {}) {
+      if (isDemoMode) {
+        throw new Error('Modo Demonstração: crie sua conta grátis (5 ajudas/dia) para usar a IA ao vivo com suas próprias fotos e PDFs!');
+      }
       const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
       const deviceToken = await ensureDeviceToken(cfg);
       if (!cfg.studentId || !deviceToken) {
         throw new Error('NO_API_KEY_CONFIGURED');
       }
+
+      const enrichedContext = {
+        ...context,
+        favoriteTheme: context.favoriteTheme || cfg.favoriteTheme || familyConfig?.favoriteTheme || ''
+      };
 
       const controller = new AbortController();
       const tId = setTimeout(() => controller.abort(), timeoutMs);
@@ -1249,7 +1395,7 @@
             task,
             studentId: cfg.studentId,
             deviceToken,
-            context,
+            context: enrichedContext,
             userText,
             photoBase64,
             photoMime
@@ -1258,7 +1404,7 @@
         const data = await res.json().catch(() => ({}));
         if (res.status === 429 && data.code === 'QUOTA_EXCEEDED') {
           document.getElementById('paywallModalBox')?.classList.remove('hidden');
-          throw new Error(data.error || 'Limite diário de 3 ajudas gratuitas atingido.');
+          throw new Error(data.error || 'Limite diário de 5 ajudas gratuitas atingido.');
         }
         if (!res.ok || data.error) {
           const errMsg = data.error || `HTTP ${res.status}`;
@@ -1274,6 +1420,7 @@
     }
 
     async function syncStudentToCloud(patchObj) {
+      if (isDemoMode) return;
       try {
         const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
         const deviceToken = await ensureDeviceToken(cfg);
@@ -1324,6 +1471,7 @@
       if (aluno.serie_codigo) cfg.gradeCode = aluno.serie_codigo;
       if (aluno.escola) cfg.childSchool = aluno.escola;
       if (aluno.material_didatico) cfg.material = aluno.material_didatico;
+      if (aluno.tema_favorito !== undefined) cfg.favoriteTheme = aluno.tema_favorito || '';
       if (aluno.horario_estudo) cfg.studyTime = aluno.horario_estudo;
       if (aluno.meta_pacto) cfg.pactGoal = aluno.meta_pacto;
       if (aluno.premio_pacto) cfg.pactReward = aluno.premio_pacto;
@@ -1464,7 +1612,7 @@
     }
 
     async function syncFromCloud() {
-      if (isSwitchingFamilyStudent) return;
+      if (isSwitchingFamilyStudent || isDemoMode) return;
       try {
         const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
         const deviceToken = await ensureDeviceToken(cfg);
@@ -1566,11 +1714,19 @@
     let currentSubject = 'qui';
     let activeModalStep = 2;
 
-    // Progresso salvo por matéria (inicia do zero na Estação 1!)
-    let subjectProgress = JSON.parse(localStorage.getItem('aj_progress')) || {};
-    let subjectModulesState = JSON.parse(localStorage.getItem('aj_subject_modules') || 'null') || {};
-    let flashcardsState = JSON.parse(localStorage.getItem('aj_flashcards') || 'null') || { aiCards: [], statusMap: {} };
-    let familyStudents = JSON.parse(localStorage.getItem('aj_family_students') || '[]');
+    // Progresso salvo por matéria (no Modo Demo usa dados em memória sem tocar o localStorage real)
+    let subjectProgress = isDemoMode
+      ? { ...DEMO_PROFILES.demo_lucas.progress }
+      : (JSON.parse(localStorage.getItem('aj_progress')) || {});
+    let subjectModulesState = isDemoMode
+      ? {}
+      : (JSON.parse(localStorage.getItem('aj_subject_modules') || 'null') || {});
+    let flashcardsState = isDemoMode
+      ? JSON.parse(JSON.stringify(DEMO_PROFILES.demo_lucas.flashcards))
+      : (JSON.parse(localStorage.getItem('aj_flashcards') || 'null') || { aiCards: [], statusMap: {} });
+    let familyStudents = isDemoMode
+      ? [...DEMO_STUDENTS_SUMMARY]
+      : JSON.parse(localStorage.getItem('aj_family_students') || '[]');
     let isGeneratingNextModule = false;
 
     function buildProgressCloudPayload() {
@@ -1788,11 +1944,13 @@
         btnPai.className = activeCls;
         updatePinButtonUI();
         if (typeof renderFamilySwitchers === 'function') renderFamilySwitchers();
+        if (typeof renderParentConversationGuide === 'function') renderParentConversationGuide();
       }
     }
 
     // ==================== SISTEMA DE MÓDULOS CONTÍNUOS (1, 2, 3...) ====================
     function saveSubjectModulesState() {
+      if (isDemoMode) return;
       localStorage.setItem('aj_subject_modules', JSON.stringify(subjectModulesState));
     }
 
@@ -3261,6 +3419,10 @@
       document.getElementById('modalSubtitle').innerText = `Módulo ${viewMod} • Estação ${step} de 5`;
       document.getElementById('modalSubjectTitle').innerText = hasStatic ? STATION_QUESTIONS[bucketKey][step].title : chapterTitle;
       document.getElementById('modalProfContent').innerHTML = data.profHtml;
+      const trapEl = document.getElementById('modalProfPegadinha');
+      if (trapEl && typeof getSubjectExamTrapHtml === 'function') {
+        trapEl.innerHTML = getSubjectExamTrapHtml(currentSubject);
+      }
       document.getElementById('modalVideoTitle').innerHTML = data.videoTitle;
       const videoLinkEl = document.getElementById('modalVideoLink');
       if (videoLinkEl) {
@@ -3827,7 +3989,7 @@ Questão atual da estação: ${stData.q}`;
     }
 
     // ==================== FREEMIUM, PACTO FAMILIAR E RELATÓRIO WHATSAPP ====================
-    const DAILY_FREE_LIMIT = 3;
+    const DAILY_FREE_LIMIT = 5;
 
     function getQuotaStorageKey() {
       const id = familyConfig.studentId || familyConfig.pairingCode || familyConfig.childName || 'default';
@@ -3835,6 +3997,7 @@ Questão atual da estação: ${stData.q}`;
     }
 
     function getQuotaState() {
+      if (isDemoMode) return { date: new Date().toISOString().slice(0, 10), used: 1 };
       const today = new Date().toISOString().slice(0, 10);
       const saved = JSON.parse(localStorage.getItem(getQuotaStorageKey()) || '{}');
       if (saved.date !== today) {
@@ -3844,6 +4007,7 @@ Questão atual da estação: ${stData.q}`;
     }
 
     function getFamilyPlan() {
+      if (isDemoMode) return 'PRO';
       return localStorage.getItem('aj_plan') || 'FREE';
     }
 
@@ -4056,7 +4220,7 @@ Questão atual da estação: ${stData.q}`;
       } else {
         if (badge) {
           badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
-          badge.innerText = 'Plano Gratuito (3 ajudas/dia)';
+          badge.innerText = 'Plano Gratuito (5 ajudas/dia)';
         }
         const offerEligible = Boolean(familyConfig.isFundador) || appFounderOfferActive;
         const priceTxt = offerEligible ? 'R$ 19,90/mês (Lote Fundador 33% OFF)' : 'R$ 29,90/mês';
@@ -4160,15 +4324,19 @@ Questão atual da estação: ${stData.q}`;
     let selectedAgendaDayIso = formatLocalISO(new Date());
     let agendaExamsFilterMode = 'all'; // 'all' | 'month'
 
-    let agendaState = JSON.parse(localStorage.getItem('aj_agenda_state') || 'null') || {
-      exams: [],
-      schoolCalendarUrl: '',
-      completedDays: []
-    };
+    let agendaState = isDemoMode
+      ? { exams: [...DEMO_PROFILES.demo_lucas.exams], schoolCalendarUrl: '', completedDays: [] }
+      : (JSON.parse(localStorage.getItem('aj_agenda_state') || 'null') || {
+          exams: [],
+          schoolCalendarUrl: '',
+          completedDays: []
+        });
 
     function saveAgendaState() {
-      localStorage.setItem('aj_agenda_state', JSON.stringify(agendaState));
-      syncStudentToCloud({ cronograma_agenda: agendaState });
+      if (!isDemoMode) {
+        localStorage.setItem('aj_agenda_state', JSON.stringify(agendaState));
+        syncStudentToCloud({ cronograma_agenda: agendaState });
+      }
       renderAgenda();
     }
 
@@ -5025,15 +5193,19 @@ Questão atual da estação: ${stData.q}`;
     }
 
     // ==================== BOLETIM ESCOLAR & MÉDIA DE APROVAÇÃO ====================
-    let gradesState = JSON.parse(localStorage.getItem('aj_grades_state') || 'null') || {
-      passingAverage: 7.0,
-      periodType: 'bimestre',
-      grades: {}
-    };
+    let gradesState = isDemoMode
+      ? JSON.parse(JSON.stringify(DEMO_PROFILES.demo_lucas.grades))
+      : (JSON.parse(localStorage.getItem('aj_grades_state') || 'null') || {
+          passingAverage: 7.0,
+          periodType: 'bimestre',
+          grades: {}
+        });
 
     function saveGradesState() {
-      localStorage.setItem('aj_grades_state', JSON.stringify(gradesState));
-      syncStudentToCloud({ boletim_notas: gradesState });
+      if (!isDemoMode) {
+        localStorage.setItem('aj_grades_state', JSON.stringify(gradesState));
+        syncStudentToCloud({ boletim_notas: gradesState });
+      }
       renderBoletim();
       renderAgenda();
     }
@@ -5602,6 +5774,32 @@ Questão atual da estação: ${stData.q}`;
 
     async function switchFamilyStudent(targetStudentId) {
       if (!targetStudentId || targetStudentId === familyConfig.studentId || isSwitchingFamilyStudent) return;
+
+      if (isDemoMode && DEMO_PROFILES[targetStudentId]) {
+        const dp = DEMO_PROFILES[targetStudentId];
+        familyConfig = { ...dp.config };
+        isFund2 = ['6ano', '7ano', '8ano', '9ano'].includes(familyConfig.gradeCode);
+        activeSubjects = [...dp.config.selectedSubjects];
+        subjectProgress = { ...dp.progress };
+        gradesState = JSON.parse(JSON.stringify(dp.grades));
+        agendaState = { exams: [...dp.exams], schoolCalendarUrl: '', completedDays: [] };
+        flashcardsState = JSON.parse(JSON.stringify(dp.flashcards));
+        currentSubject = activeSubjects[0] || 'mat';
+        fcSelectedSubj = 'all';
+        fcIndex = 0;
+        fcFlipped = false;
+        fcShowHint = false;
+        applyProfileHeaderUI();
+        selectSubject(currentSubject);
+        renderFamilySwitchers();
+        renderBoletim();
+        renderAgenda();
+        renderDiagnostico();
+        renderFlashcards();
+        if (typeof renderParentConversationGuide === 'function') renderParentConversationGuide();
+        return;
+      }
+
       const cfg = JSON.parse(localStorage.getItem('aj_family_config') || '{}');
       const deviceToken = await ensureDeviceToken(cfg);
       if (!cfg.studentId || !deviceToken) {
@@ -5964,6 +6162,7 @@ Questão atual da estação: ${stData.q}`;
     let fcFullscreen = false;
 
     function saveFlashcardsState() {
+      if (isDemoMode) return;
       try {
         localStorage.setItem('aj_flashcards', JSON.stringify(flashcardsState));
       } catch (_) {}
@@ -6327,12 +6526,181 @@ Questão atual da estação: ${stData.q}`;
       }
     });
 
+    // ==================== 4. PEGADINHAS DE PROVA, ROTEIRO DOS PAIS E IMPRESSÃO ====================
+    const SUBJECT_EXAM_TRAPS = {
+      fis: {
+        title: '⚠️ Pegadinhas Clássicas de Física na Prova',
+        items: [
+          'Esquecer de converter unidades para o SI (km/h → m/s dividindo por 3,6; g → kg dividindo por 1000).',
+          'Achar que "inércia é uma força": inércia é propriedade da massa, não uma seta no diagrama de forças!',
+          'Confundir peso (P = m·g, em Newtons) com massa (em kg).'
+        ]
+      },
+      qui: {
+        title: '⚠️ Pegadinhas Clássicas de Química na Prova',
+        items: [
+          'Fazer regra de três usando massa direto sem olhar se a equação química já está balanceada!',
+          'Trocar rendimento (%) por pureza do reagente antes de multiplicar no final.',
+          'Confundir ligação iônica (metal + ametal, transfere elétrons) com covalente (compartilha elétrons).'
+        ]
+      },
+      mat: {
+        title: '⚠️ Pegadinhas Clássicas de Matemática na Prova',
+        items: [
+          'Errar sinal negativo ao multiplicar ou passar termo para o outro lado (ex.: -2x < -6 muda o sinal de < para >!).',
+          'Na função afim f(x) = ax + b, confundir valor fixo (b) com taxa por unidade (a).',
+          'Em porcentagem, aumentar 20% e depois diminuir 20% NÃO volta ao valor inicial (100 → 120 → 96!).'
+        ]
+      },
+      bio: {
+        title: '⚠️ Pegadinhas Clássicas de Biologia na Prova',
+        items: [
+          'Achar que células vegetais NÃO têm mitocôndrias: elas têm cloroplasto E mitocôndria!',
+          'Confundir síntese de proteínas (ribossomos) com digestão celular (lisossomos).'
+        ]
+      },
+      cie: {
+        title: '⚠️ Pegadinhas Clássicas de Ciências na Prova',
+        items: [
+          'Misturar transformação física (derreter gelo, não muda a substância) com reação química (ferrugem, queima).',
+          'Confundir produtor (planta/alga) com consumidor primário (herbívoro) na teia alimentar.'
+        ]
+      },
+      por: {
+        title: '⚠️ Pegadinhas Clássicas de Português na Prova',
+        items: [
+          'Confundir "mas" (oposição, = porém) com "mais" (quantidade/intensidade).',
+          'Trocar sujeito composto antes do verbo pelo sujeito posposto e errar a concordância verbal.'
+        ]
+      },
+      his: {
+        title: '⚠️ Pegadinhas Clássicas de História na Prova',
+        items: [
+          'Julgar o passado com valores de hoje (anacronismo) em vez de analisar o contexto da época.',
+          'Confundir Iluminismo (razão, divisão dos 3 poderes) com Absolutismo (poder concentrado no rei).'
+        ]
+      },
+      geo: {
+        title: '⚠️ Pegadinhas Clássicas de Geografia na Prova',
+        items: [
+          'Confundir clima (padrão de décadas) com tempo atmosférico (previsão de hoje/amanhã).',
+          'Inverter latitude (linhas horizontais, N/S) com longitude (linhas verticais, L/O).'
+        ]
+      }
+    };
+
+    function getSubjectExamTrapHtml(subjId) {
+      const trap = SUBJECT_EXAM_TRAPS[subjId] || {
+        title: '⚠️ Pegadinhas Comuns na Prova',
+        items: [
+          'Ler rápido o enunciado e ignorar palavras-chave como "EXCETO", "INCORRETA" ou unidades de medida.',
+          'Começar a responder sem grifar o que o comando da questão realmente está pedindo.'
+        ]
+      };
+      return `
+        <div class="font-extrabold mb-1.5">${escapeHtml(trap.title)}</div>
+        <ul class="list-disc pl-4 space-y-1">
+          ${trap.items.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+        </ul>
+      `;
+    }
+
+    function renderParentConversationGuide() {
+      const box = document.getElementById('parentConversationGuideBody');
+      if (!box) return;
+      const themeInput = document.getElementById('parentFavoriteThemeInput');
+      if (themeInput) themeInput.value = familyConfig.favoriteTheme || '';
+
+      const { items } = buildRiskItemsSorted();
+      const topRisk = items[0] || { subjId: 'mat', label: '📐 Matemática', displayVal: 'em revisão' };
+      const cleanSubj = String(topRisk.label || 'Matéria').replace(/^[^\wÀ-ÿ]+\s*/, '');
+      const childFirst = escapeHtml(String(familyConfig.childName || 'seu filho(a)').split(' ')[0]);
+      const themeTxt = familyConfig.favoriteTheme ? ` conectando com "${escapeHtml(familyConfig.favoriteTheme)}"` : '';
+
+      const prepHtml = `
+        <div class="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50 space-y-2 text-xs sm:text-sm">
+          <div class="font-extrabold text-blue-800 dark:text-blue-300">🧭 3 passos antes de sentar com ${childFirst}</div>
+          <ol class="list-decimal pl-4 space-y-1.5 text-slate-700 dark:text-slate-200">
+            <li><strong>Não precisa dar aula:</strong> peça para ${childFirst} ler o enunciado em voz alta e contar o que já entendeu.</li>
+            <li><strong>Quando travar, pergunte onde parou:</strong> use o botão <em>"Resumo Prof."</em> + quadro de <em>Pegadinhas</em> como cola rápida sua.</li>
+            <li><strong>Valorize a tentativa:</strong> elogie o passo certo antes de apontar o erro para manter o clima leve.</li>
+          </ol>
+        </div>
+      `;
+
+      const talkHtml = `
+        <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 space-y-2 text-xs sm:text-sm">
+          <div class="font-extrabold text-emerald-800 dark:text-emerald-300">💬 Papo de Jantar / Carro (sem parecer cobrança)</div>
+          <ul class="space-y-1.5 text-slate-700 dark:text-slate-200">
+            <li>• "Qual foi a coisa mais curiosa que você viu hoje em <strong>${escapeHtml(cleanSubj)}</strong> (${escapeHtml(topRisk.displayVal)})?"</li>
+            <li>• "Me explica rapidinho como você resolveria uma questão disso como se eu fosse seu aluno${themeTxt}!"</li>
+            <li>• "Quer fazer 3 Flashcards rápidos juntos antes de encerrar o dia para garantir o bônus do Pacto?"</li>
+          </ul>
+        </div>
+      `;
+
+      box.innerHTML = prepHtml + talkHtml;
+    }
+
+    async function saveParentFavoriteTheme(btnEl) {
+      const inp = document.getElementById('parentFavoriteThemeInput');
+      if (!inp) return;
+      const val = inp.value.trim().slice(0, 80);
+      familyConfig.favoriteTheme = val;
+      if (!isDemoMode) {
+        localStorage.setItem('aj_family_config', JSON.stringify(familyConfig));
+        syncStudentToCloud({ tema_favorito: val || null });
+      }
+      renderParentConversationGuide();
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = '✅ Salvo!';
+        setTimeout(() => { btnEl.textContent = prev; }, 1600);
+      }
+    }
+
+    function openPrintSheet(title, bodyHtml) {
+      const win = window.open('', '_blank', 'width=820,height=700');
+      if (!win) {
+        alert('Permita pop-ups para abrir a folha de impressão/PDF.');
+        return;
+      }
+      const docHtml = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>body{font-family:system-ui,-apple-system,sans-serif;padding:32px;color:#0f172a;line-height:1.55;max-width:760px;margin:0 auto}h1{font-size:20px;margin:0 0 4px}p.sub{color:#475569;font-size:12px;margin:0 0 20px;border-bottom:1px solid #cbd5e1;padding-bottom:10px}.box{border:1px solid #cbd5e1;border-radius:12px;padding:16px;margin-bottom:16px}.trap{background:#fffbeb;border-color:#fcd34d}.fc{border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:10px;page-break-inside:avoid}.fc-q{font-weight:700;margin-bottom:6px}.fc-a{color:#065f46;font-size:13px}@media print{body{padding:12px}}</style></head><body><h1>${escapeHtml(title)}</h1><p class="sub">AprendeJunto • Aluno(a): ${escapeHtml(familyConfig.childName || 'Estudante')} (${escapeHtml(familyConfig.childGrade || '')})</p>${bodyHtml}<script>window.onload=function(){window.print();};<\/script></body></html>`;
+      win.document.open();
+      win.document.write(docHtml);
+      win.document.close();
+    }
+
+    function printModalSummary() {
+      const subjTitle = document.getElementById('modalSubjectTitle')?.innerText || 'Resumo da Matéria';
+      const profHtml = document.getElementById('modalProfContent')?.innerHTML || '';
+      const trapHtml = document.getElementById('modalProfPegadinha')?.innerHTML || '';
+      openPrintSheet(`Resumo & Pegadinhas — ${subjTitle}`, `<div class="box">${profHtml}</div>${trapHtml ? `<div class="box trap">${trapHtml}</div>` : ''}`);
+    }
+
+    function printFlashcardsDeck() {
+      const cards = getFilteredFlashcards();
+      if (!cards.length) {
+        alert('Não há flashcards neste filtro para imprimir.');
+        return;
+      }
+      const cardsHtml = cards.map((c, idx) => `
+        <div class="fc">
+          <div style="font-size:11px;color:#475569;font-weight:700;margin-bottom:4px;">#${idx + 1} • ${escapeHtml(c.subjLabel || '')} • ${escapeHtml(c.category || '')} (${escapeHtml(c.difficulty || '')})</div>
+          <div class="fc-q">P: ${escapeHtml(c.front)}</div>
+          <div class="fc-a"><strong>R:</strong> ${escapeHtml(c.back)}</div>
+        </div>
+      `).join('');
+      openPrintSheet(`Flashcards de Revisão (${cards.length} cards)`, cardsHtml);
+    }
+
     // Inicializa tudo ao carregar a página
     selectSubject(currentSubject);
     renderFamilySwitchers();
     renderDiagnostico();
     renderFlashcards();
     renderParentAlerts();
+    renderParentConversationGuide();
     updateGeminiStatus();
     updatePlanAndQuotaUI();
     refreshFounderOfferState();
