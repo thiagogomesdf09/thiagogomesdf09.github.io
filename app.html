@@ -273,6 +273,7 @@
 
         <!-- Painel Lateral de Contexto (Desktop: coluna direita fixa; Mobile: abaixo da Trilha) -->
         <aside id="trailSidePanel" class="lg:col-span-4 space-y-4 lg:sticky lg:top-24">
+          <div id="trailSideSources" class="bg-white dark:bg-slate-900/90 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3"></div>
           <div id="trailSideMission" class="bg-white dark:bg-slate-900/90 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3"></div>
           <div id="trailSideExams" class="bg-white dark:bg-slate-900/90 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3"></div>
           <div id="trailSideStatus" class="bg-white dark:bg-slate-900/90 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3"></div>
@@ -531,6 +532,9 @@
             <span>📄 Carregar Cronograma (PDF/Foto/.ics)</span>
             <input type="file" id="schoolScheduleFileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.ics,.txt,.csv" multiple class="hidden" onchange="handleSchoolScheduleUpload(event)">
           </label>
+          <button onclick="toggleAgendaPanel('scheduleConfigPanel'); renderScheduleConfigPanel();" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition">
+            ⚙️ Dias, Horas &amp; Pesos
+          </button>
           <button onclick="toggleAgendaPanel('linkCalendarPanel')" class="px-3.5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-sm border border-slate-300 dark:border-slate-700 transition">
             🔗 Linkar Agenda da Escola
           </button>
@@ -578,6 +582,59 @@
         </div>
       </div>
 
+      <!-- Painel: Configurar Dias da Semana, Horas/Dia e Pesos (1-10) -->
+      <div id="scheduleConfigPanel" class="hidden p-6 rounded-2xl bg-white dark:bg-slate-900 border-2 border-amber-500/40 shadow-sm space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">⚙️ Configurar Rotina &amp; Pesos das Matérias</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Defina quantos dias e horas por dia você estuda e dê peso de 1 a 10 para cada matéria.</p>
+          </div>
+          <button onclick="toggleAgendaPanel('scheduleConfigPanel')" class="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white">Fechar ✕</button>
+        </div>
+
+        <div class="grid sm:grid-cols-12 gap-4 items-start">
+          <div class="sm:col-span-4 space-y-1.5">
+            <label for="schedHoursPerDayInput" class="block text-xs font-extrabold text-slate-700 dark:text-slate-300">⏱️ Horas de estudo por dia</label>
+            <input id="schedHoursPerDayInput" type="number" min="0.5" max="12" step="0.5" value="2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white">
+          </div>
+
+          <div class="sm:col-span-4 space-y-1.5">
+            <label for="schedTargetDateInput" class="block text-xs font-extrabold text-slate-700 dark:text-slate-300">🎯 Data da Prova / Concurso</label>
+            <input id="schedTargetDateInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white">
+          </div>
+
+          <div class="sm:col-span-4 space-y-1.5">
+            <label for="schedTargetExamInput" class="block text-xs font-extrabold text-slate-700 dark:text-slate-300">🏛️ Prova / Banca (opcional)</label>
+            <input id="schedTargetExamInput" type="text" placeholder="Ex: ENEM, FGV, CESPE, Escola" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white">
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <span class="block text-xs font-extrabold text-slate-700 dark:text-slate-300">📅 Dias da semana disponíveis</span>
+          <div id="schedDaysCheckboxes" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-extrabold text-slate-700 dark:text-slate-300">⚖️ Peso (1–10) &amp; Incidência ("o que mais cai")</span>
+              <span class="block text-[11px] text-slate-500 dark:text-slate-400">O sistema combina Peso × Incidência × Dificuldade × Prazo até a prova</span>
+            </div>
+            <button id="btnSuggestIncidenceAI" type="button" onclick="suggestIncidenceWithAI()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm transition">
+              ✨ Sugerir incidência com IA
+            </button>
+          </div>
+          <div id="schedAiIncidenceStatus" class="hidden text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 px-3 py-2 rounded-xl"></div>
+          <div id="schedSubjectWeightsList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="saveScheduleConfig()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow transition">
+            💾 Salvar e Recalcular Cronograma
+          </button>
+        </div>
+      </div>
+
       <!-- Painel: Linkar Agenda da Escola -->
       <div id="linkCalendarPanel" class="hidden p-6 rounded-2xl bg-white dark:bg-slate-900 border-2 border-indigo-500/40 shadow-sm space-y-4">
         <div class="flex items-center justify-between">
@@ -608,6 +665,9 @@
 
       <!-- Conteúdo Dinâmico da Visão (Hoje / Semana / Mês) -->
       <div id="agendaViewContainer"></div>
+
+      <!-- Card: Resumo do Cronograma (Horas por Matéria) -->
+      <div id="agendaScheduleSummaryCard" class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4"></div>
 
       <!-- Lista de Provas & Eventos Importados -->
       <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
@@ -906,19 +966,54 @@
       
       <!-- Topo do Modal com Fechar -->
       <div>
-        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 mb-4">
-          <div>
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-3 gap-3">
+          <div class="min-w-0">
             <span id="modalSubtitle" class="text-xs sm:text-sm uppercase font-extrabold text-blue-600 dark:text-blue-400">Trilha • Estação 2</span>
-            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white" id="modalSubjectTitle">Fórmulas Químicas e Estequiometria</h3>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white truncate" id="modalSubjectTitle">Fórmulas Químicas e Estequiometria</h3>
           </div>
-          <div class="flex items-center gap-3">
-            <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>🎯 Foco Ativo • <span id="sessionTimerDisplay">00:00</span></span>
-            </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <span id="sessionTimerDisplay" class="hidden">00:00</span>
             <button onclick="closeStudyModal()" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center font-extrabold text-lg">
               ✕
             </button>
+          </div>
+        </div>
+
+        <!-- Barra Pomodoro Integrada (Tempo Líquido vs. Tempo Bruto) -->
+        <div id="pomodoroBar" class="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 mb-4 text-xs">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="pomoPhaseBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-extrabold border border-emerald-200 dark:border-emerald-800/60">
+              <span id="pomoPulseDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="pomoPhaseLabel">🍅 Foco</span>
+              <span id="pomoCountdownDisplay" class="font-mono text-sm ml-0.5">25:00</span>
+            </span>
+
+            <select id="pomoPresetSelect" onchange="changePomodoroPreset(this.value)" class="px-2 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs focus:outline-none focus:border-blue-500" title="Ciclo Pomodoro (Foco / Pausa)">
+              <option value="25_5">🍅 25 / 5 min</option>
+              <option value="15_3">⚡ 15 / 3 min</option>
+              <option value="50_10">🔥 50 / 10 min</option>
+              <option value="free">⏱️ Estudo Livre</option>
+            </select>
+
+            <button id="btnPomoPause" type="button" onclick="togglePomodoroPause()" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-extrabold transition">
+              ⏸️ Pausar
+            </button>
+            <button id="btnPomoSkip" type="button" onclick="skipPomodoroPhase()" class="hidden px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/50 hover:bg-amber-200 dark:hover:bg-amber-900/60 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200 font-extrabold transition" title="Pular para a próxima fase do ciclo">
+              ⏭️ Pular Pausa
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3 text-[11px] sm:text-xs font-bold" title="Líquido: tempo focado sem pausas ou ausências. Bruto: tempo total desde a abertura da sessão.">
+            <span class="text-emerald-700 dark:text-emerald-300">
+              🎯 Líquido: <strong id="pomoNetDisplay" class="font-mono">00:00</strong>
+            </span>
+            <span class="text-slate-400 dark:text-slate-600">|</span>
+            <span class="text-slate-600 dark:text-slate-400">
+              🕒 Bruto: <strong id="pomoGrossDisplay" class="font-mono">00:00</strong>
+            </span>
+            <span id="pomoCyclesBadge" class="hidden px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 font-extrabold">
+              🍅 0
+            </span>
           </div>
         </div>
 
@@ -1126,6 +1221,142 @@
       <div class="flex justify-end gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
         <button onclick="closeQuickUpload()" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 font-bold text-sm text-slate-600 dark:text-slate-300">Fechar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE FONTES DE ESTUDO (ESTILO NOTEBOOKLM) ==================== -->
+  <div id="sourcesModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 max-w-xl w-full rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Base de Estudos da IA</span>
+          <h3 id="sourcesModalTitle" class="text-xl font-extrabold text-slate-900 dark:text-white">📚 Adicionar Fontes</h3>
+        </div>
+        <button type="button" onclick="closeSourcesModal()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Pílulas de Tipo de Fonte (inspirado no NotebookLM) -->
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="srcTabBtn_file" onclick="switchSourceModalTab('file')" class="px-3.5 py-2 rounded-full border border-slate-300 dark:border-slate-700 text-xs font-extrabold transition bg-blue-600 text-white">
+          📤 Enviar arquivos
+        </button>
+        <button type="button" id="srcTabBtn_link" onclick="switchSourceModalTab('link')" class="px-3.5 py-2 rounded-full border border-slate-300 dark:border-slate-700 text-xs font-extrabold transition text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          🔗 Sites / YouTube
+        </button>
+        <button type="button" id="srcTabBtn_text" onclick="switchSourceModalTab('text')" class="px-3.5 py-2 rounded-full border border-slate-300 dark:border-slate-700 text-xs font-extrabold transition text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          📋 Texto copiado / Nota
+        </button>
+        <button type="button" id="srcTabBtn_book" onclick="switchSourceModalTab('book')" class="px-3.5 py-2 rounded-full border border-slate-300 dark:border-slate-700 text-xs font-extrabold transition text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          📖 Livros didáticos
+        </button>
+      </div>
+
+      <!-- Aba 1: Enviar Arquivos -->
+      <div id="srcTabPanel_file" class="space-y-3">
+        <label for="sourceFileInput" class="border-2 border-dashed border-blue-400 dark:border-blue-500/50 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer bg-blue-50/50 dark:bg-blue-950/20 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition">
+          <span class="text-3xl mb-1.5">📤</span>
+          <span class="text-sm font-extrabold text-slate-900 dark:text-white">Clique para enviar PDF, Foto, Texto (.txt/.md) ou Planilha</span>
+          <span class="text-xs text-slate-500 mt-1">Arquivos de texto são lidos na hora como base para a IA</span>
+          <input id="sourceFileInput" type="file" multiple accept="image/*,.pdf,.txt,.md,.csv,.xlsx,.xls" class="hidden" onchange="handleSourceFileUpload(event)">
+        </label>
+      </div>
+
+      <!-- Aba 2: Sites / YouTube -->
+      <div id="srcTabPanel_link" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">URL do Site ou Vídeo do YouTube</label>
+          <input id="sourceLinkUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=... ou https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Título ou Resumo do que tem nesse link (opcional)</label>
+          <input id="sourceLinkTitleInput" type="text" placeholder="Ex: Aula de Estequiometria Prof. Gabriel" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white">
+        </div>
+        <div class="flex justify-end">
+          <button type="button" onclick="saveLinkSource()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs sm:text-sm shadow transition">
+            ➕ Adicionar Link às Fontes
+          </button>
+        </div>
+      </div>
+
+      <!-- Aba 3: Texto Copiado / Criar Nota -->
+      <div id="srcTabPanel_text" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Título da Nota ou Material</label>
+          <input id="sourceTextTitleInput" type="text" placeholder="Ex: Resumo de Funções do 1º Grau - Caderno" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Conteúdo (cole o texto da apostila ou escreva sua nota)</label>
+          <textarea id="sourceTextBodyInput" rows="5" placeholder="Cole aqui definições, fórmulas, anotações da aula ou trechos do livro..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white"></textarea>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" onclick="saveTextSource()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow transition">
+            💾 Salvar Nota como Fonte
+          </button>
+        </div>
+      </div>
+
+      <!-- Aba 4: Livros Didáticos / Capítulos da Matéria -->
+      <div id="srcTabPanel_book" class="hidden space-y-3">
+        <p class="text-xs text-slate-600 dark:text-slate-400">Selecione capítulos do material didático da matéria atual para fixar como base prioritária:</p>
+        <div id="sourceBookChaptersList" class="space-y-2 max-h-52 overflow-y-auto"></div>
+      </div>
+
+      <!-- Visualizador rápido de fonte selecionada -->
+      <div id="sourcePreviewBox" class="hidden p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <strong id="sourcePreviewTitle" class="text-xs font-extrabold text-slate-900 dark:text-white truncate"></strong>
+          <button type="button" onclick="document.getElementById('sourcePreviewBox').classList.add('hidden')" class="text-xs font-bold text-slate-400 hover:text-slate-700">✕</button>
+        </div>
+        <div id="sourcePreviewContent" class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap max-h-36 overflow-y-auto leading-relaxed"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL LEITOR INTERATIVO DE FONTES / LEIS ==================== -->
+  <div id="sourceReaderModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 max-w-5xl w-full rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col max-h-[94vh] overflow-hidden">
+      <!-- Topo do Leitor -->
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 space-y-3 bg-slate-50/70 dark:bg-slate-900">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="readerTypeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">📜 Documento</span>
+              <span id="readerProgressStats" class="text-xs font-bold text-slate-500 dark:text-slate-400">0/0 lidos (0%) • 0/0 revisados (0%)</span>
+            </div>
+            <h3 id="readerTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-1 truncate">Fonte de Estudo</h3>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btnReaderGenFlashcards" type="button" onclick="generateFlashcardsFromReader()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow transition">
+              ⚡ Gerar Flashcards (0)
+            </button>
+            <button type="button" onclick="closeSourceReader()" class="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold flex items-center justify-center">✕</button>
+          </div>
+        </div>
+
+        <!-- Barra de busca, filtros e cores de grifo -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap flex-1 min-w-[220px]">
+            <input id="readerSearchInput" oninput="readerSearchQuery = this.value; readerVisibleLimit = 60; renderSourceReaderBody();" type="text" placeholder="🔎 Buscar artigo (ex: Art. 3) ou palavra..." class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white w-56 sm:w-64 focus:outline-none focus:border-indigo-500">
+            <div class="inline-flex p-0.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-[11px] font-bold">
+              <button type="button" id="readerFilter_all" onclick="setReaderFilter('all')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white">Todos</button>
+              <button type="button" id="readerFilter_selected" onclick="setReaderFilter('selected')" class="px-2.5 py-1 rounded-lg text-slate-700 dark:text-slate-300">Marcados</button>
+              <button type="button" id="readerFilter_highlighted" onclick="setReaderFilter('highlighted')" class="px-2.5 py-1 rounded-lg text-slate-700 dark:text-slate-300">Grifados</button>
+              <button type="button" id="readerFilter_notes" onclick="setReaderFilter('notes')" class="px-2.5 py-1 rounded-lg text-slate-700 dark:text-slate-300">Com nota</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 flex-wrap text-[11px] font-extrabold">
+            <span class="text-slate-500 dark:text-slate-400">Grifar seleção:</span>
+            <button type="button" onclick="applyReaderHighlight('yellow')" class="px-2.5 py-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 transition" title="Selecione um trecho do texto e clique para grifar em amarelo">🟨 Importante</button>
+            <button type="button" onclick="applyReaderHighlight('red')" class="px-2.5 py-1 rounded-lg bg-rose-200 hover:bg-rose-300 text-rose-950 transition" title="Selecione um trecho e clique para marcar como pegadinha">🟥 Pegadinha</button>
+            <button type="button" onclick="applyReaderHighlight('green')" class="px-2.5 py-1 rounded-lg bg-emerald-200 hover:bg-emerald-300 text-emerald-950 transition" title="Selecione um trecho e clique para marcar prazo/caiu">🟩 Caiu/Prazo</button>
+          </div>
+        </div>
+        <div id="readerStatusToast" class="hidden text-xs font-bold px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200"></div>
+      </div>
+
+      <!-- Corpo rolável dos artigos / blocos -->
+      <div id="readerBodyContainer" class="overflow-y-auto flex-1 p-4 sm:p-5 space-y-3 bg-slate-100/60 dark:bg-slate-950/50"></div>
     </div>
   </div>
 
@@ -2365,6 +2596,7 @@
     }
 
     function renderTrailSidebar() {
+      if (typeof renderTrailSourcesPanel === 'function') renderTrailSourcesPanel();
       const missionBox = document.getElementById('trailSideMission');
       const examsBox = document.getElementById('trailSideExams');
       const statusBox = document.getElementById('trailSideStatus');
@@ -3315,6 +3547,758 @@
       `).join('');
     }
 
+    // ==================== FONTES DE ESTUDO (ESTILO NOTEBOOKLM) ====================
+    function getStudySourcesStore() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('aj_study_sources_v1') || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveStudySourcesStore(store) {
+      localStorage.setItem('aj_study_sources_v1', JSON.stringify(store));
+    }
+
+    function getSubjectSources(subjectId) {
+      const store = getStudySourcesStore();
+      if (!Array.isArray(store[subjectId])) {
+        // Migra arquivos antigos do Upload Rápido, se existirem
+        const legacy = JSON.parse(localStorage.getItem('aj_subject_files') || '{}');
+        const legacyFiles = Array.isArray(legacy[subjectId]) ? legacy[subjectId] : [];
+        store[subjectId] = legacyFiles.map((f, idx) => ({
+          id: `legacy_${Date.now()}_${idx}`,
+          type: 'file',
+          title: f.name || 'Arquivo anexado',
+          content: `Arquivo anexado pelo aluno (${f.size || 'material de estudo'}).`,
+          active: true,
+          createdAt: new Date().toISOString()
+        }));
+        if (legacyFiles.length) saveStudySourcesStore(store);
+      }
+      return store[subjectId];
+    }
+
+    function addStudySource(subjectId, sourceObj) {
+      const store = getStudySourcesStore();
+      const list = getSubjectSources(subjectId);
+      const item = {
+        id: `src_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        type: sourceObj.type || 'text',
+        title: (sourceObj.title || 'Fonte sem título').trim(),
+        url: sourceObj.url || '',
+        content: (sourceObj.content || '').trim(),
+        active: sourceObj.active !== false,
+        createdAt: new Date().toISOString()
+      };
+      list.unshift(item);
+      store[subjectId] = list;
+      saveStudySourcesStore(store);
+      renderTrailSourcesPanel();
+      return item;
+    }
+
+    function toggleSourceActive(sourceId) {
+      const store = getStudySourcesStore();
+      const list = getSubjectSources(currentSubject);
+      const target = list.find(s => s.id === sourceId);
+      if (!target) return;
+      target.active = !target.active;
+      store[currentSubject] = list;
+      saveStudySourcesStore(store);
+      renderTrailSourcesPanel();
+    }
+
+    function deleteStudySource(sourceId) {
+      const store = getStudySourcesStore();
+      const list = getSubjectSources(currentSubject).filter(s => s.id !== sourceId);
+      store[currentSubject] = list;
+      saveStudySourcesStore(store);
+      renderTrailSourcesPanel();
+    }
+
+    let activeReaderSourceId = null;
+    let readerFilterMode = 'all';
+    let readerSearchQuery = '';
+    let readerVisibleLimit = 60;
+    let readerOpenNoteIds = new Set();
+
+    function previewStudySource(sourceId) {
+      openSourceReader(sourceId);
+    }
+
+    function parseSourceIntoBlocks(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text) return [];
+      const lines = text.split(/\r?\n/);
+      const sectionRe = /^\s*(LIVRO|T[IÍ]TULO|CAP[IÍ]TULO|SE[CÇ][AÃ]O|SUBSE[CÇ][AÃ]O|DISPOSI[CÇ][ÕO]ES\s+\w+)/i;
+      const artRe = /^\s*(Art\.?\s*\d+[º°oO]?(-[A-Z])?\.?)\s*(.*)/i;
+      const hasLawStructure = lines.some(l => artRe.test(l));
+
+      const blocks = [];
+      let currentSection = hasLawStructure ? 'DISPOSIÇÕES INICIAIS' : 'CONTEÚDO';
+
+      if (hasLawStructure) {
+        let currentBlock = null;
+        const flush = () => {
+          if (currentBlock && currentBlock.text.trim()) {
+            currentBlock.text = currentBlock.text.trim();
+            blocks.push(currentBlock);
+          }
+          currentBlock = null;
+        };
+
+        lines.forEach(line => {
+          const trimmed = line.trim();
+          if (!trimmed) return;
+          if (sectionRe.test(trimmed) && !artRe.test(trimmed)) {
+            flush();
+            currentSection = trimmed.slice(0, 90);
+            return;
+          }
+          const m = trimmed.match(artRe);
+          if (m) {
+            flush();
+            const label = m[1].replace(/\s+/g, ' ').trim();
+            currentBlock = {
+              id: `art_${blocks.length + 1}`,
+              section: currentSection,
+              label,
+              text: trimmed
+            };
+          } else if (currentBlock) {
+            currentBlock.text += '\n' + trimmed;
+          } else {
+            currentBlock = {
+              id: `pre_${blocks.length + 1}`,
+              section: currentSection,
+              label: `Trecho ${blocks.length + 1}`,
+              text: trimmed
+            };
+          }
+        });
+        flush();
+        return blocks;
+      }
+
+      // Texto comum / apostila: divide por parágrafos
+      const paragraphs = text.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
+      const chunks = paragraphs.length > 1 ? paragraphs : lines.map(l => l.trim()).filter(Boolean);
+      chunks.forEach((p, idx) => {
+        blocks.push({
+          id: `blk_${idx + 1}`,
+          section: 'MATERIAL',
+          label: `Bloco ${idx + 1}`,
+          text: p
+        });
+      });
+      return blocks;
+    }
+
+    function getActiveReaderSource() {
+      if (!activeReaderSourceId) return null;
+      return getSubjectSources(currentSubject).find(s => s.id === activeReaderSourceId) || null;
+    }
+
+    function saveReaderSourceState(sourceId, updaterFn) {
+      const store = getStudySourcesStore();
+      const list = getSubjectSources(currentSubject);
+      const target = list.find(s => s.id === sourceId);
+      if (!target) return null;
+      if (!target.readerState || typeof target.readerState !== 'object') {
+        target.readerState = { items: {} };
+      }
+      if (!target.readerState.items || typeof target.readerState.items !== 'object') {
+        target.readerState.items = {};
+      }
+      updaterFn(target.readerState, target);
+      store[currentSubject] = list;
+      saveStudySourcesStore(store);
+      return target;
+    }
+
+    function openSourceReader(sourceId) {
+      const item = getSubjectSources(currentSubject).find(s => s.id === sourceId);
+      if (!item) return;
+      activeReaderSourceId = sourceId;
+      readerFilterMode = 'all';
+      readerSearchQuery = '';
+      readerVisibleLimit = 60;
+      readerOpenNoteIds = new Set();
+
+      const searchEl = document.getElementById('readerSearchInput');
+      if (searchEl) searchEl.value = '';
+      const toastEl = document.getElementById('readerStatusToast');
+      if (toastEl) toastEl.classList.add('hidden');
+      const titleEl = document.getElementById('readerTitle');
+      if (titleEl) titleEl.innerText = item.title;
+
+      const blocks = parseSourceIntoBlocks(item.content || (item.url ? `Link: ${item.url}` : ''));
+      const isLaw = blocks.some(b => /^Art\./i.test(b.label));
+      const badgeEl = document.getElementById('readerTypeBadge');
+      if (badgeEl) badgeEl.innerText = isLaw ? '📜 Lei / Norma' : `${getSourceTypeIcon(item.type)} Fonte Estruturada`;
+
+      setReaderFilter('all');
+      document.getElementById('sourceReaderModal')?.classList.remove('hidden');
+    }
+
+    function closeSourceReader() {
+      activeReaderSourceId = null;
+      document.getElementById('sourceReaderModal')?.classList.add('hidden');
+      renderTrailSourcesPanel();
+    }
+
+    function setReaderFilter(mode) {
+      readerFilterMode = mode;
+      readerVisibleLimit = 60;
+      ['all', 'selected', 'highlighted', 'notes'].forEach(k => {
+        const btn = document.getElementById(`readerFilter_${k}`);
+        if (!btn) return;
+        btn.className = k === mode
+          ? 'px-2.5 py-1 rounded-lg bg-indigo-600 text-white'
+          : 'px-2.5 py-1 rounded-lg text-slate-700 dark:text-slate-300';
+      });
+      renderSourceReaderBody();
+    }
+
+    function showReaderToast(msg) {
+      const toastEl = document.getElementById('readerStatusToast');
+      if (!toastEl) return;
+      toastEl.innerText = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.add('hidden'), 4500);
+    }
+
+    function renderHighlightedText(rawText, highlights) {
+      let safe = escapeHtml(rawText || '');
+      if (Array.isArray(highlights) && highlights.length) {
+        const colorCls = {
+          yellow: 'bg-amber-200 dark:bg-amber-500/40 text-slate-950 dark:text-amber-50 rounded px-0.5',
+          red: 'bg-rose-200 dark:bg-rose-500/40 text-slate-950 dark:text-rose-50 rounded px-0.5',
+          green: 'bg-emerald-200 dark:bg-emerald-500/40 text-slate-950 dark:text-emerald-50 rounded px-0.5'
+        };
+        highlights.forEach(h => {
+          const q = escapeHtml(String(h.quote || '').trim());
+          if (!q || q.length < 2) return;
+          const cls = colorCls[h.color] || colorCls.yellow;
+          if (safe.includes(q)) {
+            safe = safe.replace(q, `<mark class="${cls}">${q}</mark>`);
+          }
+        });
+      }
+      return safe.replace(/\n/g, '<br>');
+    }
+
+    function renderSourceReaderBody() {
+      const container = document.getElementById('readerBodyContainer');
+      const item = getActiveReaderSource();
+      if (!container || !item) return;
+
+      const blocks = parseSourceIntoBlocks(item.content || (item.url ? `Link: ${item.url}` : ''));
+      const stateItems = item.readerState?.items || {};
+
+      let readCount = 0;
+      let revCount = 0;
+      let selCount = 0;
+      blocks.forEach(b => {
+        const st = stateItems[b.id] || {};
+        if (st.lido) readCount++;
+        if (st.revisado) revCount++;
+        if (st.selected) selCount++;
+      });
+
+      const total = blocks.length || 1;
+      const statsEl = document.getElementById('readerProgressStats');
+      if (statsEl) {
+        statsEl.innerText = `${readCount}/${blocks.length} lidos (${Math.round((readCount / total) * 100)}%) • ${revCount}/${blocks.length} revisados (${Math.round((revCount / total) * 100)}%)`;
+      }
+      const genBtn = document.getElementById('btnReaderGenFlashcards');
+      if (genBtn) {
+        genBtn.innerText = `⚡ Gerar Flashcards (${selCount} selecionado${selCount === 1 ? '' : 's'})`;
+      }
+
+      const q = readerSearchQuery.trim().toLowerCase();
+      const filtered = blocks.filter(b => {
+        const st = stateItems[b.id] || {};
+        if (readerFilterMode === 'selected' && !st.selected) return false;
+        if (readerFilterMode === 'highlighted' && !(Array.isArray(st.highlights) && st.highlights.length)) return false;
+        if (readerFilterMode === 'notes' && !(st.note && st.note.trim())) return false;
+        if (q && !b.label.toLowerCase().includes(q) && !b.text.toLowerCase().includes(q) && !(st.note || '').toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="p-8 text-center text-sm font-semibold text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">Nenhum trecho encontrado para este filtro.</div>`;
+        return;
+      }
+
+      const slice = filtered.slice(0, readerVisibleLimit);
+      let lastSection = null;
+      const parts = [];
+
+      slice.forEach(b => {
+        const st = stateItems[b.id] || {};
+        const highlights = Array.isArray(st.highlights) ? st.highlights : [];
+        const hasNote = Boolean(st.note && st.note.trim());
+        const showNoteBox = readerOpenNoteIds.has(b.id) || hasNote;
+
+        if (b.section !== lastSection) {
+          lastSection = b.section;
+          parts.push(`
+            <div class="pt-2 pb-1 px-2 text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              <span>▼</span><span>${escapeHtml(b.section)}</span>
+            </div>
+          `);
+        }
+
+        parts.push(`
+          <div data-reader-block="${escapeHtml(b.id)}" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border ${st.selected ? 'border-indigo-500 ring-1 ring-indigo-500/20' : 'border-slate-200 dark:border-slate-800'} shadow-sm space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 cursor-pointer font-extrabold text-sm text-slate-900 dark:text-white">
+                <input type="checkbox" ${st.selected ? 'checked' : ''} onchange="toggleReaderFlag('${b.id}', 'selected')" class="w-4 h-4 rounded accent-indigo-600">
+                <span>${escapeHtml(b.label)}</span>
+              </label>
+
+              <div class="flex items-center gap-3 text-xs font-bold flex-wrap">
+                <button type="button" onclick="toggleReaderNoteBox('${b.id}')" class="px-2 py-1 rounded-lg ${hasNote ? 'bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'} hover:opacity-90 transition">
+                  📝 ${hasNote ? 'Nota salva' : 'Anotar'}
+                </button>
+                <label class="inline-flex items-center gap-1 cursor-pointer text-slate-700 dark:text-slate-300">
+                  <input type="checkbox" ${st.lido ? 'checked' : ''} onchange="toggleReaderFlag('${b.id}', 'lido')" class="w-4 h-4 rounded accent-blue-600">
+                  <span>Lido</span>
+                </label>
+                <label class="inline-flex items-center gap-1 cursor-pointer text-slate-700 dark:text-slate-300">
+                  <input type="checkbox" ${st.revisado ? 'checked' : ''} onchange="toggleReaderFlag('${b.id}', 'revisado')" class="w-4 h-4 rounded accent-emerald-600">
+                  <span>Revisado</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed select-text reader-block-text" data-block-id="${escapeHtml(b.id)}">
+              ${renderHighlightedText(b.text, highlights)}
+            </div>
+
+            ${highlights.length ? `
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${highlights.map((h, idx) => `
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold ${h.color === 'red' ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200' : (h.color === 'green' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200' : 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200')}">
+                    "${escapeHtml(String(h.quote || '').slice(0, 36))}${String(h.quote || '').length > 36 ? '…' : ''}"
+                    <button type="button" onclick="removeReaderHighlight('${b.id}', ${idx})" class="hover:text-red-600 ml-0.5">✕</button>
+                  </span>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            ${showNoteBox ? `
+              <div class="pt-1">
+                <textarea rows="2" placeholder="Escreva sua anotação, resumo ou pegadinha deste artigo..." onchange="saveReaderNote('${b.id}', this.value)" onblur="saveReaderNote('${b.id}', this.value)" class="w-full px-3 py-2 rounded-xl bg-amber-50/60 dark:bg-slate-800/90 border border-amber-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500">${escapeHtml(st.note || '')}</textarea>
+              </div>
+            ` : ''}
+          </div>
+        `);
+      });
+
+      if (filtered.length > readerVisibleLimit) {
+        parts.push(`
+          <div class="text-center pt-2">
+            <button type="button" onclick="readerVisibleLimit += 60; renderSourceReaderBody();" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition">
+              Carregar mais (${filtered.length - readerVisibleLimit} restantes)
+            </button>
+          </div>
+        `);
+      }
+
+      container.innerHTML = parts.join('');
+    }
+
+    function toggleReaderFlag(blockId, flag) {
+      if (!activeReaderSourceId) return;
+      saveReaderSourceState(activeReaderSourceId, state => {
+        if (!state.items[blockId]) state.items[blockId] = {};
+        state.items[blockId][flag] = !state.items[blockId][flag];
+      });
+      renderSourceReaderBody();
+    }
+
+    function toggleReaderNoteBox(blockId) {
+      if (readerOpenNoteIds.has(blockId)) readerOpenNoteIds.delete(blockId);
+      else readerOpenNoteIds.add(blockId);
+      renderSourceReaderBody();
+    }
+
+    function saveReaderNote(blockId, value) {
+      if (!activeReaderSourceId) return;
+      saveReaderSourceState(activeReaderSourceId, state => {
+        if (!state.items[blockId]) state.items[blockId] = {};
+        state.items[blockId].note = String(value || '').trim();
+      });
+    }
+
+    function applyReaderHighlight(color) {
+      if (!activeReaderSourceId) return;
+      const sel = window.getSelection();
+      const quote = (sel ? sel.toString() : '').trim();
+      if (!quote || quote.length < 2) {
+        showReaderToast('ℹ️ Selecione um trecho do texto com o mouse/dedo antes de clicar na cor de grifo.');
+        return;
+      }
+      let anchorEl = sel.anchorNode;
+      if (anchorEl && anchorEl.nodeType === 3) anchorEl = anchorEl.parentElement;
+      const blockEl = anchorEl ? anchorEl.closest('[data-block-id]') : null;
+      const blockId = blockEl ? blockEl.getAttribute('data-block-id') : null;
+      if (!blockId) {
+        showReaderToast('ℹ️ Selecione o texto dentro de um artigo/bloco da lei.');
+        return;
+      }
+      saveReaderSourceState(activeReaderSourceId, state => {
+        if (!state.items[blockId]) state.items[blockId] = {};
+        if (!Array.isArray(state.items[blockId].highlights)) state.items[blockId].highlights = [];
+        const exists = state.items[blockId].highlights.some(h => h.quote === quote);
+        if (!exists) {
+          state.items[blockId].highlights.push({ quote: quote.slice(0, 240), color });
+        }
+      });
+      sel.removeAllRanges();
+      showReaderToast('✅ Trecho grifado com sucesso!');
+      renderSourceReaderBody();
+    }
+
+    function removeReaderHighlight(blockId, idx) {
+      if (!activeReaderSourceId) return;
+      saveReaderSourceState(activeReaderSourceId, state => {
+        const list = state.items[blockId]?.highlights;
+        if (Array.isArray(list)) list.splice(idx, 1);
+      });
+      renderSourceReaderBody();
+    }
+
+    async function generateFlashcardsFromReader() {
+      const item = getActiveReaderSource();
+      if (!item) return;
+      const blocks = parseSourceIntoBlocks(item.content || '');
+      const stateItems = item.readerState?.items || {};
+      const selectedBlocks = blocks.filter(b => stateItems[b.id]?.selected);
+      const targetBlocks = selectedBlocks.length ? selectedBlocks : blocks.slice(0, 3);
+      if (!targetBlocks.length) {
+        showReaderToast('ℹ️ Esta fonte não possui texto suficiente para gerar flashcards.');
+        return;
+      }
+
+      const genBtn = document.getElementById('btnReaderGenFlashcards');
+      if (genBtn) {
+        genBtn.disabled = true;
+        genBtn.innerText = '⏳ Gerando...';
+      }
+
+      const compiled = targetBlocks.map(b => {
+        const st = stateItems[b.id] || {};
+        const hl = (st.highlights || []).map(h => h.quote).join('; ');
+        return `${b.label}: ${b.text.slice(0, 500)}${hl ? '\n[GRIFOS]: ' + hl : ''}${st.note ? '\n[NOTA DO ALUNO]: ' + st.note : ''}`;
+      }).join('\n\n').slice(0, 3000);
+
+      try {
+        const subjectLabel = ALL_SUBJECTS_CATALOG.find(c => c.id === currentSubject)?.label || currentSubject;
+        const json = await callSecureGeminiEdge('lesson_summary', {
+          context: { subjectLabel, grade: familyConfig.childGrade || '1ª Série', material: item.title },
+          userText: `Crie de 3 a 5 flashcards diretos (Pergunta e Resposta) priorizando os GRIFOS e NOTAS DO ALUNO destes trechos:\n\n${compiled}`,
+          timeoutMs: 16000
+        });
+        const reply = (json?.reply || '').trim();
+        addStudySource(currentSubject, {
+          type: 'text',
+          title: `⚡ Flashcards: ${item.title.slice(0, 32)}`,
+          content: reply || compiled
+        });
+        showReaderToast('✅ Flashcards gerados e salvos na sua lista de Fontes!');
+      } catch (e) {
+        showReaderToast('ℹ️ IA indisponível agora. Os artigos marcados continuam salvos e priorizados na sessão!');
+      } finally {
+        renderSourceReaderBody();
+        if (genBtn) genBtn.disabled = false;
+      }
+    }
+
+    function buildActiveSourcesContext(subjectId) {
+      const active = getSubjectSources(subjectId).filter(s => s.active);
+      if (!active.length) return '';
+      const chunks = active.map((s, idx) => {
+        const stateItems = s.readerState?.items || {};
+        const blocks = parseSourceIntoBlocks(s.content || '');
+        const focused = blocks.filter(b => {
+          const st = stateItems[b.id];
+          return st && (st.selected || (st.highlights && st.highlights.length) || (st.note && st.note.trim()));
+        });
+        if (focused.length) {
+          const focusedText = focused.slice(0, 5).map(b => {
+            const st = stateItems[b.id] || {};
+            const hl = (st.highlights || []).map(h => h.quote).join(' | ');
+            return `${b.label}: ${b.text.slice(0, 260)}${hl ? ' [GRIFOS: ' + hl + ']' : ''}${st.note ? ' [NOTA: ' + st.note + ']' : ''}`;
+          }).join('\n');
+          return `[Fonte ${idx + 1} - ${s.type.toUpperCase()}: ${s.title} (TRECHOS MARCADOS)]\n${focusedText}`;
+        }
+        const snippet = (s.content || s.url || '').slice(0, 700);
+        return `[Fonte ${idx + 1} - ${s.type.toUpperCase()}: ${s.title}]${snippet ? '\n' + snippet : ''}`;
+      });
+      return chunks.join('\n\n').slice(0, 3200);
+    }
+
+    function getSourceTypeIcon(type) {
+      if (type === 'file') return '📄';
+      if (type === 'link') return '🔗';
+      if (type === 'book') return '📖';
+      if (type === 'web') return '🌐';
+      return '📝';
+    }
+
+    function renderTrailSourcesPanel() {
+      const box = document.getElementById('trailSideSources');
+      if (!box) return;
+      const sources = getSubjectSources(currentSubject);
+      const activeCount = sources.filter(s => s.active).length;
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+            📚 Fontes
+          </span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">
+            ${activeCount}/${sources.length} ativa(s)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="openSourcesModal('file')" class="px-3 py-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-slate-800 dark:text-slate-100 transition flex items-center justify-center gap-1">
+            <span>+</span><span>Adicionar fontes</span>
+          </button>
+          <button type="button" onclick="openSourcesModal('text')" class="px-3 py-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-slate-800 dark:text-slate-100 transition flex items-center justify-center gap-1">
+            <span>+</span><span>Criar nota</span>
+          </button>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <input id="webSourceQueryInput" onkeypress="if(event.key==='Enter') searchWebSources()" type="text" placeholder="Pesquise novas fontes na web" class="w-full bg-transparent text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-500 focus:outline-none font-medium">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <select id="webSourceScopeSelect" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 focus:outline-none">
+                <option value="web">🌐 Web</option>
+                <option value="subject">📖 Matéria</option>
+              </select>
+              <select id="webSourceModeSelect" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 focus:outline-none">
+                <option value="fast">✨ Pesquisa rápida</option>
+                <option value="deep">🔎 Aprofundada</option>
+              </select>
+            </div>
+            <button id="btnWebSourceSearch" type="button" onclick="searchWebSources()" class="w-7 h-7 rounded-full bg-white dark:bg-slate-900 hover:bg-blue-600 hover:text-white border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs font-extrabold transition" title="Buscar fonte com IA">
+              ➔
+            </button>
+          </div>
+        </div>
+
+        ${sources.length ? `
+          <div class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5">
+            ${sources.map(src => `
+              <div class="p-2.5 rounded-xl border ${src.active ? 'bg-indigo-50/70 dark:bg-indigo-950/30 border-indigo-200 dark:border-indigo-800/60' : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700/60 opacity-75'} flex items-center justify-between gap-2 text-xs">
+                <label class="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
+                  <input type="checkbox" ${src.active ? 'checked' : ''} onchange="toggleSourceActive('${src.id}')" class="w-4 h-4 rounded accent-indigo-600 shrink-0">
+                  <span class="shrink-0">${getSourceTypeIcon(src.type)}</span>
+                  <span class="font-bold text-slate-800 dark:text-slate-100 truncate" title="${escapeHtml(src.title)}">${escapeHtml(src.title)}</span>
+                </label>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="previewStudySource('${src.id}')" class="p-1 text-slate-400 hover:text-blue-600 transition" title="Ver conteúdo">👁️</button>
+                  <button type="button" onclick="deleteStudySource('${src.id}')" class="p-1 text-slate-400 hover:text-red-500 transition" title="Remover fonte">🗑️</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : `
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            Nenhuma fonte importada nesta matéria. Adicione PDFs, links, notas ou pesquise na web para a IA usar como base!
+          </p>
+        `}
+      `;
+    }
+
+    function openSourcesModal(tab = 'file') {
+      const item = ALL_SUBJECTS_CATALOG.find(c => c.id === currentSubject);
+      const titleEl = document.getElementById('sourcesModalTitle');
+      if (titleEl) titleEl.innerText = `📚 Fontes: ${item ? item.label : currentSubject}`;
+      document.getElementById('sourcePreviewBox')?.classList.add('hidden');
+      switchSourceModalTab(tab);
+      renderBookChaptersForSources();
+      document.getElementById('sourcesModal')?.classList.remove('hidden');
+    }
+
+    function closeSourcesModal() {
+      document.getElementById('sourcesModal')?.classList.add('hidden');
+    }
+
+    function switchSourceModalTab(tab) {
+      ['file', 'link', 'text', 'book'].forEach(k => {
+        const panel = document.getElementById(`srcTabPanel_${k}`);
+        const btn = document.getElementById(`srcTabBtn_${k}`);
+        const isActive = k === tab;
+        if (panel) panel.classList.toggle('hidden', !isActive);
+        if (btn) {
+          btn.className = isActive
+            ? 'px-3.5 py-2 rounded-full border border-blue-600 text-xs font-extrabold transition bg-blue-600 text-white'
+            : 'px-3.5 py-2 rounded-full border border-slate-300 dark:border-slate-700 text-xs font-extrabold transition text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+      });
+    }
+
+    function renderBookChaptersForSources() {
+      const container = document.getElementById('sourceBookChaptersList');
+      if (!container) return;
+      const data = getEffectiveSubjectData(currentSubject);
+      const nodes = (data && Array.isArray(data.nodes)) ? data.nodes : [];
+      if (!nodes.length) {
+        container.innerHTML = '<p class="text-xs text-slate-400">Nenhum capítulo pré-cadastrado nesta matéria.</p>';
+        return;
+      }
+      container.innerHTML = nodes.map(n => {
+        const clean = String(n).replace(' (Clique aqui!)', '');
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-slate-800 dark:text-slate-100 truncate">📖 ${escapeHtml(clean)}</span>
+            <button type="button" onclick="addTextbookSource('${escapeHtml(clean).replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-extrabold shrink-0">
+              + Fixar
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addTextbookSource(chapterTitle) {
+      addStudySource(currentSubject, {
+        type: 'book',
+        title: chapterTitle,
+        content: `Capítulo didático oficial da trilha (${familyConfig.material || 'BNCC'} • ${familyConfig.childGrade || '1ª Série'}): ${chapterTitle}.`
+      });
+      closeSourcesModal();
+    }
+
+    function handleSourceFileUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        const isText = /\.(txt|md|csv)$/i.test(file.name) || file.type.startsWith('text/');
+        if (isText) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            addStudySource(currentSubject, {
+              type: 'file',
+              title: file.name,
+              content: String(reader.result || '').slice(0, 4000)
+            });
+          };
+          reader.readAsText(file);
+        } else {
+          addStudySource(currentSubject, {
+            type: 'file',
+            title: file.name,
+            content: `Arquivo ${file.type || 'anexado'} (${(file.size / 1024).toFixed(1)} KB) enviado pelo aluno como material de apoio.`
+          });
+        }
+      });
+      event.target.value = '';
+      closeSourcesModal();
+    }
+
+    function saveLinkSource() {
+      const urlEl = document.getElementById('sourceLinkUrlInput');
+      const titleEl = document.getElementById('sourceLinkTitleInput');
+      const url = (urlEl?.value || '').trim();
+      if (!url) {
+        alert('Cole uma URL válida para adicionar.');
+        return;
+      }
+      const title = (titleEl?.value || '').trim() || url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 48);
+      addStudySource(currentSubject, {
+        type: 'link',
+        title,
+        url,
+        content: `Fonte externa referenciada pelo aluno: ${url}`
+      });
+      if (urlEl) urlEl.value = '';
+      if (titleEl) titleEl.value = '';
+      closeSourcesModal();
+    }
+
+    function saveTextSource() {
+      const titleEl = document.getElementById('sourceTextTitleInput');
+      const bodyEl = document.getElementById('sourceTextBodyInput');
+      const body = (bodyEl?.value || '').trim();
+      if (!body) {
+        alert('Digite ou cole o conteúdo da nota/material antes de salvar.');
+        return;
+      }
+      const title = (titleEl?.value || '').trim() || body.split('\n')[0].slice(0, 40);
+      addStudySource(currentSubject, {
+        type: 'text',
+        title,
+        content: body
+      });
+      if (titleEl) titleEl.value = '';
+      if (bodyEl) bodyEl.value = '';
+      closeSourcesModal();
+    }
+
+    async function searchWebSources() {
+      const inputEl = document.getElementById('webSourceQueryInput');
+      const modeEl = document.getElementById('webSourceModeSelect');
+      const scopeEl = document.getElementById('webSourceScopeSelect');
+      const btnEl = document.getElementById('btnWebSourceSearch');
+      const query = (inputEl?.value || '').trim();
+      if (!query) {
+        inputEl?.focus();
+        return;
+      }
+
+      const subjectLabel = ALL_SUBJECTS_CATALOG.find(c => c.id === currentSubject)?.label || currentSubject;
+      const mode = modeEl?.value === 'deep' ? 'aprofundada com exemplos e conceitos-chave' : 'rápida e objetiva';
+      const scope = scopeEl?.value === 'subject' ? `focada na matéria ${subjectLabel}` : 'geral e didática';
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerText = '⏳';
+      }
+
+      try {
+        const json = await callSecureGeminiEdge('lesson_summary', {
+          context: {
+            subjectLabel,
+            grade: familyConfig.childGrade || '1ª Série',
+            material: familyConfig.material || 'BNCC'
+          },
+          userText: `Crie um resumo-fonte de estudo (${mode}, ${scope}) sobre: "${query}". Liste os principais conceitos, fórmulas ou fatos em tópicos curtos para servir de base de estudo.`,
+          timeoutMs: 16000
+        });
+        const content = (json?.reply || '').trim() || `Resumo de referência para "${query}" em ${subjectLabel}.`;
+        addStudySource(currentSubject, {
+          type: 'web',
+          title: `Pesquisa: ${query}`,
+          content
+        });
+        if (inputEl) inputEl.value = '';
+      } catch (e) {
+        addStudySource(currentSubject, {
+          type: 'web',
+          title: `Pesquisa: ${query}`,
+          content: `Tópico de pesquisa adicionado para ${subjectLabel}: "${query}". Use esta fonte para direcionar perguntas na sessão de estudo.`
+        });
+        if (inputEl) inputEl.value = '';
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerText = '➔';
+        }
+      }
+    }
+
     function stopVideo() {
       const player = document.getElementById('youtubePlayer');
       if (player) player.src = "";
@@ -3379,46 +4363,173 @@
       }
     }
 
+    const POMODORO_PRESETS = {
+      '25_5': { focusMin: 25, breakMin: 5 },
+      '15_3': { focusMin: 15, breakMin: 3 },
+      '50_10': { focusMin: 50, breakMin: 10 },
+      'free': { focusMin: 0, breakMin: 0 }
+    };
+
     let sessionInterval = null;
-    let sessionSeconds = 0;
+    let sessionSeconds = 0; // Tempo líquido focado (em segundos)
+    let grossSeconds = 0;   // Tempo bruto total da sessão (em segundos)
     let inactivitySeconds = 0;
     let distractionCount = 0;
     let inactivityWarned = false;
+    let pomoPresetKey = localStorage.getItem('aj_pomodoro_preset') || '25_5';
+    let pomoPhase = 'focus'; // 'focus' | 'break'
+    let pomoPaused = false;
+    let pomoRemainingSeconds = 25 * 60;
+    let pomoCyclesCompleted = 0;
+
+    function formatTimerMMSS(totalSecs) {
+      const safe = Math.max(0, Math.floor(totalSecs || 0));
+      const mins = String(Math.floor(safe / 60)).padStart(2, '0');
+      const secs = String(safe % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function playPomodoroBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    function appendPomodoroChatNotice(icon, htmlText) {
+      const chat = document.getElementById('modalChat');
+      if (!chat) return;
+      chat.innerHTML += `
+        <div class="flex items-start space-x-3">
+          <div class="w-8 h-8 rounded-xl bg-amber-500 text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0 shadow">${icon}</div>
+          <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 shadow-sm leading-relaxed text-xs sm:text-sm font-semibold">
+            ${htmlText}
+          </div>
+        </div>
+      `;
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function changePomodoroPreset(presetKey) {
+      pomoPresetKey = POMODORO_PRESETS[presetKey] ? presetKey : '25_5';
+      localStorage.setItem('aj_pomodoro_preset', pomoPresetKey);
+      pomoPhase = 'focus';
+      pomoPaused = false;
+      const preset = POMODORO_PRESETS[pomoPresetKey];
+      pomoRemainingSeconds = preset.focusMin > 0 ? preset.focusMin * 60 : 0;
+      resetInactivity();
+      updateTimerUI();
+    }
+
+    function togglePomodoroPause() {
+      pomoPaused = !pomoPaused;
+      if (!pomoPaused) resetInactivity();
+      updateTimerUI();
+    }
+
+    function skipPomodoroPhase() {
+      const preset = POMODORO_PRESETS[pomoPresetKey] || POMODORO_PRESETS['25_5'];
+      if (preset.focusMin === 0) return;
+      if (pomoPhase === 'break') {
+        pomoPhase = 'focus';
+        pomoRemainingSeconds = preset.focusMin * 60;
+        pomoPaused = false;
+        resetInactivity();
+      } else {
+        pomoPhase = 'break';
+        pomoRemainingSeconds = preset.breakMin * 60;
+        pomoPaused = false;
+      }
+      updateTimerUI();
+    }
 
     function startFocusMonitor() {
       stopFocusMonitor();
       sessionSeconds = 0;
+      grossSeconds = 0;
       inactivitySeconds = 0;
       distractionCount = 0;
       inactivityWarned = false;
+      pomoPhase = 'focus';
+      pomoPaused = false;
+      pomoCyclesCompleted = 0;
+      if (!POMODORO_PRESETS[pomoPresetKey]) pomoPresetKey = '25_5';
+      const preset = POMODORO_PRESETS[pomoPresetKey];
+      pomoRemainingSeconds = preset.focusMin > 0 ? preset.focusMin * 60 : 0;
+
+      const selectEl = document.getElementById('pomoPresetSelect');
+      if (selectEl) selectEl.value = pomoPresetKey;
       updateTimerUI();
 
       sessionInterval = setInterval(() => {
-        sessionSeconds++;
-        inactivitySeconds++;
+        grossSeconds++;
+        const activePreset = POMODORO_PRESETS[pomoPresetKey] || POMODORO_PRESETS['25_5'];
+        const isFreeMode = activePreset.focusMin === 0;
+
+        if (!pomoPaused) {
+          if (pomoPhase === 'focus') {
+            inactivitySeconds++;
+            // Tempo líquido só conta enquanto o aluno está ativo (< 120s ausente)
+            if (inactivitySeconds < 120) {
+              sessionSeconds++;
+              if (!isFreeMode) {
+                pomoRemainingSeconds--;
+                if (pomoRemainingSeconds <= 0) {
+                  pomoCyclesCompleted++;
+                  playPomodoroBeep();
+                  pomoPhase = 'break';
+                  pomoRemainingSeconds = activePreset.breakMin * 60;
+                  const studentName = familyConfig.childName || 'Estudante';
+                  appendPomodoroChatNotice(
+                    '🍅',
+                    `🎉 <strong>Bloco Pomodoro #${pomoCyclesCompleted} concluído!</strong> Mandou bem, ${escapeHtml(studentName)}! Hora de descansar <strong>${activePreset.breakMin} min</strong> (o tempo líquido pausou automaticamente).`
+                  );
+                }
+              }
+            }
+          } else if (pomoPhase === 'break') {
+            pomoRemainingSeconds--;
+            if (pomoRemainingSeconds <= 0) {
+              playPomodoroBeep();
+              pomoPhase = 'focus';
+              pomoRemainingSeconds = activePreset.focusMin * 60;
+              resetInactivity();
+              appendPomodoroChatNotice(
+                '🔔',
+                `⚡ <strong>Pausa concluída!</strong> Vamos para o próximo bloco de foco de <strong>${activePreset.focusMin} min</strong>.`
+              );
+            }
+          }
+        }
+
         updateTimerUI();
 
         // Se ficar 60 segundos sem interagir no chat/vídeo/abinha, envia toque amigável
-        if (inactivitySeconds === 60 && !inactivityWarned) {
+        if (!pomoPaused && pomoPhase === 'focus' && inactivitySeconds === 60 && !inactivityWarned) {
           inactivityWarned = true;
-          const chat = document.getElementById('modalChat');
           const studentName = familyConfig.childName || 'Giulia';
-          chat.innerHTML += `
-            <div class="flex items-start space-x-3">
-              <div class="w-8 h-8 rounded-xl bg-amber-500 text-white font-extrabold flex items-center justify-center text-xs flex-shrink-0 shadow">⏰</div>
-              <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 shadow-sm leading-relaxed text-xs sm:text-sm font-semibold">
-                👀 Ei, ${studentName}! Ainda tá por aí? Faz 1 minutinho que não conversamos. Falta só mais um passinho para garantir o XP do seu Pacto hoje!
-              </div>
-            </div>
-          `;
-          chat.scrollTop = chat.scrollHeight;
+          appendPomodoroChatNotice(
+            '⏰',
+            `👀 Ei, ${escapeHtml(studentName)}! Ainda tá por aí? Faz 1 minutinho que não conversamos. Falta só mais um passinho para garantir o XP do seu Pacto hoje!`
+          );
         }
 
-        // Se ficar 120 segundos (2 min na demo, 15 min em produção) totalmente ausente, avisa o Painel dos Pais
-        if (inactivitySeconds === 120) {
+        // Se ficar 120 segundos totalmente ausente, pausa o tempo líquido e avisa o Painel dos Pais
+        if (!pomoPaused && pomoPhase === 'focus' && inactivitySeconds === 120) {
           const studentName = familyConfig.childName || 'Giulia';
           const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-          localStorage.setItem('aj_parent_alert', `⚠️ Alerta de Foco (${hora}): ${studentName} iniciou a estação de estudos mas ficou ausente sem interagir.`);
+          localStorage.setItem('aj_parent_alert', `⚠️ Alerta de Foco (${hora}): ${studentName} iniciou a estação de estudos mas ficou ausente sem interagir (tempo líquido pausado).`);
           renderParentAlerts();
         }
       }, 1000);
@@ -3438,10 +4549,60 @@
 
     function updateTimerUI() {
       const el = document.getElementById('sessionTimerDisplay');
-      if (!el) return;
-      const mins = String(Math.floor(sessionSeconds / 60)).padStart(2, '0');
-      const secs = String(sessionSeconds % 60).padStart(2, '0');
-      el.innerText = `${mins}:${secs}`;
+      if (el) el.innerText = formatTimerMMSS(sessionSeconds);
+
+      const netEl = document.getElementById('pomoNetDisplay');
+      const grossEl = document.getElementById('pomoGrossDisplay');
+      const countdownEl = document.getElementById('pomoCountdownDisplay');
+      const badgeEl = document.getElementById('pomoPhaseBadge');
+      const labelEl = document.getElementById('pomoPhaseLabel');
+      const dotEl = document.getElementById('pomoPulseDot');
+      const pauseBtn = document.getElementById('btnPomoPause');
+      const skipBtn = document.getElementById('btnPomoSkip');
+      const cyclesEl = document.getElementById('pomoCyclesBadge');
+
+      if (netEl) netEl.innerText = formatTimerMMSS(sessionSeconds);
+      if (grossEl) grossEl.innerText = formatTimerMMSS(grossSeconds);
+
+      const activePreset = POMODORO_PRESETS[pomoPresetKey] || POMODORO_PRESETS['25_5'];
+      const isFreeMode = activePreset.focusMin === 0;
+
+      if (countdownEl) {
+        countdownEl.innerText = isFreeMode ? formatTimerMMSS(sessionSeconds) : formatTimerMMSS(pomoRemainingSeconds);
+      }
+
+      if (pauseBtn) {
+        pauseBtn.innerText = pomoPaused ? '▶️ Retomar' : '⏸️ Pausar';
+      }
+
+      if (skipBtn) {
+        skipBtn.classList.toggle('hidden', isFreeMode || pomoPhase !== 'break');
+      }
+
+      if (cyclesEl) {
+        cyclesEl.classList.toggle('hidden', pomoCyclesCompleted === 0);
+        cyclesEl.innerText = `🍅 ${pomoCyclesCompleted}`;
+      }
+
+      if (badgeEl && labelEl && dotEl) {
+        if (pomoPaused) {
+          badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-extrabold border border-slate-300 dark:border-slate-600';
+          dotEl.className = 'w-2 h-2 rounded-full bg-slate-500';
+          labelEl.innerText = '⏸️ Pausado';
+        } else if (pomoPhase === 'break') {
+          badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-extrabold border border-amber-300 dark:border-amber-700/60';
+          dotEl.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+          labelEl.innerText = '☕ Pausa';
+        } else if (inactivitySeconds >= 120) {
+          badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 font-extrabold border border-red-300 dark:border-red-700/60';
+          dotEl.className = 'w-2 h-2 rounded-full bg-red-500';
+          labelEl.innerText = '😴 Ausente';
+        } else {
+          badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-extrabold border border-emerald-200 dark:border-emerald-800/60';
+          dotEl.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+          labelEl.innerText = isFreeMode ? '⏱️ Livre' : '🍅 Foco';
+        }
+      }
     }
 
     function buildStationFallback(subjId, step, chapterTitle) {
@@ -3750,9 +4911,10 @@
       const grade = familyConfig.childGrade || '1ª Série';
 
       const subjectLabel = ALL_SUBJECTS_CATALOG.find(c => c.id === currentSubject)?.label || currentSubject;
+      const activeSourcesCtx = typeof buildActiveSourcesContext === 'function' ? buildActiveSourcesContext(currentSubject) : '';
       const sysPrompt = `Você é o tutor inteligente, paciente e motivador do aplicativo AprendeJunto.
 Aluna: ${studentName} (${grade}). Matéria ativa agora: ${subjectLabel}.
-Questão atual da estação: ${stData.q}`;
+Questão atual da estação: ${stData.q}${activeSourcesCtx ? '\n\nFONTES DE ESTUDO ATIVAS DO ALUNO (use como base prioritária):\n' + activeSourcesCtx : ''}`;
 
       // 1. Tenta primeiro o servidor seguro da AprendeJunto (Edge Function no Supabase)
       try {
@@ -3762,7 +4924,8 @@ Questão atual da estação: ${stData.q}`;
             grade,
             subjectLabel,
             questionText: stData.q,
-            chapterTitle: stData.title
+            chapterTitle: stData.title,
+            sourcesContext: activeSourcesCtx
           },
           userText: userText || 'Analise esta foto da minha questão e me ajude a resolver passo a passo!',
           photoBase64,
@@ -4004,13 +5167,17 @@ Questão atual da estação: ${stData.q}`;
         let missionsDone = parseInt(localStorage.getItem('aj_missions_done') || '0', 10) + 1;
         localStorage.setItem('aj_missions_done', String(missionsDone));
 
-        // Atualiza o último relatório real para o WhatsApp do Pai
+        // Atualiza o último relatório real para o WhatsApp do Pai (Tempo Líquido vs. Bruto)
         const subjItem = ALL_SUBJECTS_CATALOG.find(c => c.id === currentSubject);
-        const mins = Math.max(1, Math.round(sessionSeconds / 60));
+        const netMins = Math.max(1, Math.round(sessionSeconds / 60));
+        const grossMins = Math.max(netMins, Math.round(grossSeconds / 60));
         const reportPayload = {
           subject: subjItem ? subjItem.label : currentSubject,
           stationTitle: stData.title,
-          minutes: mins,
+          minutes: netMins,
+          netMinutes: netMins,
+          grossMinutes: grossMins,
+          pomodoroCycles: pomoCyclesCompleted,
           date: new Date().toLocaleDateString('pt-BR')
         };
         localStorage.setItem('aj_last_report', JSON.stringify(reportPayload));
@@ -4428,7 +5595,9 @@ Questão atual da estação: ${stData.q}`;
       const lastReport = JSON.parse(localStorage.getItem('aj_last_report') || 'null');
       const subjectText = lastReport ? lastReport.subject : 'Sua trilha';
       const stationText = lastReport ? lastReport.stationTitle : 'Estação atual';
-      const minsText = lastReport ? lastReport.minutes : 0;
+      const minsText = lastReport ? (lastReport.netMinutes ?? lastReport.minutes ?? 0) : 0;
+      const grossText = lastReport && lastReport.grossMinutes ? ` (${lastReport.grossMinutes} min bruto)` : '';
+      const pomoText = lastReport && lastReport.pomodoroCycles ? ` • 🍅 ${lastReport.pomodoroCycles} ciclo(s) Pomodoro` : '';
 
       const reportBox = document.getElementById('whatsappReportBox');
       reportBox.innerHTML = `
@@ -4439,7 +5608,7 @@ Questão atual da estação: ${stData.q}`;
           Olá, <strong>${escapeHtml(parentName)}</strong>! ${escapeHtml(childName)} acabou de concluir a missão: <strong>${escapeHtml(stationText)} (${escapeHtml(subjectText)})</strong>.
         </p>
         <p>
-          ⏱️ <strong>Tempo de Foco:</strong> ${escapeHtml(minsText)} minuto(s).<br>
+          ⏱️ <strong>Tempo de Foco:</strong> ${escapeHtml(minsText)} minuto(s) líquido(s)${escapeHtml(grossText)}${escapeHtml(pomoText)}.<br>
           🎯 <strong>Status:</strong> Estação Concluída com Sucesso!<br>
           📅 <strong>Atenção ao Calendário:</strong> confira as próximas provas na Agenda Inteligente.
         </p>
@@ -4449,7 +5618,7 @@ Questão atual da estação: ${stData.q}`;
         </div>
       `;
 
-      const waMsg = `📊 *Relatório AprendeJunto*\n\nOlá, ${parentName}! ${childName} acabou de concluir: *${stationText}* (${subjectText}).\n⏱️ Tempo de foco: ${minsText} min.\n\n💡 *Papo de Jantar:* Pergunte o que achou mais interessante nessa matéria hoje!`;
+      const waMsg = `📊 *Relatório AprendeJunto*\n\nOlá, ${parentName}! ${childName} acabou de concluir: *${stationText}* (${subjectText}).\n⏱️ Tempo de foco: ${minsText} min líquido(s)${grossText}${pomoText}.\n\n💡 *Papo de Jantar:* Pergunte o que achou mais interessante nessa matéria hoje!`;
       const btnWa = document.getElementById('btnSendWhatsappNow');
       if (btnWa) {
         if (phone.length >= 10) {
@@ -4593,14 +5762,276 @@ Questão atual da estação: ${stData.q}`;
       return found || { id: subjId, label: subjId.toUpperCase() };
     }
 
+    const SCHEDULE_DAY_OPTIONS = [
+      { dow: 1, label: 'Seg' },
+      { dow: 2, label: 'Ter' },
+      { dow: 3, label: 'Qua' },
+      { dow: 4, label: 'Qui' },
+      { dow: 5, label: 'Sex' },
+      { dow: 6, label: 'Sáb' },
+      { dow: 0, label: 'Dom' }
+    ];
+
+    const INCIDENCE_MULTIPLIERS = {
+      baixa: { label: 'Baixa', mult: 0.7 },
+      media: { label: 'Média', mult: 1.0 },
+      alta: { label: 'Alta', mult: 1.3 },
+      muito_alta: { label: 'Cai muito', mult: 1.6 }
+    };
+
+    function getScheduleConfig() {
+      const raw = agendaState.scheduleConfig && typeof agendaState.scheduleConfig === 'object'
+        ? agendaState.scheduleConfig
+        : {};
+      const hoursPerDay = Math.min(12, Math.max(0.5, parseFloat(raw.hoursPerDay) || 2));
+      const daysOfWeek = Array.isArray(raw.daysOfWeek) && raw.daysOfWeek.length
+        ? raw.daysOfWeek.map(Number).filter(n => n >= 0 && n <= 6)
+        : [1, 2, 3, 4, 5];
+      const targetExamDate = typeof raw.targetExamDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.targetExamDate)
+        ? raw.targetExamDate
+        : '';
+      const targetExamName = typeof raw.targetExamName === 'string' ? raw.targetExamName.trim() : '';
+      const weights = raw.weights && typeof raw.weights === 'object' ? { ...raw.weights } : {};
+      const incidences = raw.incidences && typeof raw.incidences === 'object' ? { ...raw.incidences } : {};
+      const list = activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui'];
+      list.forEach(id => {
+        const w = parseInt(weights[id], 10);
+        weights[id] = (!isNaN(w) && w >= 1 && w <= 10) ? w : 5;
+        incidences[id] = INCIDENCE_MULTIPLIERS[incidences[id]] ? incidences[id] : 'media';
+      });
+      return { hoursPerDay, daysOfWeek, targetExamDate, targetExamName, weights, incidences };
+    }
+
+    function resolveTargetExamInfo(cfg) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      let dateStr = cfg.targetExamDate;
+      let label = cfg.targetExamName || 'Prova Alvo';
+      let isFallbackExam = false;
+
+      if (!dateStr) {
+        const todayIso = formatLocalISO(today);
+        const upcoming = (agendaState.exams || [])
+          .filter(ex => ex && ex.date && ex.date >= todayIso)
+          .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        if (upcoming.length) {
+          dateStr = upcoming[0].date;
+          label = upcoming[0].title || 'Próxima prova';
+          isFallbackExam = true;
+        }
+      }
+
+      if (!dateStr) {
+        return { hasDate: false, dateStr: '', label, daysUntil: null, studyDaysUntil: 0, totalHoursUntil: 0, isFallbackExam: false };
+      }
+
+      const targetDate = new Date(dateStr + 'T00:00:00');
+      const daysUntil = Math.ceil((targetDate - today) / 86400000);
+      let studyDaysUntil = 0;
+      if (daysUntil > 0) {
+        for (let i = 0; i < daysUntil; i++) {
+          const d = new Date(today);
+          d.setDate(today.getDate() + i);
+          if (cfg.daysOfWeek.includes(d.getDay())) studyDaysUntil++;
+        }
+      }
+      const totalHoursUntil = Math.round(studyDaysUntil * cfg.hoursPerDay * 10) / 10;
+      return { hasDate: true, dateStr, label, daysUntil, studyDaysUntil, totalHoursUntil, isFallbackExam };
+    }
+
+    function getPreparationPhase(daysUntil) {
+      if (daysUntil !== null && daysUntil >= 0 && daysUntil <= 7) {
+        return {
+          key: 'sprint',
+          name: 'Fase 3: Reta Final',
+          badgeClass: 'bg-red-100 dark:bg-red-950/50 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800',
+          splitLabel: '15% Teoria · 55% Questões · 30% Revisão',
+          defaultFocus: 'Revisão'
+        };
+      }
+      if (daysUntil !== null && daysUntil > 7 && daysUntil <= 30) {
+        return {
+          key: 'consolidation',
+          name: 'Fase 2: Consolidação',
+          badgeClass: 'bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700',
+          splitLabel: '40% Teoria · 40% Questões · 20% Revisão',
+          defaultFocus: 'Questões'
+        };
+      }
+      return {
+        key: 'base',
+        name: 'Fase 1: Base',
+        badgeClass: 'bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
+        splitLabel: '70% Teoria · 20% Questões · 10% Revisão',
+        defaultFocus: 'Teoria'
+      };
+    }
+
+    function getDifficultyMultiplier(subjId) {
+      const avgInfo = getSubjectAverage(subjId);
+      if (avgInfo.avg !== null && avgInfo.avg < (gradesState.passingAverage || 7.0)) return 1.4;
+      const step = subjectProgress[subjId] || 1;
+      if (step >= 5) return 0.7;
+      if (step <= 2) return 1.15;
+      return 1.0;
+    }
+
+    function getSubjectEffectiveWeight(subjId, cfg) {
+      const w = cfg.weights[subjId] || 5;
+      const incKey = cfg.incidences?.[subjId] || 'media';
+      const incMult = INCIDENCE_MULTIPLIERS[incKey]?.mult || 1.0;
+      const diffMult = getDifficultyMultiplier(subjId);
+      return w * incMult * diffMult;
+    }
+
+    function renderScheduleConfigPanel() {
+      const cfg = getScheduleConfig();
+      const hoursEl = document.getElementById('schedHoursPerDayInput');
+      if (hoursEl) hoursEl.value = cfg.hoursPerDay;
+
+      const dateEl = document.getElementById('schedTargetDateInput');
+      if (dateEl) dateEl.value = cfg.targetExamDate || '';
+
+      const examEl = document.getElementById('schedTargetExamInput');
+      if (examEl) examEl.value = cfg.targetExamName || '';
+
+      const statusEl = document.getElementById('schedAiIncidenceStatus');
+      if (statusEl) statusEl.classList.add('hidden');
+
+      const daysEl = document.getElementById('schedDaysCheckboxes');
+      if (daysEl) {
+        daysEl.innerHTML = SCHEDULE_DAY_OPTIONS.map(d => {
+          const checked = cfg.daysOfWeek.includes(d.dow);
+          return `
+            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-extrabold transition ${checked ? 'bg-amber-100 dark:bg-amber-950/50 border-amber-400 dark:border-amber-600 text-amber-900 dark:text-amber-200' : 'bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+              <input type="checkbox" class="sched-day-cb accent-amber-500" value="${d.dow}" ${checked ? 'checked' : ''}>
+              <span>${d.label}</span>
+            </label>
+          `;
+        }).join('');
+      }
+
+      const weightsEl = document.getElementById('schedSubjectWeightsList');
+      if (weightsEl) {
+        const list = activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui'];
+        weightsEl.innerHTML = list.map(id => {
+          const meta = getSubjectMeta(id);
+          const w = cfg.weights[id] || 5;
+          const inc = cfg.incidences[id] || 'media';
+          return `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(meta.label)}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input type="range" min="1" max="10" value="${w}" data-subject-weight="${escapeHtml(id)}" oninput="const lbl=this.nextElementSibling; if(lbl) lbl.innerText=this.value;" class="w-16 accent-amber-500">
+                  <span class="w-5 text-right text-xs font-black text-amber-600 dark:text-amber-400">${w}</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Incidência:</span>
+                <select data-subject-incidence="${escapeHtml(id)}" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 focus:outline-none">
+                  ${Object.entries(INCIDENCE_MULTIPLIERS).map(([k, info]) => `<option value="${k}" ${inc === k ? 'selected' : ''}>${info.label} (×${info.mult})</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function suggestIncidenceWithAI() {
+      const examName = (document.getElementById('schedTargetExamInput')?.value || '').trim() || familyConfig.childGrade || 'ENEM / Prova Escolar';
+      const btn = document.getElementById('btnSuggestIncidenceAI');
+      const statusEl = document.getElementById('schedAiIncidenceStatus');
+      const list = activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui'];
+      const labels = list.map(id => `${id}=${getSubjectMeta(id).label}`).join(', ');
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = '⏳ Analisando banca...';
+      }
+      if (statusEl) {
+        statusEl.classList.remove('hidden');
+        statusEl.innerText = `✨ Consultando a IA sobre o que mais cai em "${examName}"...`;
+      }
+
+      try {
+        const json = await callSecureGeminiEdge('lesson_summary', {
+          context: { subjectLabel: 'Planejamento', grade: examName, material: 'Edital' },
+          userText: `Para a prova/concurso "${examName}", classifique a incidência (o que mais cai) de cada matéria usando APENAS um JSON puro sem markdown, onde as chaves são os IDs e os valores são "baixa", "media", "alta" ou "muito_alta". Matérias: ${labels}.`,
+          timeoutMs: 14000
+        });
+        const rawReply = String(json?.reply || '');
+        const match = rawReply.match(/\{[\s\S]*\}/);
+        if (!match) throw new Error('JSON não encontrado');
+        const parsed = JSON.parse(match[0]);
+        let updated = 0;
+        list.forEach(id => {
+          const val = String(parsed[id] || '').toLowerCase().trim();
+          if (INCIDENCE_MULTIPLIERS[val]) {
+            const sel = document.querySelector(`[data-subject-incidence="${id}"]`);
+            if (sel) {
+              sel.value = val;
+              updated++;
+            }
+          }
+        });
+        if (statusEl) {
+          statusEl.innerText = updated > 0
+            ? `✅ Incidência sugerida pela IA para "${examName}" (${updated} matéria(s) atualizada(s)). Revise e clique em Salvar!`
+            : `ℹ️ Não foi possível mapear automaticamente. Ajuste a incidência manualmente e clique em Salvar.`;
+        }
+      } catch (e) {
+        if (statusEl) {
+          statusEl.innerText = `ℹ️ Sugestão automática indisponível agora. Você pode ajustar a incidência manualmente ao lado de cada matéria.`;
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = '✨ Sugerir incidência com IA';
+        }
+      }
+    }
+
+    function saveScheduleConfig() {
+      const hoursEl = document.getElementById('schedHoursPerDayInput');
+      const hoursPerDay = Math.min(12, Math.max(0.5, parseFloat(hoursEl?.value) || 2));
+      const targetExamDate = (document.getElementById('schedTargetDateInput')?.value || '').trim();
+      const targetExamName = (document.getElementById('schedTargetExamInput')?.value || '').trim();
+      const checkedDays = Array.from(document.querySelectorAll('.sched-day-cb:checked')).map(cb => Number(cb.value));
+      if (!checkedDays.length) {
+        alert('Selecione pelo menos 1 dia da semana para estudar.');
+        return;
+      }
+      const weights = {};
+      document.querySelectorAll('[data-subject-weight]').forEach(el => {
+        const id = el.getAttribute('data-subject-weight');
+        const val = Math.min(10, Math.max(1, parseInt(el.value, 10) || 5));
+        if (id) weights[id] = val;
+      });
+      const incidences = {};
+      document.querySelectorAll('[data-subject-incidence]').forEach(el => {
+        const id = el.getAttribute('data-subject-incidence');
+        const val = String(el.value || 'media');
+        if (id) incidences[id] = INCIDENCE_MULTIPLIERS[val] ? val : 'media';
+      });
+      agendaState.scheduleConfig = {
+        hoursPerDay,
+        daysOfWeek: checkedDays,
+        targetExamDate,
+        targetExamName,
+        weights,
+        incidences
+      };
+      document.getElementById('scheduleConfigPanel')?.classList.add('hidden');
+      saveAgendaState();
+    }
+
     function computeSubjectPriority(subjId) {
       const now = new Date();
       now.setHours(0, 0, 0, 0);
-      let score = 10 - Math.min(5, subjectProgress[subjId] || 1);
-      const avgInfo = getSubjectAverage(subjId);
-      if (avgInfo.avg !== null && avgInfo.avg < (gradesState.passingAverage || 7.0)) {
-        score += 15;
-      }
+      const cfg = getScheduleConfig();
+      let score = getSubjectEffectiveWeight(subjId, cfg) * 10;
       const relatedExams = (agendaState.exams || []).filter(e => e.subjectId === subjId && e.date);
       relatedExams.forEach(ex => {
         const d = new Date(ex.date + 'T00:00:00');
@@ -4615,6 +6046,9 @@ Questão atual da estação: ${stData.q}`;
     }
 
     function generateWeeklySchedule() {
+      const cfg = getScheduleConfig();
+      const targetInfo = resolveTargetExamInfo(cfg);
+      const phase = getPreparationPhase(targetInfo.daysUntil);
       const pool = (activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui'])
         .slice()
         .sort((a, b) => computeSubjectPriority(b) - computeSubjectPriority(a));
@@ -4630,10 +6064,36 @@ Questão atual da estação: ${stData.q}`;
       const studyTime = familyConfig.studyTime || '15:30';
       const blocks = [];
 
+      // Fila ponderada equilibrada usando Peso × Incidência × Dificuldade
+      const effWeights = {};
+      pool.forEach(id => { effWeights[id] = getSubjectEffectiveWeight(id, cfg); });
+      const totalWeight = pool.reduce((acc, id) => acc + effWeights[id], 0) || 1;
+      const deficits = {};
+      pool.forEach(id => { deficits[id] = 0; });
+
+      function pickNextBalanced(excludeId) {
+        let bestId = pool[0];
+        let bestScore = -Infinity;
+        pool.forEach(id => {
+          if (pool.length > 1 && id === excludeId) return;
+          const share = effWeights[id] / totalWeight;
+          const score = deficits[id] + share;
+          if (score > bestScore) {
+            bestScore = score;
+            bestId = id;
+          }
+        });
+        pool.forEach(id => { deficits[id] += effWeights[id] / totalWeight; });
+        deficits[bestId] -= 1;
+        return bestId;
+      }
+
       for (let i = 0; i < 7; i++) {
         const d = new Date(monday);
         d.setDate(monday.getDate() + i);
         const iso = formatLocalISO(d);
+        const dow = d.getDay();
+        const isActiveDay = cfg.daysOfWeek.includes(dow);
 
         const dayExams = (agendaState.exams || []).filter(e => e.date === iso);
         // Revisão automática 1 ou 3 dias antes de prova
@@ -4644,15 +6104,42 @@ Questão atual da estação: ${stData.q}`;
           return diff === 1 || diff === 3;
         }).map(ex => ex.subjectId);
 
-        const primaryId = revisionSubjects[0] || pool[i % pool.length];
-        const secondaryId = i < 5 && pool.length > 1 ? pool[(i + 1) % pool.length] : null;
-        const subjectsForDay = secondaryId && secondaryId !== primaryId ? [primaryId, secondaryId] : [primaryId];
+        let subjectsForDay = [];
+        let subjectHours = [];
+        let totalHours = 0;
+
+        if (isActiveDay || revisionSubjects.length > 0) {
+          totalHours = cfg.hoursPerDay;
+          const primaryId = revisionSubjects[0] || pickNextBalanced(null);
+          const canSplit = pool.length > 1 && totalHours >= 1;
+          const secondaryId = canSplit ? pickNextBalanced(primaryId) : null;
+          const focusLabel = revisionSubjects.length > 0 ? 'Revisão' : phase.defaultFocus;
+
+          if (secondaryId && secondaryId !== primaryId) {
+            const w1 = effWeights[primaryId] || 5;
+            const w2 = effWeights[secondaryId] || 5;
+            let h1 = Math.round((totalHours * (w1 / (w1 + w2))) * 2) / 2;
+            h1 = Math.min(totalHours - 0.5, Math.max(0.5, h1));
+            const h2 = Math.round((totalHours - h1) * 2) / 2;
+            subjectsForDay = [primaryId, secondaryId];
+            subjectHours = [
+              { id: primaryId, hours: h1, focus: focusLabel },
+              { id: secondaryId, hours: h2, focus: phase.defaultFocus }
+            ];
+          } else {
+            subjectsForDay = [primaryId];
+            subjectHours = [{ id: primaryId, hours: totalHours, focus: focusLabel }];
+          }
+        }
 
         blocks.push({
           iso,
           dayLabel: dayNames[i],
           dateLabel: d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
           studyTime,
+          isRestDay: !isActiveDay && revisionSubjects.length === 0,
+          totalHours,
+          subjectHours,
           subjects: subjectsForDay,
           isRevision: revisionSubjects.length > 0,
           dayExams,
@@ -4661,6 +6148,95 @@ Questão atual da estação: ${stData.q}`;
         });
       }
       return blocks;
+    }
+
+    function renderAgendaScheduleSummary(week) {
+      const card = document.getElementById('agendaScheduleSummaryCard');
+      if (!card) return;
+      const cfg = getScheduleConfig();
+      const targetInfo = resolveTargetExamInfo(cfg);
+      const phase = getPreparationPhase(targetInfo.daysUntil);
+      const activeDays = week.filter(d => !d.isRestDay).length;
+      const totalWeekHours = Math.round(week.reduce((sum, d) => sum + (d.totalHours || 0), 0) * 10) / 10;
+      const hoursBySubj = {};
+      week.forEach(d => {
+        (d.subjectHours || []).forEach(item => {
+          hoursBySubj[item.id] = Math.round(((hoursBySubj[item.id] || 0) + item.hours) * 10) / 10;
+        });
+      });
+
+      const list = activeSubjects && activeSubjects.length ? activeSubjects : ['mat', 'por', 'qui'];
+      const totalEffWeight = list.reduce((acc, id) => acc + getSubjectEffectiveWeight(id, cfg), 0) || 1;
+      const entries = Object.entries(hoursBySubj).sort((a, b) => b[1] - a[1]);
+      const maxHours = entries.length ? entries[0][1] : 1;
+
+      const countdownBanner = targetInfo.hasDate ? `
+        <div class="p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${phase.badgeClass}">
+          <div class="text-xs font-extrabold">
+            ${targetInfo.daysUntil > 0
+              ? `⏳ Faltam <strong>${targetInfo.daysUntil} dia(s)</strong> para <strong>${escapeHtml(targetInfo.label)}</strong> (${targetInfo.studyDaysUntil} dia(s) de estudo • ${targetInfo.totalHoursUntil}h disponíveis)`
+              : (targetInfo.daysUntil === 0
+                  ? `🎯 Hoje é o dia de <strong>${escapeHtml(targetInfo.label)}</strong>! Foque em revisão leve.`
+                  : `ℹ️ A data configurada para <strong>${escapeHtml(targetInfo.label)}</strong> já passou. Atualize em "Dias, Horas & Pesos".`)}
+          </div>
+          <span class="text-[11px] font-black">${phase.name} • ${phase.splitLabel}</span>
+        </div>
+      ` : `
+        <div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${phase.badgeClass}">
+          <span class="text-xs font-bold">🔄 Modo Contínuo (sem data de prova definida)</span>
+          <span class="text-[11px] font-black">${phase.name} • ${phase.splitLabel}</span>
+        </div>
+      `;
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900 dark:text-white">📊 Resumo do Cronograma &amp; Preparação</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Calculado por Peso × Incidência ("mais cai") × Dificuldade × Prazo até a prova</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-extrabold">
+              📅 ${activeDays} dia(s)/semana
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
+              ⏱️ ${totalWeekHours}h/semana
+            </span>
+          </div>
+        </div>
+
+        ${countdownBanner}
+
+        ${entries.length ? `
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${entries.map(([id, hrs]) => {
+              const meta = getSubjectMeta(id);
+              const weight = cfg.weights[id] || 5;
+              const incKey = cfg.incidences[id] || 'media';
+              const incLabel = INCIDENCE_MULTIPLIERS[incKey]?.label || 'Média';
+              const effShare = getSubjectEffectiveWeight(id, cfg) / totalEffWeight;
+              const projectedTotal = targetInfo.hasDate && targetInfo.totalHoursUntil > 0
+                ? Math.round(targetInfo.totalHoursUntil * effShare * 10) / 10
+                : null;
+              const pct = Math.min(100, Math.round((hrs / maxHours) * 100));
+              return `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(meta.label)}</span>
+                    <span class="text-xs font-black text-blue-600 dark:text-blue-400 shrink-0">${hrs}h/sem</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-amber-500 to-blue-600" style="width:${pct}%"></div>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold gap-1">
+                    <span>Peso ${weight} • ${incLabel}</span>
+                    <span>${projectedTotal !== null ? `~${projectedTotal}h até a prova` : `${totalWeekHours ? Math.round((hrs / totalWeekHours) * 100) : 0}% da semana`}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '<p class="text-xs text-slate-500 dark:text-slate-400">Configure pelo menos um dia de estudo para visualizar a distribuição de horas.</p>'}
+      `;
     }
 
     function startStudyFromAgenda(subjId) {
@@ -5111,6 +6687,7 @@ Questão atual da estação: ${stData.q}`;
       }
 
       const week = generateWeeklySchedule();
+      renderAgendaScheduleSummary(week);
       const statsEl = document.getElementById('agendaSummaryStats');
       if (statsEl) {
         const doneWeek = week.filter(d => d.isDone).length;
@@ -5162,9 +6739,12 @@ Questão atual da estação: ${stData.q}`;
                     </div>
                     <div class="text-[11px] text-slate-400 mt-0.5">⏰ ${day.studyTime}</div>
                     <div class="mt-3 space-y-1.5">
-                      ${day.subjects.map(id => `
-                        <button onclick="startStudyFromAgenda('${id}')" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-xs font-bold text-slate-800 dark:text-slate-200 transition truncate">
-                          ${getSubjectMeta(id).label}
+                      ${day.isRestDay ? `
+                        <div class="px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 text-[11px] font-semibold text-slate-400 text-center">🌴 Descanso</div>
+                      ` : (day.subjectHours || day.subjects.map(id => ({ id, hours: 1 }))).map(item => `
+                        <button onclick="startStudyFromAgenda('${item.id}')" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/40 text-xs font-bold text-slate-800 dark:text-slate-200 transition flex items-center justify-between gap-1">
+                          <span class="truncate">${getSubjectMeta(item.id).label}</span>
+                          <span class="text-[10px] font-black text-blue-600 dark:text-blue-400 shrink-0">${item.hours}h</span>
                         </button>
                       `).join('')}
                     </div>
